@@ -12,22 +12,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Instalar plataformas e build-tools do Android
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;35.0.0"
+          SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "build-tools;35.0.0"
 
       - name: Apontar o SDK para o caminho que o build.sh espera
         run: |
           mkdir -p "$HOME/Android"
           ln -sfn "$ANDROID_HOME" "$HOME/Android/sdk"
+          echo "ANDROID_HOME=$ANDROID_HOME"
 
       - name: Instalar Kotlin 1.9.22
         run: |
