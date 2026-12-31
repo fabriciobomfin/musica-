@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="sol_update.xml" />
+    <exclude domain="sharedpref" path="sol_player_playback_state.xml" />
+    <exclude domain="sharedpref" path="sol_player_pending_downloads.xml" />
+    <exclude domain="sharedpref" path="sol_player_failed_downloads.xml" />
+</full-backup-content>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.sol.player">
+    <!-- Audio local + internet para baixar videos dos canais do usuario
+         (area Baixar) e verificar atualizacoes. Ouvir continua offline. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- 1.11.0 (57): inventário de vídeos na tela de armazenamento. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 2.9.4: atualizar a si mesmo sem toque no Android 12+
+         (PackageInstaller USER_ACTION_NOT_REQUIRED), com a
+         permissão de instalar apps desconhecidos liberada. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Download em segundo plano (1.10.0): servico tipo dataSync. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Verificação periódica de vídeos novos sobreviver a reiniciar (1.8.0):
+         exigida pelo job persistido do JobScheduler, sem receiver próprio. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 2.3.0 (auditoria Play Protect): WAKE_LOCK removida — nenhum
+         código a usava. As demais têm uso real: mídia local, rede,
+         instalar a própria atualização, serviços de reprodução e
+         download em primeiro plano e notificações. -->
+    <!-- Android 8/9: salvar MP3/MP4 em Musica/Filmes publicos. 10+ usa MediaStore. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:name=".GurenApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Guren Player"
+        android:theme="@style/Theme.SolPlayer"
+        android:extractNativeLibs="true"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.SolPlayer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".DownloadActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.SolPlayer" />
+        <activity
+            android:name=".NotificationsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.SolPlayer" />
+        <activity
+            android:name=".StreamPlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.SolPlayer" />
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SolPlayer" />
+        <!-- 1.14.0: serve o APK da atualização ao instalador. -->
+        <provider
+            android:name=".UpdateFileProvider"
+            android:authorities="com.sol.player.updateprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <service
+            android:name=".MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- Download em segundo plano (1.10.0): fila sequencial. -->
+        <service
+            android:name=".DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- Vídeo novo sem trabalho (1.8.0): verificação periódica. -->
+        <service
+            android:name=".NewVideoJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Atualização automática no Wi-Fi (2.3.0): job periódico
+             em qualquer rede; 2.9.4 instala sozinho quando ocioso. -->
+        <service
+            android:name=".UpdateJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- 2.9.4: resultado da sessão de instalação da própria
+             atualização (sucesso, confirmação pendente, falha).
+             Não exportado: só o PendingIntent do próprio app. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".SolWidgetProvider"
+            android:exported="true"
+            android:label="Guren Player">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sol_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".PlayerActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.sol.player.ACTION_PLAY_PAUSE" />
+                <action android:name="com.sol.player.ACTION_NEXT" />
+                <action android:name="com.sol.player.ACTION_PREV" />
+                <action android:name="com.sol.player.ACTION_STOP" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

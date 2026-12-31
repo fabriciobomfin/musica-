@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design system Guren Player: vermelho sobre preto (padrão dele) -->
+    <color name="bg">#0B0B10</color>
+    <color name="bg_warm">#17130C</color>
+    <color name="surface">#15151D</color>
+    <color name="surface_elevated">#1D1D27</color>
+    <color name="surface_high">#262633</color>
+    <color name="border">#2B2B38</color>
+    <color name="border_soft">#22FFFFFF</color>
+    <color name="accent">#FF8A80</color>
+    <color name="accent_soft">#FFC4BC</color>
+    <color name="accent_deep">#E53935</color>
+    <color name="accent_dark">#330B08</color>
+    <color name="text_primary">#F7F7FA</color>
+    <color name="text_secondary">#A6A6B3</color>
+    <color name="text_hint">#74747F</color>
+    <color name="tab_text">#C9C9D1</color>
+    <color name="danger">#FF7A7A</color>
+</resources>

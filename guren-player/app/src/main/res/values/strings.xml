@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guren Player</string>
+    <string name="search_hint">Buscar música, artista, álbum...</string>
+    <string name="tab_songs">Músicas</string>
+    <string name="tab_albums">Álbuns</string>
+    <string name="tab_artists">Artistas</string>
+    <string name="tab_folders">Pastas</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_favorites">Favoritas</string>
+    <!-- Últimas tocadas; "Novas primeiro" é a ordenação por download (1.8.0). -->
+    <string name="tab_recents">Ouvidas</string>
+    <string name="sort">Ordenar</string>
+    <string name="sort_title">Título A–Z</string>
+    <string name="sort_artist">Artista A–Z</string>
+    <string name="sort_duration_desc">Duração (maior primeiro)</string>
+    <string name="sort_duration_asc">Duração (menor primeiro)</string>
+    <string name="sort_recent">Novas primeiro (baixadas)</string>
+    <string name="no_favorites">Nenhuma música favorita ainda.\nToque no coração na tela do player ou segure uma música na lista.</string>
+    <string name="no_recents">Nenhuma música tocada ainda.\nAs últimas músicas que você ouvir aparecem aqui.</string>
+    <string name="favorite_added">Adicionada às favoritas</string>
+    <string name="favorite_removed">Removida das favoritas</string>
+    <string name="favorite">Favoritar</string>
+    <string name="unfavorite">Remover das favoritas</string>
+    <string name="sleep_timer">Timer de sono</string>
+    <string name="sleep_off">Desligado</string>
+    <string name="sleep_set">Timer de sono: %1$d min — a música vai parar sozinha</string>
+    <string name="sleep_off_toast">Timer de sono desligado</string>
+    <string name="sleep_remaining">Timer: %1$d min restantes</string>
+    <string name="speed">Velocidade</string>
+    <string name="no_songs">Nenhuma música encontrada no celular.\nCopie arquivos MP3 para a pasta Música e abra o app novamente.</string>
+    <string name="need_permission">O Guren Player precisa da permissão de áudio para listar suas músicas locais.</string>
+    <string name="new_playlist">Nova playlist</string>
+    <string name="playlist_name_hint">Nome da playlist</string>
+    <string name="add_to_playlist">Adicionar à playlist</string>
+    <string name="volume">Volume</string>
+    <string name="shuffle">Aleatório</string>
+    <string name="repeat">Repetir</string>
+    <string name="update_available">Nova versão %1$s disponível</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_later">Depois</string>
+    <string name="update_up_to_date">Você já está na versão mais recente</string>
+    <string name="update_checking">Verificando atualização...</string>
+    <string name="update_downloading">Baixando atualização...</string>
+    <string name="check_update">Verificar atualização</string>
+    <string name="widget_description">Capa e controles do Guren Player na tela inicial</string>
+</resources>

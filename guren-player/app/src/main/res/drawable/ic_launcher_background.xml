@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guren Player 2.11.1: fundo do icone escolhido pelo Fabricio
+     (opcao 2) — degrade radial vermelho escuro para preto,
+     efeito brasa, combinando com as bordas da arte do foreground
+     para a emenda nao aparecer. Substitui o fundo marrom antigo. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="76dp"
+        android:centerX="0.5"
+        android:centerY="0.5"
+        android:startColor="#560A07"
+        android:centerColor="#280505"
+        android:endColor="#060203" />
+</shape>

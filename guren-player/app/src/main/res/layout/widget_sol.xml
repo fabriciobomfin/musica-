@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/widgetCover"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:contentDescription="Capa da música"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_app_icon" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widgetTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Guren Player"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetArtist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Toque para abrir"
+            android:textColor="@color/text_secondary"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/widgetPrev"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Anterior"
+        android:padding="11dp"
+        android:src="@drawable/ic_prev"
+        android:tint="@color/text_primary" />
+
+    <ImageButton
+        android:id="@+id/widgetPlayPause"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/play_button_bg"
+        android:contentDescription="Play/Pause"
+        android:padding="15dp"
+        android:src="@drawable/ic_play"
+        android:tint="@color/accent_dark" />
+
+    <ImageButton
+        android:id="@+id/widgetNext"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Próxima"
+        android:padding="11dp"
+        android:src="@drawable/ic_next"
+        android:tint="@color/text_primary" />
+</LinearLayout>

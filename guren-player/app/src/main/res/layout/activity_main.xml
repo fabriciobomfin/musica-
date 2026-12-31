@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <!-- 2.12.0, como no Lark Player: topo compacto com ícone
+         do app + nome à esquerda (tocar no ícone abre o menu em
+         tela inteira), busca e ordenação como ícones à direita,
+         hub de quatro itens logo abaixo e a grade
+         começando em seguida — máximo de espaço para capas.
+         Sem saudação, sem busca grande fixa e sem barra
+         inferior; embaixo fica só o mini player. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/drawerButtonWrap"
+            android:layout_width="52dp"
+            android:layout_height="52dp" />
+
+        <TextView
+            android:id="@+id/brandView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Guren Player"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/searchToggleButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Buscar músicas"
+            android:padding="10dp"
+            android:src="@drawable/ic_search"
+            android:tint="@color/text_primary" />
+
+        <ImageButton
+            android:id="@+id/sortTopButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Ordenar músicas"
+            android:padding="10dp"
+            android:src="@drawable/ic_equalizer"
+            android:tint="@color/text_primary" />
+
+        <FrameLayout
+            android:id="@+id/gearButtonWrap"
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/downloadButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:visibility="gone"
+        android:text="Baixar" />
+
+    <LinearLayout
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        android:background="@drawable/search_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="6dp">
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_search"
+            android:tint="@color/text_hint" />
+        <EditText
+            android:id="@+id/searchView"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="Buscar músicas..."
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_hint"
+            android:textSize="14.5sp" />
+        <ImageButton
+            android:id="@+id/searchAdjustButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Fechar busca"
+            android:padding="10dp"
+            android:src="@drawable/ic_close"
+            android:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <!-- 2.14.1: hub antiga de baixo, agora no topo, com
+         exatamente quatro itens fixos (Músicas, Baixar,
+         Playlists, Artistas) montados por TopNav.buildBar.
+         Sem chips deslizantes, sem Álbuns/Pastas. -->
+    <FrameLayout
+        android:id="@+id/topNavWrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <!-- Atalhos compactos dentro de Músicas (2.14.1): Mix,
+         Favoritas, Ouvidas e Novas primeiro saíram da
+         navegação, mas continuam a um toque, sem poluir o
+         topo. Some fora da área de músicas. -->
+    <HorizontalScrollView
+        android:id="@+id/libraryShortcutsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/mixButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/download_bg"
+                android:contentDescription="Tocar mix inteligente"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="▶ Mix"
+                android:textAllCaps="false"
+                android:textColor="#1A1405"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <Button android:id="@+id/shortcutFavorites" style="@style/TabButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginStart="8dp" android:text="Favoritas" />
+            <Button android:id="@+id/shortcutRecents" style="@style/TabButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginStart="8dp" android:text="Ouvidas" />
+            <Button
+                android:id="@+id/newFirstButton"
+                style="@style/TabButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="Ordenar com as músicas baixadas mais recentes primeiro"
+                android:text="Novas primeiro" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <Button
+        android:id="@+id/newPlaylistButton"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/tab_bg_normal"
+        android:drawableStart="@drawable/ic_plus"
+        android:drawablePadding="4dp"
+        android:drawableTint="@color/accent"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp"
+        android:text="Nova playlist"
+        android:textAllCaps="false"
+        android:textColor="@color/accent"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/groupHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/icon_circle_bg"
+            android:contentDescription="Voltar"
+            android:padding="11dp"
+            android:src="@drawable/ic_back"
+            android:tint="@color/text_primary" />
+        <TextView
+            android:id="@+id/groupTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <GridView
+        android:id="@+id/listView"
+        android:numColumns="1"
+        android:horizontalSpacing="10dp"
+        android:verticalSpacing="8dp"
+        android:stretchMode="columnWidth"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp"
+        android:scrollbars="none" />
+
+    <LinearLayout
+        android:id="@+id/emptyContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="76dp"
+            android:layout_height="68dp"
+            android:background="@drawable/icon_circle_bg"
+            android:gravity="center">
+            <ImageView
+                android:id="@+id/emptyIcon"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:src="@drawable/ic_music_note"
+                android:tint="@color/accent" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/emptyView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.25"
+            android:text="@string/no_songs"
+            android:textColor="@color/text_secondary"
+            android:textSize="14.5sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/miniPlayerWrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/miniPlayer"
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:background="@drawable/mini_player_bg"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:id="@+id/miniCover"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/cover_bg"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_music_note" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/miniTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/miniArtist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/miniBeatWrap"
+                android:layout_width="28dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/miniShuffle"
+                android:layout_width="44dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Aleatório"
+                android:padding="11dp"
+                android:src="@drawable/ic_shuffle"
+                android:tint="@color/text_secondary" />
+            <ImageButton
+                android:id="@+id/miniPlay"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/play_button_bg"
+                android:contentDescription="Play/Pause"
+                android:padding="13dp"
+                android:src="@drawable/ic_play"
+                android:tint="#1A1405" />
+            <ImageButton
+                android:id="@+id/miniNext"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="2dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Próxima"
+                android:padding="11dp"
+                android:src="@drawable/ic_next"
+                android:tint="@color/text_primary" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/miniProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="22dp"
+            android:layout_marginEnd="22dp"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/progress_bar" />
+    </FrameLayout>
+
+</LinearLayout>
