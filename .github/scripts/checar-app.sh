@@ -13,10 +13,11 @@ sleep 25
 adb shell screencap -p /sdcard/tela-inicial.png
 adb pull /sdcard/tela-inicial.png tela-inicial.png
 
-TRAVOU=$(adb logcat -d | grep -c "FATAL EXCEPTION")
+# Só conta travamento do próprio app (ignora outros apps do emulador, como o Gmail)
+TRAVOU=$(adb logcat -d | grep -A3 "FATAL EXCEPTION" | grep -c "Process: $PKG")
 if [ "$TRAVOU" -gt 0 ]; then
   echo "O APP TRAVOU. Erros encontrados:"
-  adb logcat -d | grep -A 15 "FATAL EXCEPTION" | head -80
+  adb logcat -d | grep -A 25 "Process: $PKG" | head -80
   exit 1
 fi
 
