@@ -38,6 +38,9 @@ jobs:
 
       - name: Compilar o APK
         working-directory: guren-player
+        env:
+          JAVA_OPTS: "-Xmx5g -Xss16m"
+          KOTLIN_DAEMON_JVM_OPTIONS: "-Xmx5g"
         run: ./build.sh
 
       - name: Enviar o APK como arquivo para baixar
