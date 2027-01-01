@@ -54,6 +54,9 @@ class PlayerActivity : Activity() {
     private lateinit var playerRoot: View
 
     private var seeking = false
+    /** Cópia da capa que está saindo durante o deslize de troca. */
+    private var coverSlideGhost: View? = null
+    private val COVER_SLIDE_MS = 340L
     // 1.11.0 (52): estado do painel de letra.
     private var lyricsDialog: android.app.Dialog? = null
     private var lyricsScroll: ScrollView? = null
@@ -710,22 +713,57 @@ class PlayerActivity : Activity() {
         // deixava faixa do fundo aparecendo. Fade com leve
         // escala, capa ponta a ponta em todos os quadros; a
         // direção do gesto continua trocando a música certa.
-        // Saída curta e rasa (0.6 de opacidade, não 0.25: o fundo
-        // não pisca a cada troca) e entrada que assenta com a
-        // mesma curva enfática do player. Duração total menor, para
-        // a troca parecer resposta ao toque e não espera.
+        val frame = coverView.parent as? FrameLayout
+        val width = coverView.width.toFloat()
+        if (frame == null || width <= 0f) {
+            action()
+            return
+        }
+        // Gesto novo no meio de um deslize: descarta a cópia antiga.
+        coverSlideGhost?.let { frame.removeView(it) }
+        coverSlideGhost = null
         coverView.animate().cancel()
+
+        // A capa que sai vira uma cópia; a real fica por baixo
+        // dela e entra do lado oposto. Os dois cortam na mesma
+        // moldura arredondada, então nunca aparece fundo vazio.
+        val lp = coverView.layoutParams as FrameLayout.LayoutParams
+        val ghost = ImageView(this).apply {
+            scaleType = coverView.scaleType
+            setImageDrawable(coverView.drawable)
+            setBackgroundColor(SolTheme.surface2)
+            layoutParams = FrameLayout.LayoutParams(
+                coverView.width, coverView.height, lp.gravity
+            )
+        }
+        SolTheme.clipCover(ghost, 28)
+        frame.addView(ghost, frame.indexOfChild(coverView) + 1)
+        coverSlideGhost = ghost
+
+        // Troca a música (a capa real recebe a arte nova). Enquanto
+        // o fantasma existir, coverSwap não mexe na posição da capa.
+        action()
+
+        coverView.alpha = 1f
+        coverView.scaleX = 1f
+        coverView.scaleY = 1f
+        coverView.translationX = -direction * width
         coverView.animate()
-            .alpha(0.6f).scaleX(0.985f).scaleY(0.985f)
-            .setDuration(110)
+            .translationX(0f)
+            .setDuration(COVER_SLIDE_MS)
+            .setInterpolator(Anim.emphasizedInterpolator)
+            .start()
+
+        ghost.animate()
+            .translationX(direction * width)
+            .alpha(0.6f)
+            .setDuration(COVER_SLIDE_MS)
             .setInterpolator(Anim.exitInterpolator)
             .withEndAction {
-                action()
-                coverView.animate()
-                    .alpha(1f).scaleX(1f).scaleY(1f)
-                    .setDuration(200)
-                    .setInterpolator(Anim.emphasizedInterpolator)
-                    .start()
+                if (coverSlideGhost === ghost) {
+                    frame.removeView(ghost)
+                    coverSlideGhost = null
+                }
             }.start()
     }
 
@@ -919,7 +957,8 @@ class PlayerActivity : Activity() {
         // elemento compartilhado; coverSwap aqui brigaria
         // com o crossfade do pouso.
         if (!PlayerMotion.enterInProgress &&
-            PlayerCoverTransition.peekEnter(song.id) == null
+            PlayerCoverTransition.peekEnter(song.id) == null &&
+            coverSlideGhost == null
         ) {
             Anim.coverSwap(coverView)
         }
