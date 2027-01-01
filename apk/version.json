@@ -1,8 +1,8 @@
 {
-  "versionCode": 75,
-  "versionName": "2.18.0",
-  "notes": "Player sobe da barrinha e fecha puxando com o dedo\nCartões afundam ao toque e barrinhas dançam na música atual\nDeslize a lista de lado para trocar de aba\nDefinir música como toque do celular\nAtualizações agora chegam sozinhas pelo GitHub",
-  "apkUrl": "https://raw.githubusercontent.com/fabriciobomfin/musica-/main/apk/Guren-Player-2.18.0.apk",
-  "sha256": "139ca26fb6cfaf4a3db71af50c438aa51db0a429e97e2e0aa31942af4c156a96",
+  "versionCode": 76,
+  "versionName": "2.19.0",
+  "notes": "O app agora se chama Multiplayer e instala como app novo\nPlayer sobe da barrinha e fecha puxando com o dedo\nCartões afundam ao toque e barrinhas na música atual\nDeslize a lista de lado para trocar de aba\nDefinir música como toque do celular",
+  "apkUrl": "https://raw.githubusercontent.com/fabriciobomfin/musica-/main/apk/Multiplayer-2.19.0.apk",
+  "sha256": "81876648536fb28083a888b4825d2b18bddb2ebf35f980cc88aef805af5cf6bd",
   "size": 5233898
 }
