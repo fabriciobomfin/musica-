@@ -225,6 +225,7 @@
 
     <GridView
         android:id="@+id/listView"
+        android:listSelector="@android:color/transparent"
         android:numColumns="1"
         android:horizontalSpacing="10dp"
         android:verticalSpacing="8dp"

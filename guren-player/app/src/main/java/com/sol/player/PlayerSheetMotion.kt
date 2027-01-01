@@ -7,6 +7,7 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -14,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 
 /**
@@ -29,7 +31,8 @@ class PlayerSheetMotion(
     private val activity: Activity,
     private val root: ViewGroup,
     private val cover: ImageView,
-    private val fading: List<View>
+    private val fading: List<View>,
+    private val coverRadiusPx: () -> Float
 ) {
     companion object {
         private var origin: MotionRect? = null
@@ -142,7 +145,6 @@ class PlayerSheetMotion(
         var view: View = cover
         while (view !== root) {
             val parent = view.parent as? ViewGroup ?: break
-            parent.clipChildren = false
             x += view.left - parent.scrollX
             y += view.top - parent.scrollY
             view = parent
@@ -150,34 +152,88 @@ class PlayerSheetMotion(
         return x to y
     }
 
+    /**
+     * Durante o movimento quem aparece é uma cópia da capa, solta
+     * por cima de tudo: dentro da rolagem a original seria cortada.
+     */
+    private var flying: ImageView? = null
+    private var flyingSource: Drawable? = null
+
+    private fun flyingCover(): ImageView? {
+        val host = root.parent as? ViewGroup ?: return null
+        val view = flying ?: ImageView(activity).also { created ->
+            created.scaleType = ImageView.ScaleType.CENTER_CROP
+            created.importantForAccessibility =
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            created.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    val scale = view.scaleX.coerceAtLeast(0.01f)
+                    val mini = SolTheme.dp(
+                        view.context, CoverDisplay.MINI_COVER_RADIUS_DP
+                    ).toFloat()
+                    val big = coverRadiusPx()
+                    outline.setRoundRect(
+                        0, 0, view.width, view.height,
+                        (mini + (big - mini) * progress) / scale
+                    )
+                }
+            }
+            created.clipToOutline = true
+            host.addView(
+                created, FrameLayout.LayoutParams(cover.width, cover.height)
+            )
+            flying = created
+        }
+        val drawable = cover.drawable
+        if (drawable !== flyingSource) {
+            flyingSource = drawable
+            view.setImageDrawable(
+                drawable?.constantState?.newDrawable() ?: drawable
+            )
+        }
+        return view
+    }
+
+    private fun land() {
+        flying?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        flying = null
+        flyingSource = null
+        cover.alpha = 1f
+    }
+
     private fun apply(value: Float) {
         progress = value.coerceIn(0f, 1f)
         val closed = 1f - progress
         val mini = miniRect()
-        val rootAt = IntArray(2)
-        (root.parent as? View)?.getLocationOnScreen(rootAt)
-        val top = (mini.top - rootAt[1] - SolTheme.dp(activity, 8))
+        val hostAt = IntArray(2)
+        (root.parent as? View)?.getLocationOnScreen(hostAt)
+        val top = (mini.top - hostAt[1] - SolTheme.dp(activity, 8))
             .coerceAtLeast(0f)
         root.translationY = top * closed
         root.clipToOutline = progress < 1f
         root.invalidateOutline()
         activity.window?.setDimAmount(0.55f * progress)
 
-        if (cover.width > 0) {
+        val copy = if (progress < 1f && cover.width > 0) {
+            flyingCover()
+        } else {
+            null
+        }
+        if (copy != null) {
+            cover.alpha = 0f
             val (x, y) = coverPosition()
             val small = mini.width / cover.width
-            val scale = small + (1f - small) * progress
-            val restX = rootAt[0] + root.left + x
-            val restY = rootAt[1] + root.top + y
-            cover.pivotX = 0f
-            cover.pivotY = 0f
-            cover.scaleX = if (progress >= 1f) 1f else scale
-            cover.scaleY = cover.scaleX
-            cover.translationX = (mini.left - restX) * closed
-            // A gaveta já desceu "top"; a capa compensa o resto.
-            cover.translationY =
-                (mini.top - restY) * closed - root.translationY
-            if (progress >= 1f) cover.translationY = 0f
+            val fromX = mini.left - hostAt[0]
+            val fromY = mini.top - hostAt[1]
+            copy.pivotX = 0f
+            copy.pivotY = 0f
+            copy.scaleX = small + (1f - small) * progress
+            copy.scaleY = copy.scaleX
+            copy.translationX = fromX + (root.left + x - fromX) * progress
+            copy.translationY = fromY + (root.top + y - fromY) * progress
+            copy.invalidateOutline()
+        } else {
+            land()
         }
         val fade = MotionMath.clamp01((progress - 0.4f) / 0.6f)
         fading.forEach {

@@ -513,6 +513,9 @@ class MainActivity : Activity() {
         openQueue: Boolean = false,
         preview: android.graphics.Bitmap? = null
     ) {
+        // A biblioteca continua visível atrás da gaveta.
+        updateMiniPlayer()
+        songAdapter.notifyDataSetChanged()
         PlayerSheetMotion.remember(
             if (::miniCover.isInitialized) miniCover else null,
             preview
@@ -526,53 +529,68 @@ class MainActivity : Activity() {
 
     /**
      * Deslizar de lado troca de aba, na ordem do topo:
-     * Músicas, Baixar, Playlists, Artistas.
+     * Músicas, Baixar, Playlists, Artistas. Mede do toque até o
+     * soltar, então vale mesmo num celular engasgado.
      */
     private fun setupTabSwipe() {
-        val detector = android.view.GestureDetector(
-            this,
-            object : android.view.GestureDetector.SimpleOnGestureListener() {
-                override fun onFling(
-                    e1: android.view.MotionEvent?,
-                    e2: android.view.MotionEvent,
-                    velocityX: Float,
-                    velocityY: Float
-                ): Boolean {
-                    if (e1 == null || openGroup != null) return false
-                    val dx = e2.x - e1.x
-                    val dy = e2.y - e1.y
-                    if (kotlin.math.abs(dx) < SolTheme.dp(this@MainActivity, 90) ||
-                        kotlin.math.abs(dx) < kotlin.math.abs(dy) * 2f
-                    ) return false
-                    val order = listOf(
-                        NavDest.MUSICAS, NavDest.BAIXAR,
-                        NavDest.PLAYLISTS, NavDest.ARTISTAS
-                    )
-                    val next = order.getOrNull(
-                        order.indexOf(currentDest()) + if (dx < 0) 1 else -1
-                    ) ?: return false
-                    when (next) {
-                        NavDest.BAIXAR ->
-                            TopNav.goDownload(this@MainActivity, currentDest())
-                        NavDest.PLAYLISTS -> selectTab(Tab.PLAYLISTS)
-                        NavDest.ARTISTAS -> selectTab(Tab.ARTISTS)
-                        NavDest.MUSICAS -> selectTab(Tab.SONGS)
-                    }
-                    return true
-                }
-            }
-        )
+        var startX = 0f
+        var startY = 0f
+        var swiping = false
         listView.setOnTouchListener { view, event ->
-            if (detector.onTouchEvent(event)) {
-                // O arraste de lado não pode virar toque na música.
-                val cancel = android.view.MotionEvent.obtain(event)
-                cancel.action = android.view.MotionEvent.ACTION_CANCEL
-                view.onTouchEvent(cancel)
-                cancel.recycle()
-                true
-            } else {
-                false
+            val dx = event.x - startX
+            val dy = event.y - startY
+            val sideways = kotlin.math.abs(dx) > kotlin.math.abs(dy) * 2f
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    startX = event.x
+                    startY = event.y
+                    swiping = false
+                    false
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (!swiping && openGroup == null && sideways &&
+                        kotlin.math.abs(dx) > SolTheme.dp(this, 24)
+                    ) {
+                        swiping = true
+                        // Arraste de lado não pode virar toque na música.
+                        cancelListTouch(view, event)
+                    }
+                    swiping
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val far = openGroup == null && sideways &&
+                        kotlin.math.abs(dx) > SolTheme.dp(this, 90)
+                    if (far) {
+                        if (!swiping) cancelListTouch(view, event)
+                        switchTabBySwipe(forward = dx < 0)
+                    }
+                    swiping || far
+                }
+                else -> swiping
             }
+        }
+    }
+
+    private fun cancelListTouch(view: View, event: android.view.MotionEvent) {
+        val cancel = android.view.MotionEvent.obtain(event)
+        cancel.action = android.view.MotionEvent.ACTION_CANCEL
+        view.onTouchEvent(cancel)
+        cancel.recycle()
+    }
+
+    private fun switchTabBySwipe(forward: Boolean) {
+        val order = listOf(
+            NavDest.MUSICAS, NavDest.BAIXAR,
+            NavDest.PLAYLISTS, NavDest.ARTISTAS
+        )
+        val next = order.getOrNull(
+            order.indexOf(currentDest()) + if (forward) 1 else -1
+        ) ?: return
+        when (next) {
+            NavDest.BAIXAR -> TopNav.goDownload(this, currentDest())
+            NavDest.PLAYLISTS -> selectTab(Tab.PLAYLISTS)
+            NavDest.ARTISTAS -> selectTab(Tab.ARTISTS)
+            NavDest.MUSICAS -> selectTab(Tab.SONGS)
         }
     }
 
@@ -722,7 +740,6 @@ class MainActivity : Activity() {
         // Fila de download guardada retoma ao abrir/voltar ao app.
         DownloadQueueManager.resumeIfPending(this)
         maybeAutoBackup()
-        PlayerManager.addListener(playerListener)
         updateMiniPlayer()
         // Recarrega a biblioteca para MP3 recem-baixados aparecerem na hora.
         // Reconferir a permissão real (não só a flag em memória, que zera
@@ -738,7 +755,18 @@ class MainActivity : Activity() {
         UpdateChecker.clearForeground(this)
         miniBeatView?.setRunning(false)
         super.onPause()
+    }
+
+    // Do início ao fim da visibilidade: atrás do player a lista e
+    // o mini player seguem a música.
+    override fun onStart() {
+        super.onStart()
+        PlayerManager.addListener(playerListener)
+    }
+
+    override fun onStop() {
         PlayerManager.removeListener(playerListener)
+        super.onStop()
     }
 
     internal fun audioPermission(): String =

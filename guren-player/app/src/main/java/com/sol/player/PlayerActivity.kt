@@ -332,7 +332,9 @@ class PlayerActivity : Activity() {
             val child = content.getChildAt(i)
             if (child.id != R.id.coverFrame) fading.add(child)
         }
-        val sheet = PlayerSheetMotion(this, root, coverView, fading)
+        val sheet = PlayerSheetMotion(this, root, coverView, fading) {
+            SolTheme.dp(this, playerCoverRadiusDp()).toFloat()
+        }
         // Puxa pelo topo, pelo título ou por qualquer vão livre
         // (se a tela estiver rolando por fonte grande, rola).
         val notScrolling = {

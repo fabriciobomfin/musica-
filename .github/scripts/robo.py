@@ -90,6 +90,9 @@ def vivo(passo):
 def abrir():
     sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
     time.sleep(5)
+    # Se o player ficou por cima, fecha para voltar à biblioteca.
+    if achar(r"^Tocando agora$") is not None:
+        voltar(3)
 
 def voltar(espera=1.5):
     sh("shell", "input", "keyevent", "4")
@@ -217,10 +220,12 @@ def main():
     def deslizar_abas():
         abrir()
         tocar(r"^Playlists", 2.5)
-        sh("shell", "input", "swipe", str(int(W * .85)), str(int(H * .55)), str(int(W * .1)), str(int(H * .55)), "150")
+        sh("shell", "input", "swipe", str(int(W * .85)), str(int(H * .55)), str(int(W * .1)), str(int(H * .55)), "500")
         time.sleep(2.5)
         foto("deslizou-para-artistas")
-        sh("shell", "input", "swipe", str(int(W * .1)), str(int(H * .55)), str(int(W * .85)), str(int(H * .55)), "150")
+        if achar(r"Nova playlist") is not None or achar(r"Canal Teste 1") is None:
+            falhas.append("deslizar para o lado não foi de Playlists para Artistas")
+        sh("shell", "input", "swipe", str(int(W * .1)), str(int(H * .55)), str(int(W * .85)), str(int(H * .55)), "500")
         time.sleep(2.5)
         foto("deslizou-de-volta")
     passo("Trocar de aba deslizando", deslizar_abas)
