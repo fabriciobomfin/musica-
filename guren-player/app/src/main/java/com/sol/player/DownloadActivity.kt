@@ -575,7 +575,7 @@ class DownloadActivity : Activity() {
      */
     override fun onBackPressed() {
         if (selectionMode) {
-            setSelectionMode(false)
+            changeSelectionMode(false)
         } else {
             // Voltar previsível: de Baixar volta para Músicas.
             TopNav.goLibrary(this, NavDest.MUSICAS)
@@ -1445,7 +1445,7 @@ class DownloadActivity : Activity() {
 
         internal fun onCellLongClick(row: ChannelVideo): Boolean {
             if (selectionMode) return false
-            setSelectionMode(true)
+            changeSelectionMode(true)
             selectedIds.add(row.video.videoId)
             selectedOwners[row.video.videoId] = row
             updateSelectionUi()
@@ -1660,7 +1660,7 @@ class DownloadActivity : Activity() {
         val durationBadge: TextView
     )
 
-    internal fun setSelectionMode(enabled: Boolean) {
+    internal fun changeSelectionMode(enabled: Boolean) {
         selectionMode = enabled
         if (!enabled) {
             selectedIds.clear()

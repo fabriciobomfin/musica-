@@ -735,7 +735,7 @@ internal fun DownloadActivity.startBatch(isAudio: Boolean) {
             videoQuality = currentVideoQuality()
         )
     }
-    setSelectionMode(false)
+    changeSelectionMode(false)
     withStoragePermission {
         enqueueDownloads(
             pending, extraNote = skippedByRulesNote(skipped)

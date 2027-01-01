@@ -54,7 +54,7 @@ import java.util.concurrent.Executors
 internal fun DownloadActivity.setYoutubeMode(on: Boolean) {
     if (youtubeMode == on) return
     youtubeMode = on
-    setSelectionMode(false)
+    changeSelectionMode(false)
     mainHandler.removeCallbacks(ytDebounce)
     mainHandler.removeCallbacks(allSearchDebounce)
     updateModeButtons()

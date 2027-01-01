@@ -426,7 +426,7 @@ internal fun DownloadActivity.selectChannel(channel: ChannelInfo) {
     if (searchAllChannels) setSearchScope(false)
     activeChannel = channel
     store.setActiveChannelId(channel.id)
-    setSelectionMode(false)
+    changeSelectionMode(false)
     rebuildChannelChips()
     loadActiveChannel(refresh = true)
     animateDownloadList(direction = 0)

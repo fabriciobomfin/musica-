@@ -843,7 +843,7 @@ internal fun DownloadActivity.showDownloadOptions() {
         ) { showChannelPanel() }
         SettingsUi.row(this, actions, "Selecionar vários") {
             screen.dialog.dismiss()
-            setSelectionMode(true)
+            changeSelectionMode(true)
         }
         SettingsUi.row(
             this, actions, "Fila de downloads",

@@ -877,7 +877,7 @@ internal fun DownloadActivity.buildLayout(): View {
         setOnItemLongClickListener { _, _, position, _ ->
             if (!selectionMode) {
                 val row = this@buildLayout.adapter.getItem(position)
-                setSelectionMode(true)
+                changeSelectionMode(true)
                 selectedIds.add(row.video.videoId)
                 selectedOwners[row.video.videoId] = row
                 updateSelectionUi()
@@ -1076,7 +1076,7 @@ internal fun DownloadActivity.buildLayout(): View {
                 adapter.notifyDataSetChanged()
             },
             selectionButton("Cancelar", false, R.drawable.ic_close) {
-                setSelectionMode(false)
+                changeSelectionMode(false)
             },
             topDp = 8
         )

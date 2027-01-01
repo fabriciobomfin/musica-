@@ -225,10 +225,10 @@ class MainActivity : Activity() {
         mixButton.setOnClickListener { playSmartMix() }
         newFirstButton.setOnClickListener {
             if (sortMode == LibrarySort.RECENT) {
-                setSortMode(sortBeforeRecent)
+                applySortMode(sortBeforeRecent)
             } else {
                 sortBeforeRecent = sortMode
-                setSortMode(LibrarySort.RECENT)
+                applySortMode(LibrarySort.RECENT)
                 Toast.makeText(
                     this, "Novas primeiro: baixadas recentes no topo ☀️",
                     Toast.LENGTH_SHORT
@@ -1145,9 +1145,9 @@ class MainActivity : Activity() {
         sortLibrarySongs(list, sortMode)
 
     /** Troca a ordenação, persiste e reflete no filtro rápido (45). */
-    internal fun setSortMode(mode: LibrarySort) {
+    internal fun applySortMode(mode: LibrarySort) {
         sortMode = mode
-        SolSettings.setSortMode(this, mode)
+        SolSettings.applySortMode(this, mode)
         updateNewFirstButton()
         refreshList()
         animateListMotion(direction = 0)
@@ -1216,7 +1216,7 @@ class MainActivity : Activity() {
             if (modes[which] != LibrarySort.RECENT) {
                 sortBeforeRecent = modes[which]
             }
-            setSortMode(modes[which])
+            applySortMode(modes[which])
             onDone()
         }
     }
