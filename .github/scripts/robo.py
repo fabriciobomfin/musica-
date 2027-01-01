@@ -31,6 +31,9 @@ def nos():
                 return list(ET.fromstring(xml.encode()).iter("node"))
             except ET.ParseError:
                 pass
+        # Com música tocando o visualizador nunca para de se mexer
+        # e o Android não consegue ler a tela: pausa e tenta de novo.
+        sh("shell", "input", "keyevent", "127")
         time.sleep(1)
     return []
 
