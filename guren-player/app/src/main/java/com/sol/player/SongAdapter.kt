@@ -239,6 +239,10 @@ class SongAdapter(
         }
 
         val cover = holder.cover
+        // A view reciclada pode vir de um voo de capa: nunca
+        // herdar a transparência dele.
+        cover.alpha = 1f
+        cover.invalidateOutline()
         if (cover.tag != song.id) {
             cover.tag = song.id
             // 2.6.2: enquanto a capa carrega, superfície neutra

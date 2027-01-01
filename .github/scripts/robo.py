@@ -53,6 +53,7 @@ def tocar(padrao, espera=2.5, obrigatorio=True):
             log(f"  FALHA: não encontrei '{padrao}'")
         return False
     x, y = centro(n)
+    log(f"    toque em {padrao!r}: {x},{y}")
     sh("shell", "input", "tap", str(x), str(y))
     time.sleep(espera)
     return True

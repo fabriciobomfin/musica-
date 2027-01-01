@@ -1569,7 +1569,9 @@ object PlayerMotion {
             if (finished) return
             finished = true
             (overlay.parent as? ViewGroup)?.removeView(overlay)
-            if (targetView?.alpha == 0f) targetView.alpha = 1f
+            // Sempre inteira no fim: um voo interrompido no meio
+            // deixava a capa do cartão quase transparente.
+            targetView?.alpha = 1f
             PlayerCoverTransition.restoreHiddenOrigin()
         }
         val animator = ValueAnimator.ofFloat(0f, 1f).apply {

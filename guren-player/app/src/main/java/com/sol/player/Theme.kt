@@ -488,6 +488,7 @@ object SolTheme {
             surface, accent, 1.1f, fillAlpha = 0
         )
         view.setImageBitmap(bitmap)
+        view.invalidateOutline()
     }
 
     /**
