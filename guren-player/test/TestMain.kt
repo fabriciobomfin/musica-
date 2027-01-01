@@ -197,9 +197,7 @@ fun tests293() {
     check("2.9.3 padrao continua vermelho sem musical",
         Appearance().colorMode, Appearance.COLOR_RED)
     run {
-        val dl = java.io.File(
-            "app/src/main/java/com/sol/player/DownloadActivity.kt"
-        ).readText()
+        val dl = fonteDeDownloadActivity()
         check("2.9.3 fonte cartoes com icone",
             dl.contains("R.drawable.ic_youtube") &&
                 dl.contains("R.drawable.ic_playlist") &&
@@ -343,9 +341,7 @@ fun tests291() {
 
     // ---- 2.9.1 regra/colecao compactos ----
     run {
-        val main = File(
-            "app/src/main/java/com/sol/player/MainActivity.kt"
-        ).readText()
+        val main = fonteDeMainActivity()
         check("2.9.1 sem botoes O que e regra/colecao grandes",
             !main.contains("labeledButton"), true)
         check("2.10.0 ajuda regra/colecao num ? so",
@@ -391,9 +387,7 @@ fun tests291() {
 }
 
 fun main291ContainsPalette(): Boolean {
-    val main = File(
-        "app/src/main/java/com/sol/player/MainActivity.kt"
-    ).readText()
+    val main = fonteDeMainActivity()
     return main.contains("applyMiniPaletteColors") &&
         main.contains("miniDisplayedPalette")
 }
@@ -3758,14 +3752,7 @@ fun main() {
                 manifestSource.contains("BIND_JOB_SERVICE"),
             true)
     }
-    val mainSource = listOf(
-        java.io.File(
-            "app/src/main/java/com/sol/player/MainActivity.kt"
-        ),
-        java.io.File(
-            "../app/src/main/java/com/sol/player/MainActivity.kt"
-        )
-    ).firstOrNull { it.exists() }?.readText().orEmpty()
+    val mainSource = fonteDeMainActivity()
     if (mainSource.isNotEmpty()) {
         check("2.3 configuracao atualizar automaticamente wifi",
             mainSource.contains("UpdateTexts.AUTO_TITLE") &&
@@ -3787,10 +3774,7 @@ fun main() {
             NeoSpec.SEARCH_HEIGHT_DP == 46 &&
             NeoSpec.DOWNLOAD_THUMB_WIDTH_DP == 128 &&
             NeoSpec.DOWNLOAD_THUMB_HEIGHT_DP == 72, true)
-    fun sourceOf(name: String): String = listOf(
-        java.io.File("app/src/main/java/com/sol/player/$name"),
-        java.io.File("../app/src/main/java/com/sol/player/$name")
-    ).firstOrNull { it.exists() }?.readText().orEmpty()
+    fun sourceOf(name: String): String = fonteDoArquivo(name)
     val neoSource = sourceOf("NeoUi.kt")
     val main24 = sourceOf("MainActivity.kt")
     val player24 = sourceOf("PlayerActivity.kt")
@@ -4515,9 +4499,7 @@ fun tests2100() {
         adapter.contains("AbsListView.LayoutParams"), true)
     check("2.10.0 entrada grupo so fade",
         adapter.contains("Anim.fadeEnter"), true)
-    val main = File(
-        "app/src/main/java/com/sol/player/MainActivity.kt"
-    ).readText()
+    val main = fonteDeMainActivity()
     check("2.10.0 presets nao duplicam automaticas",
         main.contains("val smartGroups = SmartPlaylistStore(this).load()"), true)
 
@@ -4893,14 +4875,7 @@ fun tests2100() {
                 MenuAction.TEMAS, MenuAction.PERSONALIZACAO,
                 MenuAction.CONFIGURACOES, MenuAction.NOTIFICACOES
             ), true)
-    val main212 = listOf(
-        java.io.File(
-            "app/src/main/java/com/sol/player/MainActivity.kt"
-        ),
-        java.io.File(
-            "../app/src/main/java/com/sol/player/MainActivity.kt"
-        )
-    ).firstOrNull { it.exists() }?.readText().orEmpty()
+    val main212 = fonteDeMainActivity()
     val layout212 = listOf(
         java.io.File("app/src/main/res/layout/activity_main.xml"),
         java.io.File("../app/src/main/res/layout/activity_main.xml")
@@ -5507,10 +5482,7 @@ fun testsMotion() {
             !Anim.shouldAnimate(true, 0f), true)
 
     // ---- Estrutura: voo real, folha com véu, sem escala antiga ----
-    fun motionSource(name: String): String = listOf(
-        java.io.File("app/src/main/java/com/sol/player/$name"),
-        java.io.File("../app/src/main/java/com/sol/player/$name")
-    ).firstOrNull { it.exists() }?.readText().orEmpty()
+    fun motionSource(name: String): String = fonteDoArquivo(name)
     val anim = motionSource("Anim.kt")
     val main = motionSource("MainActivity.kt")
     val player = motionSource("PlayerActivity.kt")
@@ -5715,9 +5687,7 @@ fun tests2152() {
         ).readText()
         check("2.16.2 sem espaco nao e falha de rede",
             converter.contains("isNoSpaceFailure"), true)
-        val main = java.io.File(
-            "app/src/main/java/com/sol/player/MainActivity.kt"
-        ).readText()
+        val main = fonteDeMainActivity()
         check("2.16.2 cursor nulo nao apaga referencias",
             main.contains("cursor nulo = desconhecido"), true)
         val updater = java.io.File(
@@ -5777,4 +5747,27 @@ fun tests2152() {
             newVideos.contains("IMPORTANCE_LOW") &&
                 !newVideos.contains("IMPORTANCE_DEFAULT"), true)
     }
+}
+
+/** MainActivity foi separada por assunto: os testes leem todas as partes. */
+fun fonteDeMainActivity(): String = listOf(
+    "MainActivity", "MainSongActions", "MainSettings", "MainCleanup", "MainBackup", "MainPlaylists", "MainStorage"
+).joinToString("\n") {
+    java.io.File("app/src/main/java/com/sol/player/$it.kt").readText()
+}
+
+/** DownloadActivity foi separada por assunto: os testes leem todas as partes. */
+fun fonteDeDownloadActivity(): String = listOf(
+    "DownloadActivity", "DownloadLayout", "DownloadQueueUi", "DownloadFilters", "DownloadSearch", "DownloadChannels", "DownloadRefresh", "DownloadPreview", "DownloadLinks", "DownloadDiagnostics"
+).joinToString("\n") {
+    java.io.File("app/src/main/java/com/sol/player/$it.kt").readText()
+}
+
+fun fonteDoArquivo(nome: String): String = when (nome) {
+    "MainActivity.kt" -> fonteDeMainActivity()
+    "DownloadActivity.kt" -> fonteDeDownloadActivity()
+    else -> listOf(
+        java.io.File("app/src/main/java/com/sol/player/$nome"),
+        java.io.File("../app/src/main/java/com/sol/player/$nome")
+    ).firstOrNull { it.exists() }?.readText().orEmpty()
 }
