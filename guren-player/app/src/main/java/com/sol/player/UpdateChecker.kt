@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 2.9.4: instalação realmente automática. Com o APK conferido e
  * o app ocioso (sem tocar música, sem baixar mídia), instala
  * sozinho via PackageInstaller (USER_ACTION_NOT_REQUIRED,
- * Android 12+, permissão de instalar liberada para o Guren Player
+ * Android 12+, permissão de instalar liberada para o Cloud Player
  * e UPDATE_PACKAGES_WITHOUT_USER_ACTION no manifesto) — sem
  * diálogo e sem toque, igual aos outros aplicativos. Tocando/
  * baixando, adia até ficar ocioso (pausar, fila esvaziar, abrir
@@ -1150,7 +1150,7 @@ object UpdateChecker {
             }
             DownloadLog.init(app)
             DownloadLog.begin("atualização automática no Wi-Fi")
-            log(app, "baixando Guren Player ${info.versionName} " +
+            log(app, "baixando Cloud Player ${info.versionName} " +
                 "(${info.size} bytes) em segundo plano")
             val file = downloadApk(
                 app, info, wifiOnly = true,
@@ -1178,7 +1178,7 @@ object UpdateChecker {
             }
             val readyNow = info.copy(ready = true)
             storeReady(app, readyNow)
-            log(app, "Guren Player ${info.versionName} baixado e " +
+            log(app, "Cloud Player ${info.versionName} baixado e " +
                 "conferido; instalando sozinho quando ocioso")
             notifyOrPresent(app, readyNow)
             return
@@ -1354,7 +1354,7 @@ object UpdateChecker {
             .putString(KEY_INSTALLING_NAME, info.versionName)
             .putLong(KEY_INSTALLING_AT, now)
             .commit()
-        log(app, "preparando sessão de instalação do Guren " +
+        log(app, "preparando sessão de instalação do Cloud Player " +
             "Player ${info.versionName} " +
             if (manual) "(pedido manual)" else "(sozinho, sem toque)")
         Thread {
@@ -1452,7 +1452,7 @@ object UpdateChecker {
         when (status) {
             PackageInstaller.STATUS_SUCCESS -> {
                 installingCode = 0
-                log(app, "Guren Player $name instalado")
+                log(app, "Cloud Player $name instalado")
                 announceInstalledIfNeeded(foreground())
             }
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
@@ -1570,7 +1570,7 @@ object UpdateChecker {
      * Depois de atualizar sozinho, o processo antigo morre e o
      * sucesso pode nunca chegar ao receiver. Na próxima
      * abertura, o marcador "instalando" menor/igual à versão
-     * instalada vira o aviso "Guren Player atualizado" (central +
+     * instalada vira o aviso "Cloud Player atualizado" (central +
      * celular), uma vez por versão. Marcador velho de tentativa
      * que não instalou é limpo para poder tentar de novo.
      */
@@ -1595,12 +1595,12 @@ object UpdateChecker {
             finalFile(app, installing).delete()
             partFile(app, installing).delete()
             if (already < installing) {
-                log(app, "Guren Player atualizado para $name")
+                log(app, "Cloud Player atualizado para $name")
                 SolNotify.updateInstalled(app, installing, name)
                 if (activity != null && !SolNotify.canPost(app)) {
                     Toast.makeText(
                         activity,
-                        "Guren Player atualizado para $name ✓",
+                        "Cloud Player atualizado para $name ✓",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -1723,7 +1723,7 @@ object UpdateChecker {
                 readTimeout = 30_000
                 instanceFollowRedirects = false
                 setRequestProperty("Accept", "application/octet-stream")
-                setRequestProperty("User-Agent", "GurenPlayer-Android")
+                setRequestProperty("User-Agent", "CloudPlayer-Android")
                 if (offset > 0L) {
                     setRequestProperty("Range", "bytes=$offset-")
                 }
@@ -2001,7 +2001,7 @@ object UpdateChecker {
             )
         }
         val dialog = AlertDialog.Builder(activity)
-            .setTitle("Atualizando o Guren Player")
+            .setTitle("Atualizando o Cloud Player")
             .setView(layout)
             .setNegativeButton("Cancelar") { _, _ ->
                 cancelRequested = true
@@ -2053,7 +2053,7 @@ object UpdateChecker {
                     break
                 }
                 activity.runOnUiThread {
-                    label.text = "Baixando Guren Player " +
+                    label.text = "Baixando Cloud Player " +
                         "${target.versionName}…"
                     bar.isIndeterminate = target.size <= 0
                 }
@@ -2065,7 +2065,7 @@ object UpdateChecker {
                                 bar.isIndeterminate = false
                                 bar.progress =
                                     (done * 100 / total).toInt()
-                                label.text = "Baixando Guren Player " +
+                                label.text = "Baixando Cloud Player " +
                                     "${target.versionName}… " +
                                     "${done / 1024} KB de " +
                                     "${total / 1024} KB"
@@ -2405,7 +2405,7 @@ object UpdateChecker {
             AlertDialog.Builder(activity)
                 .setTitle("Permitir a instalação")
                 .setMessage(
-                    "Pra o Guren Player se atualizar sozinho, o " +
+                    "Pra o Cloud Player se atualizar sozinho, o " +
                         "Android pede uma permissão única: permitir " +
                         "que ele instale aplicativos. Toque em " +
                         "Permitir, ligue a chave na tela seguinte e " +
@@ -2427,7 +2427,7 @@ object UpdateChecker {
                         Toast.makeText(
                             activity,
                             "Abra Configurações do Android → " +
-                                "Aplicativos → Guren Player → Instalar " +
+                                "Aplicativos → Cloud Player → Instalar " +
                                 "apps desconhecidos.",
                             Toast.LENGTH_LONG
                         ).show()
@@ -2460,7 +2460,7 @@ object UpdateChecker {
                 if (manual) {
                     Toast.makeText(
                         app,
-                        "Instalando o Guren Player " +
+                        "Instalando o Cloud Player " +
                             "${readyTarget.versionName}…",
                         Toast.LENGTH_SHORT
                     ).show()
@@ -2693,7 +2693,7 @@ object UpdateLogic {
 
     /** Nome com versão: o cache do GitHub nunca troca um APK por outro. */
     fun apkUrlFor(versionName: String) =
-        "${UpdateChecker.UPDATE_BASE_URL}Guren-Player-$versionName.apk"
+        "${UpdateChecker.UPDATE_BASE_URL}Cloud-Player-$versionName.apk"
 
     fun isTrustedApkUrl(url: String): Boolean {
         val parsed = try { URL(url) } catch (t: Throwable) {

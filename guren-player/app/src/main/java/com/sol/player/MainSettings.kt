@@ -114,7 +114,7 @@ internal fun MainActivity.showAboutDialog() {
         null
     }
     AlertDialog.Builder(this)
-        .setTitle("Guren Player")
+        .setTitle("Cloud Player")
         .setMessage(
             "Versão " + (versionName ?: "2.1.0") + "\n\n" +
                 "Baixe e escute suas músicas, com opção de " +
@@ -295,10 +295,10 @@ internal fun MainActivity.showSettings() {
             null
         }
         SettingsUi.row(
-            this, about, "Versão do Guren Player",
+            this, about, "Versão do Cloud Player",
             versionName ?: "—"
         ) {
-            Toast.makeText(this, "Guren Player " +
+            Toast.makeText(this, "Cloud Player " +
                 (versionName ?: ""), Toast.LENGTH_SHORT).show()
         }
         SettingsUi.switchRow(

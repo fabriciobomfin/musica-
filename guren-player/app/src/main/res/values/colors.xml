@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Design system Guren Player: vermelho sobre preto (padrão dele) -->
+    <!-- Design system Cloud Player: vermelho sobre preto (padrão dele) -->
     <color name="bg">#0B0B10</color>
     <color name="bg_warm">#17130C</color>
     <color name="surface">#15151D</color>

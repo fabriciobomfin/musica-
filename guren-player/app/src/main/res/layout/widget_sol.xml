@@ -30,7 +30,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="Guren Player"
+            android:text="Cloud Player"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />

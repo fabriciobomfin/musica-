@@ -4,7 +4,7 @@ Mesmo molde do Lagann Emulator: o APK pronto fica no repositório e o app
 busca na `main`:
 
 - `apk/version.json` (versionCode, versionName, notes, apkUrl, sha256, size)
-- `apk/Guren-Player-<versão>.apk`
+- `apk/Cloud-Player-<versão>.apk`
 
 O app baixa, confere tamanho, SHA-256, pacote, versão e assinatura, e instala.
 
@@ -14,7 +14,7 @@ O app baixa, confere tamanho, SHA-256, pacote, versão e assinatura, e instala.
 2. Envie para a `main`. O GitHub compila e testa (`.github/workflows/app.yml`)
    e deixa o APK no ramo `capturas`.
 3. Assine e coloque na pasta:
-   `CHAVE=... SENHA=... guren-player/ferramentas/publicar.sh Guren-Player-<versão>.apk`
+   `CHAVE=... SENHA=... guren-player/ferramentas/publicar.sh Cloud-Player-<versão>.apk`
 4. Commit de `apk/` e push na `main`. Os celulares recebem dali.
 
 ## Assinatura

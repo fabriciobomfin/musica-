@@ -4,7 +4,7 @@ Saída em resultado/ (relatorio.txt, fotos e quadros das animações)."""
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "com.sol.player"
+PKG = "com.cloud.player"
 OUT = "resultado"
 os.makedirs(OUT, exist_ok=True)
 linhas, falhas = [], []
@@ -88,7 +88,7 @@ def vivo(passo):
     return True
 
 def abrir():
-    sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    sh("shell", "am", "start", "-n", f"{PKG}/com.sol.player.MainActivity")
     time.sleep(5)
     # Se o player ficou por cima, fecha para voltar à biblioteca.
     if achar(r"^Tocando agora$") is not None:

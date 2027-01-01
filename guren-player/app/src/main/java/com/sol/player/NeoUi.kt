@@ -233,9 +233,9 @@ object NeoUi {
         if (view.width > 0) apply() else view.post { apply() }
     }
 
-    /** "Guren Player": Guren na cor do texto, Player em degradê via spans. */
+    /** "Cloud Player": Guren na cor do texto, Player em degradê via spans. */
     fun brandText(view: TextView, accent: Int = SolTheme.accent) {
-        val text = SpannableString("Guren Player")
+        val text = SpannableString("Cloud Player")
         text.setSpan(
             ForegroundColorSpan(SolTheme.textPrimary), 0, 5,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE

@@ -5,8 +5,14 @@ Pacote de código-fonte da versão **2.16.3 (versionCode 72)**, montado em
 projeto sem contexto. Leia este arquivo inteiro antes de mexer no código.
 O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
-## Estado em 01/01/2027 (2.18.0) — leia primeiro
+## Estado em 01/01/2027 (2.19.0) — leia primeiro
 
+- **Agora é Cloud Player**, `applicationId` `com.cloud.player` (o código segue
+  no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto). Ele
+  desinstalou o antigo e o celular continuava pedindo "atualizar"; o app novo
+  instala sem conflito e os dados entram pelo backup.
+- **Pendência:** registrar `com.cloud.player` + a chave nova no Android
+  Developer Console dele (verificação de desenvolvedor do Google).
 - **Atualização pela pasta `apk/`** do repositório (mesmo molde do emulador
   dele): ver `../ATUALIZACAO.md`. Versão mora só em `version.json`.
 - **Chave oficial nova**, criada em 01/01/2027 e entregue a ele
@@ -47,7 +53,7 @@ mudou; pacote, chave e dados nunca mudaram.
 
 ## Regras que não podem quebrar
 
-1. **Pacote `com.sol.player` e chave de assinatura nunca mudam.** Toda
+1. **`applicationId` `com.cloud.player` e chave de assinatura nunca mudam.** Toda
    versão instala por cima preservando biblioteca, canais, playlists,
    favoritas, histórico, temas, foto de fundo e configurações. O pacote
    está registrado no Android Developer Console (conta limitada gratuita).

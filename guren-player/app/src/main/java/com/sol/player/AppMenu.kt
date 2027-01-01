@@ -16,11 +16,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * Menu em tela inteira (2.12.0), aberto pelo ícone do Guren Player
+ * Menu em tela inteira (2.12.0), aberto pelo ícone do Cloud Player
  * no canto superior esquerdo — substitui a barra lateral antiga
  * a pedido do Fabricio, no desenho da tela de configurações do
  * Lark Player: cabeçalho com ícone/nome e itens em cartões
- * agrupados e limpos, na identidade do Guren Player (tema, foto
+ * agrupados e limpos, na identidade do Cloud Player (tema, foto
  * de fundo/opacidade/holofote e Cor musical valendo).
  *
  * Conteúdo preservado, na ordem lógica de sempre: Temas,
@@ -95,14 +95,14 @@ object AppMenuLogic {
         ),
         MenuEntry(
             MenuAction.SOBRE, "Sobre",
-            "Versão do Guren Player e atualização",
+            "Versão do Cloud Player e atualização",
             R.drawable.ic_history
         )
     )
 
     /** Agrupamento em cartões, como nas configurações do Lark. */
     val GROUPS: List<Pair<String, List<MenuAction>>> = listOf(
-        "Seu Guren Player" to listOf(
+        "Seu Cloud Player" to listOf(
             MenuAction.TEMAS, MenuAction.PERSONALIZACAO,
             MenuAction.CONFIGURACOES, MenuAction.NOTIFICACOES
         ),
@@ -115,7 +115,7 @@ object AppMenuLogic {
         )
     )
 
-    val HEADER_TITLE = "Guren Player"
+    val HEADER_TITLE = "Cloud Player"
     val HEADER_SUBTITLE = "Suas músicas, do seu jeito"
     val HEADER_NOTE = "Tudo salvo neste celular"
 }
@@ -187,7 +187,7 @@ object AppMenu {
         header.addView(
             AppIcon.build(
                 activity, 52, showBadge = false,
-                descriptionText = "Ícone do Guren Player"
+                descriptionText = "Ícone do Cloud Player"
             ),
             LinearLayout.LayoutParams(
                 SolTheme.dp(activity, 52), SolTheme.dp(activity, 52)
@@ -624,9 +624,9 @@ object GearButton {
 
     private fun description(unread: Int): String =
         if (unread > 0) {
-            "Abrir o menu do Guren Player. " +
+            "Abrir o menu do Cloud Player. " +
                 "$unread notificações não lidas"
         } else {
-            "Abrir o menu do Guren Player"
+            "Abrir o menu do Cloud Player"
         }
 }

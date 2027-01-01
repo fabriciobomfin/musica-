@@ -110,7 +110,7 @@ internal fun DownloadActivity.runConnectionTest() {
         .showMotion()
     // Copiar sem fechar o diálogo.
     dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
-        copyToClipboard("Teste de conexão Guren Player", textView.text.toString())
+        copyToClipboard("Teste de conexão Cloud Player", textView.text.toString())
     }
 
     DownloadLog.begin("Teste de conexão")
@@ -124,7 +124,7 @@ internal fun DownloadActivity.runConnectionTest() {
                 if (!isFinishing && !isDestroyed) textView.text = snapshot
             }
         }
-        step("Guren Player — teste de conexão")
+        step("Cloud Player — teste de conexão")
 
         // (1) Resolver canal UNIONZ
         var channelId = ChannelInfo.UNIONZ.id

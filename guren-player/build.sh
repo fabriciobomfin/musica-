@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build manual do Guren Player (sem Gradle).
+# Build manual do Cloud Player (sem Gradle).
 # Motivo: o sandbox bloqueia TCP de processos Java, e o daemon do Gradle
 # se comunica por TCP em 127.0.0.1, entao o Gradle nao funciona aqui.
 # Este script usa apenas ferramentas locais: aapt2, kotlinc, d8, apksigner.
@@ -26,19 +26,21 @@ LAME_JAR="libs/aar/classes.jar"
 VERSION_CODE=$(python3 -c 'import json;print(json.load(open("version.json"))["versionCode"])')
 VERSION_NAME=$(python3 -c 'import json;print(json.load(open("version.json"))["versionName"])')
 OUT_APK="Guren-Player-$VERSION_NAME.apk"
-# TESTE=1 gera um app separado ("Guren TESTE"), que instala ao lado do
-# original sem mexer nos dados dele.
+# O código continua em com.sol.player; o app que o Android instala é
+# com.cloud.player (nome Cloud Player). TESTE=1 gera um app separado.
 MANIFEST="app/src/main/AndroidManifest.xml"
-RENAME=()
+APP_ID="com.cloud.player"
+OUT_APK="Cloud-Player-$VERSION_NAME.apk"
 if [ "${TESTE:-0}" = "1" ]; then
   mkdir -p build
-  sed -e 's/com\.sol\.player\.updateprovider/com.sol.player.teste.updateprovider/' \
-      -e 's/android:label="Guren Player"/android:label="Guren TESTE"/g' \
+  APP_ID="com.cloud.player.teste"
+  sed -e 's/com\.cloud\.player\.updateprovider/com.cloud.player.teste.updateprovider/' \
+      -e 's/android:label="Cloud Player"/android:label="Cloud TESTE"/g' \
       "$MANIFEST" > build/AndroidManifest-teste.xml
   MANIFEST="build/AndroidManifest-teste.xml"
-  RENAME=(--rename-manifest-package com.sol.player.teste)
-  OUT_APK="Guren-TESTE-$VERSION_NAME.apk"
+  OUT_APK="Cloud-TESTE-$VERSION_NAME.apk"
 fi
+RENAME=(--rename-manifest-package "$APP_ID")
 
 # --- dependencias do NewPipeExtractor (baixar se faltarem) ---
 fetch_lib() { # arquivo url

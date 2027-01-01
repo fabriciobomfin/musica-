@@ -939,7 +939,7 @@ object LyricsFetcher {
                 readTimeout = 8000
                 requestMethod = "GET"
                 setRequestProperty(
-                    "User-Agent", "GurenPlayer/2.11.0 (Android)"
+                    "User-Agent", "CloudPlayer/2.11.0 (Android)"
                 )
                 setRequestProperty("Accept", "application/json")
             }

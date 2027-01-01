@@ -244,7 +244,7 @@ object AutoUpdatePolicy {
      * versão do Android do aparelho: Android 15 exige target 33+,
      * Android 16 exige 34+, Android 17 exige 35+. Antes do
      * Android 12 não existe instalação silenciosa para app comum.
-     * O Guren Player usa target 34: silencioso até o Android 16.
+     * O Cloud Player usa target 34: silencioso até o Android 16.
      */
     fun minTargetSdkForSilent(deviceApi: Int): Int = when {
         deviceApi >= 37 -> 35
@@ -303,10 +303,10 @@ object UpdateTexts {
 
     const val AUTO_HELP =
         "Com isso ligado, quando o celular estiver no Wi-Fi o " +
-            "Guren Player verifica sozinho se saiu versão nova, baixa " +
+            "Cloud Player verifica sozinho se saiu versão nova, baixa " +
             "a atualização em segundo plano, confere o arquivo " +
             "(tamanho e código de verificação) e tenta instalar " +
-            "sozinho. Como o Guren Player é instalado fora da Play " +
+            "sozinho. Como o Cloud Player é instalado fora da Play " +
             "Store, o Google pode pedir um toque em \"Instalar " +
             "assim mesmo\" — nesse caso é só esse toque. Sem Wi-Fi, " +
             "ele só avisa que saiu versão " +
@@ -316,7 +316,7 @@ object UpdateTexts {
             "interrompe: espera ficar livre e instala depois. " +
             "Quando termina, avisa que atualizou. Coisas que " +
             "podem pedir um toque seu: a primeira vez, para liberar " +
-            "no Android a permissão de o Guren Player instalar as " +
+            "no Android a permissão de o Cloud Player instalar as " +
             "próprias atualizações; e celulares com Android antigo " +
             "(antes do 12), onde o sistema sempre pede uma " +
             "confirmação. Versão que você adiou tocando em Depois " +
@@ -327,11 +327,11 @@ object UpdateTexts {
     const val PLAY_PROTECT_BODY =
         "Ao instalar, o Google pode mostrar a tela “App nocivo " +
             "bloqueado / Este app pode ser nocivo”. Isso acontece " +
-            "porque o Guren Player é instalado fora da Play Store e " +
+            "porque o Cloud Player é instalado fora da Play Store e " +
             "se atualiza pelo GitHub: o Google não reconhece " +
             "a assinatura dele como reconheceria um app publicado " +
             "na loja, então trata toda atualização como " +
-            "desconhecida. Não é o Guren Player detectando vírus " +
+            "desconhecida. Não é o Cloud Player detectando vírus " +
             "nele mesmo, e o arquivo já foi conferido aqui antes " +
             "(tamanho e código de verificação). Para continuar, " +
             "toque em “Instalar assim mesmo” na tela do Google."
@@ -339,13 +339,13 @@ object UpdateTexts {
     /** Linha curta no aviso de atualização (2.8.0). */
     const val PLAY_PROTECT_SHORT =
         "Se o Google mostrar “App nocivo bloqueado”, toque em " +
-            "“Instalar assim mesmo”: é porque o Guren Player é " +
+            "“Instalar assim mesmo”: é porque o Cloud Player é " +
             "instalado fora da Play Store."
 
     const val READY_TITLE = "Atualização pronta"
 
     fun readyBody(versionName: String): String =
-        "Guren Player $versionName já foi baixado no Wi-Fi e " +
+        "Cloud Player $versionName já foi baixado no Wi-Fi e " +
             "conferido. Toque em Instalar agora: no Android 12 ou " +
             "mais novo, com a permissão de instalação liberada, " +
             "ele tenta instalar direto; se o Google mostrar \"App " +
@@ -356,14 +356,14 @@ object UpdateTexts {
     const val NOTIFICATION_TITLE = "Atualização pronta para instalar"
 
     fun notificationBody(versionName: String): String =
-        "Guren Player $versionName baixado e conferido. " +
+        "Cloud Player $versionName baixado e conferido. " +
             "Toque para instalar."
 
     /** 2.9.4: instalou sozinho; aviso depois que já atualizou. */
-    const val INSTALLED_TITLE = "Guren Player atualizado ✓"
+    const val INSTALLED_TITLE = "Cloud Player atualizado ✓"
 
     fun installedBody(versionName: String): String =
-        "O Guren Player se atualizou sozinho para a versão " +
+        "O Cloud Player se atualizou sozinho para a versão " +
             "$versionName. Suas músicas, temas e configurações " +
             "continuam como estavam."
 
@@ -371,23 +371,23 @@ object UpdateTexts {
     const val INSTALL_FAILED_TITLE = "Atualização não instalou"
 
     fun installFailedBody(versionName: String): String =
-        "Não consegui instalar o Guren Player $versionName " +
+        "Não consegui instalar o Cloud Player $versionName " +
             "sozinho. Toque para tentar instalar agora."
 
     /** 2.9.2: saiu versão nova, ainda não baixada (sem Wi-Fi). */
     const val AVAILABLE_TITLE = "Atualização disponível"
 
     fun availableBody(versionName: String): String =
-        "Guren Player $versionName já saiu. Toque para atualizar " +
+        "Cloud Player $versionName já saiu. Toque para atualizar " +
             "agora ou conecte no Wi-Fi para baixar sozinho."
 
     /** Permissão de notificação negada: o aviso fora do app some. */
     const val NOTIFICATION_OFF_HINT =
-        "As notificações do Guren Player estão desligadas neste " +
+        "As notificações do Cloud Player estão desligadas neste " +
             "celular, então o aviso de atualização só aparece " +
             "dentro do aplicativo (sino/central). Para ser avisado " +
             "fora dele, ative em Configurações do Android → " +
-            "Aplicativos → Guren Player → Notificações."
+            "Aplicativos → Cloud Player → Notificações."
 }
 
 /** Rótulos da galeria de temas (ilustração aprovada). */

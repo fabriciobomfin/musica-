@@ -186,7 +186,7 @@ object MotionMath {
 }
 
 /**
- * Linguagem de movimento única do Guren Player.
+ * Linguagem de movimento única do Cloud Player.
  *
  * Tudo curto e elegante, sempre respeitando o interruptor
  * Animações e a escala de animação do sistema (a escala do

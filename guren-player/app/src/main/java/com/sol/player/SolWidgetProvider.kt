@@ -91,9 +91,9 @@ class SolWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(
                 R.id.widgetTitle,
                 if (streaming) {
-                    StreamControl.title ?: "Guren Player"
+                    StreamControl.title ?: "Cloud Player"
                 } else {
-                    song?.title ?: "Guren Player"
+                    song?.title ?: "Cloud Player"
                 }
             )
             views.setTextViewText(

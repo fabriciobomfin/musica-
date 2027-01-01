@@ -20,7 +20,7 @@ import java.io.FileNotFoundException
 class UpdateFileProvider : ContentProvider() {
 
     companion object {
-        const val AUTHORITY = "com.sol.player.updateprovider"
+        const val AUTHORITY = "com.cloud.player.updateprovider"
     }
 
     private fun fileFor(uri: Uri): File {
