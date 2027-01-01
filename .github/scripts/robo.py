@@ -67,6 +67,11 @@ def foto(nome):
         f.write("\n".join(t for t in textos if t))
 
 def vivo(passo):
+    if sh("get-state").strip() != "device":
+        falhas.append(f"EMULADOR CAIU em: {passo}")
+        log(f"  FALHA: o emulador desligou em '{passo}'")
+        open(f"{OUT}/relatorio.txt", "w").write("\n".join(linhas) + "\n")
+        sys.exit(2)
     buf = sh("logcat", "-d", "-b", "crash")
     if f"Process: {PKG}" in buf:
         falhas.append(f"TRAVOU em: {passo}")
@@ -97,7 +102,7 @@ def passo(nome, fn):
 
 def gravar(nome, acao, segundos=3):
     """Grava a tela durante a ação para conferir a animação quadro a quadro."""
-    p = subprocess.Popen(["adb", "shell", "screenrecord", "--bit-rate", "8000000",
+    p = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "540x960", "--bit-rate", "4000000",
                           "--time-limit", str(segundos), "/sdcard/v.mp4"])
     time.sleep(0.8)
     acao()

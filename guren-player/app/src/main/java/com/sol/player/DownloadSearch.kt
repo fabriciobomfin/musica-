@@ -235,7 +235,7 @@ internal fun DownloadActivity.loadMoreYouTube() {
 }
 
 internal fun DownloadActivity.ytRecentSearches(): List<String> =
-    getSharedPreferences("youtube_search", MODE_PRIVATE)
+    getSharedPreferences("youtube_search", android.content.Context.MODE_PRIVATE)
         .getString("recent", "")
         ?.split("\n")
         ?.map { it.trim() }
@@ -250,7 +250,7 @@ internal fun DownloadActivity.saveYtRecentSearch(term: String) {
 }
 
 internal fun DownloadActivity.persistYtRecentSearches(terms: List<String>) {
-    getSharedPreferences("youtube_search", MODE_PRIVATE).edit()
+    getSharedPreferences("youtube_search", android.content.Context.MODE_PRIVATE).edit()
         .putString("recent", terms.joinToString("\n"))
         .apply()
     rebuildYtHistoryChips()

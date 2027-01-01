@@ -172,7 +172,7 @@ internal fun DownloadActivity.enqueueDownloads(
 internal fun DownloadActivity.setListFilter(filter: DownloadListFilter) {
     if (listFilter == filter) return
     listFilter = filter
-    getSharedPreferences("download_list", MODE_PRIVATE).edit()
+    getSharedPreferences("download_list", android.content.Context.MODE_PRIVATE).edit()
         .putString("filter", filter.name).apply()
     updateFilterButtons()
     refreshList()
@@ -184,7 +184,7 @@ internal fun DownloadActivity.toggleListSort() {
     } else {
         DownloadListSort.RECENTES
     }
-    getSharedPreferences("download_list", MODE_PRIVATE).edit()
+    getSharedPreferences("download_list", android.content.Context.MODE_PRIVATE).edit()
         .putString("sort", listSort.name).apply()
     updateFilterButtons()
     refreshList()
@@ -201,7 +201,7 @@ internal fun DownloadActivity.toggleListSort() {
 internal fun DownloadActivity.setHideShorts(on: Boolean) {
     if (hideShorts == on) return
     hideShorts = on
-    getSharedPreferences("download_list", MODE_PRIVATE).edit()
+    getSharedPreferences("download_list", android.content.Context.MODE_PRIVATE).edit()
         .putBoolean("hide_shorts", on).apply()
     updateShortsChips()
     refreshList()
