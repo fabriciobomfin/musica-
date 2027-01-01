@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Robô de teste: usa o app no emulador, fotografa cada tela e acusa travamentos.
+Saída em resultado/ (relatorio.txt, fotos e quadros das animações)."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+PKG = "com.sol.player"
+OUT = "resultado"
+os.makedirs(OUT, exist_ok=True)
+linhas, falhas = [], []
+contador = [0]
+
+def sh(*args, check=False, timeout=90):
+    try:
+        p = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+        return p.stdout.decode("utf-8", "replace")
+    except subprocess.TimeoutExpired:
+        return ""
+
+def log(msg):
+    print(msg, flush=True)
+    linhas.append(msg)
+
+def nos():
+    for _ in range(3):
+        sh("shell", "rm", "-f", "/sdcard/ui.xml")
+        sh("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        xml = sh("shell", "cat", "/sdcard/ui.xml")
+        if xml.startswith("<?xml"):
+            try:
+                return list(ET.fromstring(xml.encode()).iter("node"))
+            except ET.ParseError:
+                pass
+        time.sleep(1)
+    return []
+
+def centro(n):
+    a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+    return (a + c) // 2, (b + d) // 2
+
+def achar(padrao):
+    r = re.compile(padrao, re.I)
+    for n in nos():
+        if r.search(n.get("text", "")) or r.search(n.get("content-desc", "")):
+            return n
+    return None
+
+def tocar(padrao, espera=2.5, obrigatorio=True):
+    n = achar(padrao)
+    if n is None:
+        if obrigatorio:
+            falhas.append(f"não encontrei na tela: {padrao}")
+            log(f"  FALHA: não encontrei '{padrao}'")
+        return False
+    x, y = centro(n)
+    sh("shell", "input", "tap", str(x), str(y))
+    time.sleep(espera)
+    return True
+
+def foto(nome):
+    contador[0] += 1
+    arq = f"{contador[0]:02d}-{nome}"
+    sh("shell", "screencap", "-p", "/sdcard/t.png")
+    sh("pull", "/sdcard/t.png", f"{OUT}/{arq}.png")
+    textos = [n.get("text") or n.get("content-desc") for n in nos()]
+    with open(f"{OUT}/{arq}.txt", "w") as f:
+        f.write("\n".join(t for t in textos if t))
+
+def vivo(passo):
+    buf = sh("logcat", "-d", "-b", "crash")
+    if f"Process: {PKG}" in buf:
+        falhas.append(f"TRAVOU em: {passo}")
+        log(f"  FALHA: o app travou em '{passo}'")
+        with open(f"{OUT}/travamento-{contador[0]}.log", "w") as f:
+            f.write(buf[-20000:])
+        sh("logcat", "-b", "crash", "-c")
+        abrir()
+        return False
+    return True
+
+def abrir():
+    sh("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    time.sleep(5)
+
+def voltar(espera=1.5):
+    sh("shell", "input", "keyevent", "4")
+    time.sleep(espera)
+
+def passo(nome, fn):
+    log(f"- {nome}")
+    try:
+        fn()
+    except Exception as e:
+        falhas.append(f"{nome}: erro no robô ({e})")
+        log(f"  erro no robô: {e}")
+    vivo(nome)
+
+def gravar(nome, acao, segundos=3):
+    """Grava a tela durante a ação para conferir a animação quadro a quadro."""
+    p = subprocess.Popen(["adb", "shell", "screenrecord", "--bit-rate", "8000000",
+                          "--time-limit", str(segundos), "/sdcard/v.mp4"])
+    time.sleep(0.8)
+    acao()
+    p.wait(timeout=60)
+    time.sleep(1)
+    sh("pull", "/sdcard/v.mp4", f"{OUT}/{nome}.mp4")
+
+def tamanho():
+    m = re.findall(r"(\d+)x(\d+)", sh("shell", "wm", "size"))
+    return tuple(map(int, m[-1]))
+
+def main():
+    sh("install", "-r", "-g", sys.argv[1], timeout=300)
+    sh("shell", "appops", "set", PKG, "REQUEST_INSTALL_PACKAGES", "ignore")
+    sh("logcat", "-c"); sh("logcat", "-b", "crash", "-c")
+    abrir()
+    W, H = tamanho()
+
+    def inicio():
+        foto("musicas")
+        if not achar(r"Robo Um"):
+            falhas.append("as músicas de teste não aparecem na lista")
+    passo("Abrir o app (tela Músicas)", inicio)
+
+    def tocar_musica():
+        gravar("anim-abrir-player", lambda: tocar(r"^Robo Um", 0.5), 4)
+        time.sleep(1)
+        if not achar(r"Aleat[óo]rio"):
+            tocar(r"Robo (Um|Dois|Tr)", 2, obrigatorio=False)
+        foto("player")
+    passo("Tocar uma música e abrir o player", tocar_musica)
+
+    def trocar():
+        gravar("anim-proxima", lambda: tocar(r"^Pr[óo]xim", 0.3), 3)
+        foto("player-proxima")
+        gravar("anim-anterior", lambda: tocar(r"^Anterior", 0.3), 3)
+        foto("player-anterior")
+    passo("Próxima e anterior", trocar)
+
+    def gestos():
+        gravar("anim-gesto", lambda: sh("shell", "input", "swipe",
+               str(int(W * .8)), str(int(H * .35)), str(int(W * .2)), str(int(H * .35)), "150"), 3)
+        foto("player-depois-do-gesto")
+    passo("Trocar de música arrastando a capa", gestos)
+
+    def controles():
+        for alvo in (r"Aleat[óo]rio", r"Repetir|Repeti", r"^(Favorit)", r"Pausar|Tocar"):
+            tocar(alvo, 1, obrigatorio=False)
+        foto("player-controles")
+    passo("Aleatório, repetir, favoritar, pausar", controles)
+
+    for nome, alvo in (("fila", r"Fila"), ("letra", r"Letra"), ("equalizador", r"Equalizador"),
+                       ("timer", r"Timer|Sono"), ("mais", r"Mais op|Op[çc][õo]es|^Mais")):
+        def folha(alvo=alvo, nome=nome):
+            if tocar(alvo, 2.5, obrigatorio=False):
+                foto("player-" + nome)
+                voltar()
+            else:
+                log(f"  (botão '{nome}' não encontrado no player)")
+        passo(f"Player: {nome}", folha)
+
+    def fechar():
+        gravar("anim-fechar-player", lambda: voltar(0.2), 3)
+        foto("depois-de-fechar-player")
+    passo("Fechar o player", fechar)
+
+    def mini():
+        gravar("anim-mini-para-player", lambda: sh("shell", "input", "tap", str(int(W * .35)), str(int(H * .93))), 4)
+        foto("player-pelo-mini")
+        voltar()
+    passo("Abrir o player pelo mini player", mini)
+
+    for aba in ("Playlists", "Artistas", "Músicas", "Baixar"):
+        def ir(aba=aba):
+            tocar(rf"^{aba}", 3)
+            foto("aba-" + aba.lower().replace("ú", "u"))
+        passo(f"Aba {aba}", ir)
+    passo("Voltar da aba Baixar", lambda: (voltar(), abrir()))
+
+    def busca():
+        if tocar(r"Buscar|Pesquisar|Busca", 2, obrigatorio=False):
+            sh("shell", "input", "text", "Dois"); time.sleep(2)
+            foto("busca")
+            voltar(); voltar()
+        abrir()
+    passo("Busca pela lupa", busca)
+
+    for item in ("Temas", "Personaliza", "Configura", "Notifica"):
+        def menu(item=item):
+            abrir()
+            if tocar(r"Menu|Configura[çc][õo]es|Ajustes|Engrenagem", 2):
+                foto("menu-" + item.lower())
+                if tocar(item, 3):
+                    foto("tela-" + item.lower())
+                    voltar(); voltar()
+        passo(f"Menu: {item}", menu)
+
+    def girar():
+        abrir()
+        sh("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+        sh("shell", "settings", "put", "system", "user_rotation", "1"); time.sleep(4)
+        foto("deitado")
+        sh("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(3)
+    passo("Girar o celular", girar)
+
+    def fonte():
+        sh("shell", "settings", "put", "system", "font_scale", "1.3")
+        sh("shell", "am", "force-stop", PKG); abrir()
+        foto("fonte-grande")
+        sh("shell", "settings", "put", "system", "font_scale", "1.0")
+    passo("Fonte grande (1,3x)", fonte)
+
+    log("")
+    log(f"FALHAS: {len(falhas)}")
+    for f in falhas:
+        log(" * " + f)
+    open(f"{OUT}/relatorio.txt", "w").write("\n".join(linhas) + "\n")
+    travou = any(f.startswith("TRAVOU") for f in falhas)
+    sys.exit(1 if travou else 0)
+
+main()
