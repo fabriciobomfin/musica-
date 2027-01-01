@@ -158,7 +158,7 @@ def main():
 
     def gestos():
         gravar("anim-gesto", lambda: sh("shell", "input", "swipe",
-               str(int(W * .8)), str(int(H * .35)), str(int(W * .2)), str(int(H * .35)), "150"), 3)
+               str(int(W * .7)), str(int(H * .3)), str(int(W * .25)), str(int(H * .35)), "150"), 3)
         foto("player-depois-do-gesto")
     passo("Trocar de música arrastando a capa", gestos)
 

@@ -5,6 +5,30 @@ Pacote de código-fonte da versão **2.16.3 (versionCode 72)**, montado em
 projeto sem contexto. Leia este arquivo inteiro antes de mexer no código.
 O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
+## Estado em 01/01/2027 (2.17.0) — leia primeiro
+
+- **Código reorganizado.** `MainActivity` e `DownloadActivity` foram
+  divididas por assunto em `Main*.kt` e `Download*.kt` (funções de extensão
+  `internal`). Os testes que leem fonte usam `fonteDeMainActivity()` /
+  `fonteDeDownloadActivity()`: arquivo novo dessas famílias entra na lista.
+- **Atualização pelo GitHub Releases** (não mais Google Drive): ver
+  `../ATUALIZACAO.md`. Versão mora só em `version.json`.
+- **Pendência com o Fabricio:** os segredos de assinatura ainda não foram
+  cadastrados, então nenhuma Release foi publicada. Falta saber se ele tem a
+  chave original (`debug.keystore`). Não criar chave definitiva sem ele.
+- **Testes automáticos** (`.github/workflows/app.yml`): compila, roda os
+  testes JVM e o robô `.github/scripts/robo.py` no emulador. Fotos, quadros
+  das animações, logs e APK de teste vão para o ramo `capturas`. O emulador
+  precisa de `-gpu swangle_indirect` (o swiftshader cai ao abrir o player) e
+  não aguenta `screenrecord`.
+- **Animações 2.17.0:** capa segue o dedo; troca de música com saída/entrada
+  da capa e do título em qualquer origem (botão, gesto, notificação);
+  arrastar o topo/título para baixo fecha o player.
+- **Não testado:** download real do YouTube, notificação/Bluetooth, widget,
+  instalação de atualização e o aparelho real dele.
+- **Ideias ainda não feitas:** testes de interface mais fundos, retomada de
+  downloads, mensagens de erro do YouTube, uso de disco, TalkBack, Gradle.
+
 ## O que é
 
 Player de música Android pessoal do Fabricio (Salvador/BA, português
@@ -13,7 +37,7 @@ que ele adiciona (ele é cantor da equipe UNIONZ GEEK e cria canais dark;
 baixa os próprios canais em lote), busca no YouTube dentro do app,
 playlists, artistas, temas salvos, personalização profunda, letra
 sincronizada, visual que reage à batida, equalizador, widget, notificação
-de reprodução e atualização dentro do próprio app pelo Google Drive.
+de reprodução e atualização dentro do próprio app pelo GitHub.
 
 Nomes anteriores: Sol Player (até 1.16.0) → Multi Play (2.0.0–2.15.2) →
 **Guren Player** (2.16.0 em diante, referência a Gurren Lagann). O nome

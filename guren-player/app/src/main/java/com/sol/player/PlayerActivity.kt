@@ -483,13 +483,10 @@ class PlayerActivity : Activity() {
         // 2.13.0: sem contorno colorido ao redor da capa (o fio
         // vermelho dos vídeos dele) — só sombra suave, capa
         // ponta a ponta como no Lark.
-        val immersive = SolTheme.appearance.immersivePlayer
-        val pal = if (immersive) displayedPalette else null
-        frame.background = SolTheme.rounded(
-            this, pal?.surface ?: SolTheme.surface,
-            NeoSpec.PLAYER_COVER_RADIUS_DP
-        )
-        frame.elevation = SolTheme.dp(this, 14).toFloat()
+        // Sem moldura: em tela baixa ela sobrava dos lados da capa
+        // como um retângulo mais claro.
+        frame.background = null
+        frame.elevation = 0f
         favoriteButton.background = NeoUi.circle(this, false)
         favoriteButton.elevation = SolTheme.dp(this, 10).toFloat()
         findViewById<ImageButton>(R.id.infoButton).apply {
@@ -558,6 +555,13 @@ class PlayerActivity : Activity() {
                 params.height = side
                 params.gravity = Gravity.CENTER
                 coverView.layoutParams = params
+            }
+            // O coração fica sobre o canto da capa, não solto ao lado.
+            val heart = favoriteButton.layoutParams as? FrameLayout.LayoutParams
+            val end = (width - side) / 2 + SolTheme.dp(this, 14)
+            if (heart != null && heart.marginEnd != end) {
+                heart.marginEnd = end
+                favoriteButton.layoutParams = heart
             }
             val frameParams = frame.layoutParams
             if (frameParams != null && frameParams.height != side) {
