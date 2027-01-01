@@ -218,7 +218,7 @@ object Anim {
     const val SHEET_EXIT_MS = 240L
     const val SCREEN_ENTER_MS = 280L
     const val SCREEN_EXIT_MS = 200L
-    const val PLAYER_ENTER_MS = 420L
+    const val PLAYER_ENTER_MS = 460L
     const val PLAYER_EXIT_MS = 360L
 
     val emphasizedInterpolator: TimeInterpolator =
@@ -1245,8 +1245,9 @@ object PlayerMotion {
         favorite?.alpha = 0f
         cascade.forEach { child ->
             child.alpha = 0f
+            // Controles sobem de mais longe, em cascata, atrás da capa.
             child.translationY =
-                SolTheme.dp(child.context, 16).toFloat()
+                SolTheme.dp(child.context, 56).toFloat()
         }
         decor.addView(
             overlay,
@@ -1329,9 +1330,9 @@ object PlayerMotion {
         state.cascadeViews.forEachIndexed { index, child ->
             child.animate().cancel()
             child.animate().alpha(1f).translationY(0f)
-                .setDuration(300)
+                .setDuration(420)
                 .setStartDelay(
-                    MotionMath.cascadeDelayMs(index, 90L, 38L)
+                    MotionMath.cascadeDelayMs(index, 90L, 55L)
                 )
                 .setInterpolator(Anim.emphasizedInterpolator)
                 .start()

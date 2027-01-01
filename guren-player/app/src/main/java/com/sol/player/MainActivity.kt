@@ -1123,7 +1123,10 @@ class MainActivity : Activity() {
             if (changedTab) {
                 tabScroll[tab]?.let { (pos, top) ->
                     listView.post {
-                        listView.setSelectionFromTop(pos, top)
+                        // Lista vazia guarda posição -1, que fechava o app.
+                        listView.setSelectionFromTop(
+                            pos.coerceAtLeast(0), top
+                        )
                     }
                 }
             }

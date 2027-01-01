@@ -56,7 +56,11 @@ class PlayerActivity : Activity() {
     private var seeking = false
     /** Cópia da capa que está saindo durante o deslize de troca. */
     private var coverSlideGhost: View? = null
-    private val COVER_SLIDE_MS = 340L
+    private var forcedDirection: Int? = null
+    private var shownIndex = -1
+    private var dragging = false
+    private var dragDx = 0f
+    private val COVER_SLIDE_MS = 420L
     // 1.11.0 (52): estado do painel de letra.
     private var lyricsDialog: android.app.Dialog? = null
     private var lyricsScroll: ScrollView? = null
@@ -183,6 +187,7 @@ class PlayerActivity : Activity() {
         makeCoverSquare()
         applyThemeColors()
         setupCoverGestures()
+        setupSwipeDownToClose()
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -209,6 +214,7 @@ class PlayerActivity : Activity() {
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
+                Anim.press(playButton)
                 PlayerManager.togglePlayPause()
             }
         }
@@ -609,6 +615,8 @@ class PlayerActivity : Activity() {
                     return true
                 }
 
+                override fun onSingleTapUp(e: MotionEvent): Boolean = false
+
                 override fun onFling(
                     e1: MotionEvent?, e2: MotionEvent,
                     velocityX: Float, velocityY: Float
@@ -624,11 +632,8 @@ class PlayerActivity : Activity() {
                                 this@PlayerActivity, 90
                             ))
                     ) {
-                        if (dx < 0) {
-                            animateCoverSlide(-1) { PlayerManager.next() }
-                        } else {
-                            animateCoverSlide(1) { PlayerManager.prev() }
-                        }
+                        changeSongByGesture(dx < 0)
+                        dragging = false
                         return true
                     }
                     return false
@@ -638,6 +643,16 @@ class PlayerActivity : Activity() {
                     e1: MotionEvent?, e2: MotionEvent,
                     distanceX: Float, distanceY: Float
                 ): Boolean {
+                    // Horizontal: a capa acompanha o dedo.
+                    if (e1 != null && (dragging ||
+                            (volumeGestureAccum == 0f &&
+                                abs(distanceX) > abs(distanceY)))
+                    ) {
+                        dragging = true
+                        dragDx = e2.rawX - e1.rawX
+                        dragCover(dragDx)
+                        return true
+                    }
                     // Vertical dominante = volume (para cima aumenta).
                     if (abs(distanceY) > abs(distanceX) * 1.4f) {
                         volumeGestureAccum += distanceY
@@ -682,7 +697,14 @@ class PlayerActivity : Activity() {
                         ?.requestDisallowInterceptTouchEvent(false)
                 }
             }
-            detector.onTouchEvent(event)
+            val handled = detector.onTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL
+            ) {
+                // O "fling" já trocou; senão decide pela distância.
+                if (dragging && !handled) releaseCover(dragDx)
+                dragging = false
+            }
             true
         }
     }
@@ -704,29 +726,21 @@ class PlayerActivity : Activity() {
             }.start()
     }
 
-    private fun animateCoverSlide(direction: Int, action: () -> Unit) {
-        if (!Anim.enabled(this)) {
-            action()
-            return
-        }
-        // Sem deslize horizontal: a capa vazava da moldura e
-        // deixava faixa do fundo aparecendo. Fade com leve
-        // escala, capa ponta a ponta em todos os quadros; a
-        // direção do gesto continua trocando a música certa.
-        val frame = coverView.parent as? FrameLayout
+    /**
+     * Troca de música: a capa atual sai para um lado e a nova entra
+     * pelo outro; título e artista acompanham. [direction] -1 é
+     * "próxima" (sai para a esquerda) e 1 é "anterior".
+     */
+    private fun slideToNewSong(direction: Int) {
+        val frame = coverView.parent as? FrameLayout ?: return
         val width = coverView.width.toFloat()
-        if (frame == null || width <= 0f) {
-            action()
-            return
-        }
-        // Gesto novo no meio de um deslize: descarta a cópia antiga.
+        if (width <= 0f) return
         coverSlideGhost?.let { frame.removeView(it) }
-        coverSlideGhost = null
         coverView.animate().cancel()
+        val startX = coverView.translationX
+        val startRotation = coverView.rotation
 
-        // A capa que sai vira uma cópia; a real fica por baixo
-        // dela e entra do lado oposto. Os dois cortam na mesma
-        // moldura arredondada, então nunca aparece fundo vazio.
+        // A capa que sai é uma cópia; a real volta pelo lado oposto.
         val lp = coverView.layoutParams as FrameLayout.LayoutParams
         val ghost = ImageView(this).apply {
             scaleType = coverView.scaleType
@@ -735,36 +749,136 @@ class PlayerActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(
                 coverView.width, coverView.height, lp.gravity
             )
+            translationX = startX
+            rotation = startRotation
+            elevation = coverView.elevation
         }
         SolTheme.clipCover(ghost, 28)
-        frame.addView(ghost, frame.indexOfChild(coverView) + 1)
+        frame.addView(ghost, frame.indexOfChild(coverView))
         coverSlideGhost = ghost
-
-        // Troca a música (a capa real recebe a arte nova). Enquanto
-        // o fantasma existir, coverSwap não mexe na posição da capa.
-        action()
-
-        coverView.alpha = 1f
-        coverView.scaleX = 1f
-        coverView.scaleY = 1f
-        coverView.translationX = -direction * width
-        coverView.animate()
-            .translationX(0f)
-            .setDuration(COVER_SLIDE_MS)
-            .setInterpolator(Anim.emphasizedInterpolator)
-            .start()
-
         ghost.animate()
-            .translationX(direction * width)
-            .alpha(0.6f)
+            .translationX(direction * width * 1.15f)
+            .rotation(direction * 8f)
+            .scaleX(0.82f).scaleY(0.82f)
+            .alpha(0f)
             .setDuration(COVER_SLIDE_MS)
-            .setInterpolator(Anim.exitInterpolator)
+            .setInterpolator(Anim.standardInterpolator)
             .withEndAction {
                 if (coverSlideGhost === ghost) {
                     frame.removeView(ghost)
                     coverSlideGhost = null
                 }
             }.start()
+
+        coverView.translationX = -direction * width * 1.05f
+        coverView.rotation = -direction * 8f
+        coverView.scaleX = 0.82f
+        coverView.scaleY = 0.82f
+        coverView.alpha = 0.4f
+        coverView.animate()
+            .translationX(0f).rotation(0f)
+            .scaleX(1f).scaleY(1f).alpha(1f)
+            .setDuration(COVER_SLIDE_MS)
+            .setInterpolator(Anim.emphasizedInterpolator)
+            .start()
+
+        val shift = SolTheme.dp(this, 48).toFloat()
+        listOf(titleView, artistView, albumView).forEachIndexed { i, text ->
+            text.animate().cancel()
+            text.translationX = -direction * shift
+            text.alpha = 0f
+            text.animate().translationX(0f).alpha(1f)
+                .setStartDelay(60L + i * 45L)
+                .setDuration(300L)
+                .setInterpolator(Anim.emphasizedInterpolator)
+                .start()
+        }
+    }
+
+    /** Direção pela posição na fila (vale para botão, notificação e fone). */
+    private fun directionForChange(): Int {
+        forcedDirection?.let { forcedDirection = null; return it }
+        val last = PlayerManager.queue.lastIndex
+        val now = PlayerManager.currentIndex
+        val before = shownIndex
+        return when {
+            before == 0 && now == last && last > 1 -> 1
+            before == last && now == 0 && last > 1 -> -1
+            now < before -> 1
+            else -> -1
+        }
+    }
+
+    /** Deixa as capas vizinhas prontas, para o deslize não entrar cinza. */
+    private fun preloadNeighborCovers() {
+        val queue = PlayerManager.queue
+        val index = PlayerManager.currentIndex
+        listOf(index + 1, index - 1)
+            .mapNotNull { queue.getOrNull(it) }
+            .forEach { AlbumArtLoader.loadAsync(this, it, 800) { } }
+    }
+
+    /** A capa segue o dedo; soltar longe troca, soltar perto volta. */
+    private fun dragCover(dx: Float) {
+        val width = coverView.width.toFloat()
+        if (width <= 0f) return
+        coverView.translationX = dx
+        coverView.rotation = dx / width * 7f
+        coverView.alpha = 1f - (abs(dx) / width * 0.35f).coerceAtMost(0.35f)
+    }
+
+    private fun releaseCover(dx: Float) {
+        if (abs(dx) > coverView.width * 0.28f) {
+            changeSongByGesture(dx < 0)
+        } else {
+            settleCover()
+        }
+    }
+
+    private fun changeSongByGesture(next: Boolean) {
+        forcedDirection = if (next) -1 else 1
+        if (next) PlayerManager.next() else PlayerManager.prev()
+        // Se a música não mudou (fim da fila), a capa volta.
+        coverView.post { if (coverSlideGhost == null) settleCover() }
+    }
+
+    private fun settleCover() {
+        forcedDirection = null
+        coverView.animate()
+            .translationX(0f).rotation(0f).alpha(1f)
+            .setDuration(320L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(1.4f))
+            .start()
+    }
+
+    /** Arrastar o topo ou o título para baixo fecha o player. */
+    private fun setupSwipeDownToClose() {
+        var startY = 0f
+        val listener = View.OnTouchListener { view, event ->
+            val dy = (event.rawY - startY).coerceAtLeast(0f)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startY = event.rawY
+                    view.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> playerRoot.translationY = dy
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (event.actionMasked == MotionEvent.ACTION_UP &&
+                        dy > SolTheme.dp(this, 110)
+                    ) {
+                        closeWithAnimation()
+                    } else {
+                        playerRoot.animate().translationY(0f)
+                            .setDuration(260L)
+                            .setInterpolator(Anim.emphasizedInterpolator)
+                            .start()
+                    }
+                }
+            }
+            true
+        }
+        (playerRoot as? ViewGroup)?.getChildAt(0)?.setOnTouchListener(listener)
+        titleView.setOnTouchListener(listener)
     }
 
     /** Classificação pura do gesto horizontal (testável via GestureMath). */
@@ -952,7 +1066,14 @@ class PlayerActivity : Activity() {
             updateFavoriteButton()
             return
         }
+        if (coverView.tag != null && coverView.tag != song.id &&
+            Anim.enabled(this) && !PlayerMotion.enterInProgress
+        ) {
+            slideToNewSong(directionForChange())
+        }
+        shownIndex = PlayerManager.currentIndex
         coverView.tag = song.id
+        preloadNeighborCovers()
         // Durante o voo de entrada quem manda na capa é o
         // elemento compartilhado; coverSwap aqui brigaria
         // com o crossfade do pouso.

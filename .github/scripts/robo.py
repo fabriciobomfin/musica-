@@ -162,6 +162,17 @@ def main():
         foto("player-depois-do-gesto")
     passo("Trocar de música arrastando a capa", gestos)
 
+    def arrastar_para_fechar():
+        tocar(r"^Tocando agora", 0.5, obrigatorio=False)
+        sh("shell", "input", "swipe", str(W // 2), str(int(H * .06)), str(W // 2), str(int(H * .6)), "250")
+        time.sleep(3)
+        foto("fechado-arrastando")
+        if achar(r"Abrir o menu") is None:
+            falhas.append("arrastar o topo para baixo não fechou o player")
+        sh("shell", "input", "tap", str(int(W * .35)), str(int(H * .93)))
+        time.sleep(3)
+    passo("Fechar o player arrastando para baixo", arrastar_para_fechar)
+
     def controles():
         for alvo in (r"Aleat[óo]rio", r"Repetir|Repeti", r"^(Favorit)", r"Pausar|Tocar"):
             tocar(alvo, 1, obrigatorio=False)
