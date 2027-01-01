@@ -14,7 +14,7 @@ APKSIGNER="${APKSIGNER:-apksigner}"
 mkdir -p ../apk
 SAIDA="../apk/Guren-Player-$VERSAO.apk"
 "$APKSIGNER" sign --ks "$CHAVE" --ks-key-alias "${APELIDO:-guren}" \
-  --ks-pass "file:$SENHA" --key-pass "file:$SENHA" --out "$SAIDA" "$APK"
+  --ks-pass "file:$SENHA" --out "$SAIDA" "$APK"
 rm -f "$SAIDA.idsig"
 "$APKSIGNER" verify --print-certs "$SAIDA" | grep -i "SHA-256"
 # Só a versão atual fica na pasta.

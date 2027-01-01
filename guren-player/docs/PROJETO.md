@@ -5,34 +5,31 @@ Pacote de código-fonte da versão **2.16.3 (versionCode 72)**, montado em
 projeto sem contexto. Leia este arquivo inteiro antes de mexer no código.
 O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
-## Estado em 01/01/2027 (2.17.0) — leia primeiro
+## Estado em 01/01/2027 (2.18.0) — leia primeiro
 
-- **Código reorganizado.** `MainActivity` e `DownloadActivity` foram
-  divididas por assunto em `Main*.kt` e `Download*.kt` (funções de extensão
-  `internal`). Os testes que leem fonte usam `fonteDeMainActivity()` /
-  `fonteDeDownloadActivity()`: arquivo novo dessas famílias entra na lista.
-- **Atualização pelo GitHub Releases** (não mais Google Drive): ver
-  `../ATUALIZACAO.md`. Versão mora só em `version.json`.
-- **Pendência com o Fabricio:** os segredos de assinatura ainda não foram
-  cadastrados, então nenhuma Release foi publicada. Falta saber se ele tem a
-  chave original (`debug.keystore`). Não criar chave definitiva sem ele.
+- **Atualização pela pasta `apk/`** do repositório (mesmo molde do emulador
+  dele): ver `../ATUALIZACAO.md`. Versão mora só em `version.json`.
+- **Chave oficial nova**, criada em 01/01/2027 e entregue a ele
+  (`guren.keystore` + senha). Não está no repositório. Quem tinha a versão
+  assinada com a chave antiga precisa desinstalar uma vez.
+- **Player em gaveta** (`PlayerSheetMotion.kt`): sobe do mini player, fecha
+  puxando com o dedo. A capa que se move é uma cópia por cima de tudo (a
+  original seria cortada pela rolagem). Não há mais "capa voando".
+- Inspirado no vídeo do Lark Player que ele mandou: barrinhas na música
+  atual (`EqBarsView.kt`), cartão que afunda, deslizar entre abas e
+  "Definir como toque" (`Ringtone.kt`).
+- `MainActivity` ouve o player de `onStart` a `onStop`: ela aparece atrás
+  da gaveta e precisa continuar atualizada.
 - **Testes automáticos** (`.github/workflows/app.yml`): compila, roda os
   testes JVM e o robô `.github/scripts/robo.py` no emulador. Fotos, quadros
-  das animações, logs e APK de teste vão para o ramo `capturas`. O emulador
-  precisa de `-gpu swangle_indirect` (o swiftshader cai ao abrir o player) e
-  não aguenta `screenrecord`.
-- **Animações 2.17.0:** capa segue o dedo; troca de música com saída/entrada
-  da capa e do título em qualquer origem (botão, gesto, notificação);
-  arrastar o topo/título para baixo fecha o player.
-- **2.17.1 (vídeo do celular dele):** nunca mudar o `alpha` de capa da
-  lista/mini para animar (a lista recicla views). O player desliga a
-  animação do sistema no tema `Theme.SolPlayer.Player` e no próprio
-  `onCreate`. O Baixar relê os canais no `onResume` (backup importado).
-  Ele usa a biblioteca em **grade**; o robô só testa em lista.
-- **Não testado:** download real do YouTube, notificação/Bluetooth, widget,
-  instalação de atualização e o aparelho real dele.
-- **Ideias ainda não feitas:** testes de interface mais fundos, retomada de
-  downloads, mensagens de erro do YouTube, uso de disco, TalkBack, Gradle.
+  das animações, logs e APKs vão para o ramo `capturas`. O emulador precisa
+  de `-gpu swangle_indirect`. Passou com 0 falhas na 2.18.0.
+- Ele usa a biblioteca em **grade**; o robô só testa em lista.
+- **Não testado:** aparelho real, uma atualização de ponta a ponta,
+  download do YouTube, notificação/Bluetooth, widget, grade.
+- **Ideias ainda não feitas (vistas no Lark):** timer/velocidade direto na
+  ficha, esconder música, excluídos recentes, estatísticas de tempo ouvido,
+  player encolhendo atrás das folhas.
 
 ## O que é
 
@@ -54,12 +51,11 @@ mudou; pacote, chave e dados nunca mudaram.
    versão instala por cima preservando biblioteca, canais, playlists,
    favoritas, histórico, temas, foto de fundo e configurações. O pacote
    está registrado no Android Developer Console (conta limitada gratuita).
-2. **A chave de assinatura NÃO está neste pacote** (fica com o Fabricio).
-   O `build.sh` gera uma chave debug própria se `debug.keystore` não
-   existir: serve para compilar e testar, mas um APK assinado com outra
-   chave **não atualiza por cima** a instalação dele nem a de um colega.
-   Para publicar versão que atualiza os aparelhos existentes, é preciso a
-   chave original — peça ao Fabricio, nunca invente outra como definitiva.
+2. **A chave de assinatura NÃO está no repositório** (fica com o Fabricio:
+   `guren.keystore` + senha). O `build.sh` sozinho assina com uma chave
+   descartável, que serve para testar mas não atualiza por cima. Para
+   publicar, peça a chave a ele e use `ferramentas/publicar.sh`; nunca
+   invente outra como substituta.
 3. Navegação no topo com **exatamente quatro itens fixos**, no estilo da
    antiga barra inferior (ícone + nome, selecionado preenchido):
    **Músicas · Baixar · Playlists · Artistas**. Sem fileira de chips, sem
@@ -217,28 +213,11 @@ com Gradle funcionando; o caminho provado é o `build.sh`. Não há
 atualiza por cima** a instalação assinada com a chave original do
 Fabricio. Nunca coloque a chave original em repositório ou pacote.
 
-## Atualização dentro do app (Google Drive)
+## Atualização dentro do app
 
-Detalhe completo em `UPDATE-HOSTING.md`. Resumo: pasta "Sol Player" no
-Drive dele, arquivos compartilhados só por link, **fileIds fixos que
-nunca mudam**:
-
-- Pasta: `1eHODd9Cnpcji8lyQmVX_UQ1iEyN2VEqW`
-- `version.json`: `1RcZniTNQtZYeWQ4mUAw0AHz9f6569aXW`
-  (`https://drive.google.com/uc?export=download&id=1RcZniTNQtZYeWQ4mUAw0AHz9f6569aXW`)
-- APK: `1Ax8XJcnob21FhWu49_t9dQ4ZO450BVwC`
-  (`https://drive.usercontent.google.com/download?id=1Ax8XJcnob21FhWu49_t9dQ4ZO450BVwC&export=download&confirm=t`)
-
-Publicar versão nova: compilar com a **chave original** e versionCode
-maior → atualizar `version.json` (versionCode, versionName, notes em
-tópicos curtos, apkUrl, sha256, size) → substituir no Drive **primeiro o
-APK, depois o version.json**, mantendo os fileIds → baixar as duas URLs
-de volta e conferir SHA-256/tamanho byte a byte. O app só aceita apkUrl
-https do Drive com o fileId conhecido e versionCode maior, valida
-hash/tamanho/pacote/assinatura, vai direto à versão mais recente (nunca
-intermediária) e tenta instalar sozinho no Wi-Fi — sujeito ao Play
-Protect pedir "Instalar assim mesmo". Sem a chave original, **não
-publique** no Drive: o app instalado rejeita assinatura diferente.
+Ver `../ATUALIZACAO.md`. O app só aceita APK da pasta `apk/` deste
+repositório, com versionCode maior, e confere tamanho, SHA-256, pacote e
+assinatura.
 
 ## Histórico resumido
 

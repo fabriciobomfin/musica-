@@ -16,6 +16,5 @@ documento do projeto):
 ./test/run-tests.sh # 1.547 verificações JVM
 ```
 
-A chave de assinatura original não está neste pacote: sem ela o build
-gera uma chave debug própria, que serve para testar mas não atualiza por
-cima a instalação existente.
+A chave de assinatura oficial não está no repositório (fica com o
+Fabricio). Como publicar uma versão: `ATUALIZACAO.md`.
