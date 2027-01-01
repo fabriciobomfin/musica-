@@ -168,8 +168,9 @@ def main():
 
     def arrastar_para_fechar():
         tocar(r"^Tocando agora", 0.5, obrigatorio=False)
-        sh("shell", "input", "swipe", str(W // 2), str(int(H * .06)), str(W // 2), str(int(H * .6)), "250")
-        time.sleep(3)
+        gravar("anim-arrastar-fechar", lambda: sh("shell", "input", "swipe",
+               str(W // 2), str(int(H * .06)), str(W // 2), str(int(H * .6)), "250"), 3)
+        time.sleep(2)
         foto("fechado-arrastando")
         if achar(r"Abrir o menu") is None:
             falhas.append("arrastar o topo para baixo não fechou o player")
@@ -212,6 +213,38 @@ def main():
             foto("aba-" + aba.lower().replace("ú", "u"))
         passo(f"Aba {aba}", ir)
     passo("Voltar da aba Baixar", lambda: (voltar(), abrir()))
+
+    def deslizar_abas():
+        abrir()
+        tocar(r"^Playlists", 2.5)
+        sh("shell", "input", "swipe", str(int(W * .85)), str(int(H * .55)), str(int(W * .1)), str(int(H * .55)), "150")
+        time.sleep(2.5)
+        foto("deslizou-para-artistas")
+        sh("shell", "input", "swipe", str(int(W * .1)), str(int(H * .55)), str(int(W * .85)), str(int(H * .55)), "150")
+        time.sleep(2.5)
+        foto("deslizou-de-volta")
+    passo("Trocar de aba deslizando", deslizar_abas)
+
+    def toque():
+        abrir()
+        sh("shell", "input", "tap", str(int(W * .35)), str(int(H * .93)))
+        time.sleep(3)
+        antes = sh("shell", "settings", "get", "system", "ringtone").strip()
+        sh("shell", "appops", "set", PKG, "WRITE_SETTINGS", "allow")
+        if tocar(r"Ficha", 2.5):
+            for _ in range(4):
+                if achar(r"Definir como toque"):
+                    break
+                sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)), str(W // 2), str(int(H * .4)), "300")
+                time.sleep(1.5)
+            foto("ficha-toque")
+            if tocar(r"Definir como toque", 3):
+                depois = sh("shell", "settings", "get", "system", "ringtone").strip()
+                log(f"    toque do celular: {antes} -> {depois}")
+                if depois == antes:
+                    falhas.append("definir como toque não mudou o toque do celular")
+        voltar()
+    passo("Definir como toque", toque)
 
     def busca():
         if tocar(r"Buscar|Pesquisar|Busca", 2, obrigatorio=False):

@@ -4,7 +4,8 @@
     android:layout_height="wrap_content"
     android:background="@android:color/transparent"
     android:orientation="vertical"
-    android:padding="2dp">
+    android:padding="2dp"
+    android:stateListAnimator="@animator/press_scale">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -25,14 +26,12 @@
             android:src="@drawable/ic_heart_filled"
             android:tint="@color/accent"
             android:visibility="gone" />
-        <ImageView
+        <com.sol.player.EqBarsView
             android:id="@+id/itemNowPlaying"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="top|start"
-            android:layout_margin="8dp"
-            android:src="@drawable/ic_equalizer"
-            android:tint="@color/accent"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center"
+            android:background="@drawable/eq_backdrop"
             android:visibility="gone" />
         <TextView
             android:id="@+id/itemDurationBadge"

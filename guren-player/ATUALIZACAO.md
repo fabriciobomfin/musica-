@@ -1,30 +1,27 @@
-# Como o app se atualiza (GitHub Releases)
+# Como o app se atualiza (pasta `apk/` do GitHub)
+
+Mesmo molde do Lagann Emulator: o APK pronto fica no repositório e o app
+busca na `main`:
+
+- `apk/version.json` (versionCode, versionName, notes, apkUrl, sha256, size)
+- `apk/Guren-Player-<versão>.apk`
+
+O app baixa, confere tamanho, SHA-256, pacote, versão e assinatura, e instala.
 
 ## Publicar uma versão nova
-1. Faça a mudança no código.
-2. Em `version.json`, aumente `versionCode` (e `versionName`) e escreva as
-   novidades em `notes` (uma por linha, no máximo 6).
-3. Envie para a `main`.
+1. Faça a mudança, aumente `versionCode`/`versionName` e escreva `notes`
+   (no máximo 6 linhas) em `guren-player/version.json`.
+2. Envie para a `main`. O GitHub compila e testa (`.github/workflows/app.yml`)
+   e deixa o APK no ramo `capturas`.
+3. Assine e coloque na pasta:
+   `CHAVE=... SENHA=... guren-player/ferramentas/publicar.sh Guren-Player-<versão>.apk`
+4. Commit de `apk/` e push na `main`. Os celulares recebem dali.
 
-O GitHub compila, testa, assina e cria a Release `v<versionCode>` com
-`Guren-Player.apk` e `version.json`. O app instalado consulta
-`releases/latest/download/version.json`, baixa o APK, confere tamanho,
-SHA-256, pacote, versão e assinatura, e instala.
-
-## Assinatura (obrigatória para publicar)
-O Android só instala por cima se a chave for sempre a mesma. Ela **nunca**
-entra no repositório (ele é público). Fica em
-Settings → Secrets and variables → Actions:
-
-| Segredo | Conteúdo |
-|---|---|
-| `GUREN_KEYSTORE_B64` | o arquivo da chave em base64 |
-| `GUREN_KEYSTORE_PASS` | a senha |
-| `GUREN_KEY_ALIAS` | o apelido da chave (ex.: `androiddebugkey`) |
-
-Sem esses segredos o GitHub compila e testa, mas **não publica**.
-A chave da instalação atual do Fabricio é a que veio com o app antigo
-(`debug.keystore`). Com outra chave é preciso desinstalar antes.
+## Assinatura
+O Android só instala por cima se a chave for sempre a mesma. A chave oficial
+(criada em 01/01/2027, apelido `guren`) **fica só com o Fabricio** e nunca
+entra no repositório, que é público. Peça a ele os arquivos `guren.keystore`
+e a senha; nunca gere outra como substituta.
 
 ## Versão de teste
 `TESTE=1 ./build.sh` gera o "Guren TESTE" (`com.sol.player.teste`), que

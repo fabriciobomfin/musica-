@@ -2726,15 +2726,18 @@ fun main() {
     check("2.7.1 intervalo silencioso 30 min",
         UpdateLogic.CHECK_INTERVAL_MS, 30L * 60L * 1000L)
     check("update url do repositorio confiavel",
-        UpdateLogic.isTrustedApkUrl(UpdateChecker.APK_URL), true)
+        UpdateLogic.isTrustedApkUrl(UpdateChecker.apkUrlFor("2.18.0")), true)
     check("update url outro site recusada", UpdateLogic.isTrustedApkUrl(
         "https://example.com/sol-player.apk"), false)
     check("update url http recusada", UpdateLogic.isTrustedApkUrl(
-        UpdateChecker.APK_URL.replace("https:", "http:")), false)
+        UpdateChecker.apkUrlFor("2.18.0").replace("https:", "http:")), false)
     check("update url outro repositorio recusada",
         UpdateLogic.isTrustedApkUrl(
-            "https://github.com/outro/app/releases/latest/download/x.apk"),
+            "https://raw.githubusercontent.com/outro/app/main/apk/x.apk"),
         false)
+    check("update url fora da pasta apk recusada",
+        UpdateLogic.isTrustedApkUrl(
+            UpdateChecker.UPDATE_BASE_URL + "../x.apk"), false)
     check("update redireciona para o github",
         UpdateLogic.isTrustedRedirect(
             "https://release-assets.githubusercontent.com/arquivo"), true)
@@ -4956,7 +4959,8 @@ fun tests2100() {
         ), listOf(
             "play_next", "add_queue", "favorite", "add_playlist",
             "add_collection", "remove_collection", "lyrics",
-            "edit", "share", "open_video", "copy_link", "delete"
+            "edit", "share", "ringtone", "open_video", "copy_link",
+            "delete"
         ))
     check("2.13 ficha sem video nem colecao nao inventa acao",
         SongSheetOps.actionKeys(
@@ -4964,7 +4968,7 @@ fun tests2100() {
             hasLyrics = false, hasShare = false
         ), listOf(
             "play_next", "add_queue", "favorite", "add_playlist",
-            "add_collection", "edit", "delete"
+            "add_collection", "edit", "ringtone", "delete"
         ))
     check("2.13 ficha excluir sempre por ultimo",
         SongSheetOps.actionKeys(true, true, true, true).last(),
@@ -5487,12 +5491,12 @@ fun testsMotion() {
     val sheets = motionSource("PlayerSheets.kt")
     val download = motionSource("DownloadActivity.kt")
     if (anim.isNotEmpty()) {
-        check("motion elemento compartilhado com overlay",
-            anim.contains("object PlayerCoverTransition") &&
-                anim.contains("object PlayerMotion") &&
-                anim.contains("FlyingCoverView") &&
-                anim.contains("prepareEnter") &&
-                anim.contains("runReturn"), true)
+        val sheet = motionSource("PlayerSheetMotion.kt")
+        check("motion player em gaveta com arraste",
+            sheet.contains("class PlayerSheetMotion") &&
+                sheet.contains("fun enter") && sheet.contains("fun exit") &&
+                sheet.contains("fun attachDrag") &&
+                !anim.contains("FlyingCoverView"), true)
         check("motion sem a antiga escala da moldura",
             !anim.contains("fun playerEnter") &&
                 !anim.contains("fun playerExit"), true)
@@ -5500,13 +5504,13 @@ fun testsMotion() {
             sheets.contains("MotionDialog.Kind.SHEET") &&
                 sheets.contains("motionScrim") &&
                 !sheets.contains("setDimAmount(0.55f)"), true)
-        check("motion tocar cartao toca e abre com voo",
-            main.contains("PlayerCoverTransition.prepareEnter") &&
-                main.contains("openPlayer()") &&
-                player.contains("PlayerMotion.enter"), true)
+        check("motion tocar cartao toca e abre a gaveta",
+            main.contains("openPlayer(preview = tappedCover)") &&
+                main.contains("PlayerSheetMotion.remember") &&
+                player.contains("sheet.enter"), true)
         check("motion mini nao reinicia",
-            main.contains("fromMini = true") &&
-                main.contains("sem reiniciar"), true)
+            main.contains("openPlayer()") &&
+                main.contains("não reinicia"), true)
         check("motion baixar secao propria",
             download.contains("Anim.sectionEnter") &&
                 download.contains("skipChildren = 2"), true)

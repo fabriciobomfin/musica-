@@ -38,9 +38,9 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Atualização dentro do app pelas Releases do GitHub.
- * Publicar = aumentar a versão em version.json e enviar para a
- * main; o GitHub compila, assina e publica — ver ATUALIZACAO.md.
+ * Atualização dentro do app pela pasta apk/ do GitHub.
+ * Publicar = colocar ali o APK assinado e o version.json, com
+ * ferramentas/publicar.sh — ver ATUALIZACAO.md.
  *
  * 2.3.0: com "Atualizar automaticamente no Wi-Fi" ligado (padrão),
  * o app verifica sozinho ao abrir/voltar, quando o Wi-Fi volta e
@@ -68,11 +68,17 @@ object UpdateChecker {
      *  descartar; ilegível agora (falha transitória) preserva arquivo/ready. */
     private enum class ApkFileCheck { VALID, DIVERGENT, UNREADABLE }
 
-    /** Onde o app procura versões novas: as "Releases" do repositório. */
-    const val RELEASES_URL =
-        "https://github.com/fabriciobomfin/musica-/releases/"
-    const val UPDATE_JSON_URL = "${RELEASES_URL}latest/download/version.json"
-    const val APK_URL = "${RELEASES_URL}latest/download/Guren-Player.apk"
+    /**
+     * Onde o app procura versões novas: a pasta apk/ do próprio
+     * repositório, na main (mesmo molde do emulador).
+     */
+    const val UPDATE_BASE_URL =
+        "https://raw.githubusercontent.com/fabriciobomfin/musica-/main/apk/"
+    const val UPDATE_JSON_URL = "${UPDATE_BASE_URL}version.json"
+
+    /** Nome com versão: o cache do GitHub nunca troca um APK por outro. */
+    fun apkUrlFor(versionName: String) =
+        "${UPDATE_BASE_URL}Guren-Player-$versionName.apk"
 
     private const val PREFS = "sol_update"
     private const val KEY_LAST_CHECK = "last_check_ms"
@@ -550,7 +556,9 @@ object UpdateChecker {
             versionCode = code,
             versionName = p.getString(KEY_READY_NAME, code.toString())
                 ?: code.toString(),
-            apkUrl = APK_URL,
+            apkUrl = apkUrlFor(
+                p.getString(KEY_READY_NAME, "") ?: ""
+            ),
             notes = p.getString(KEY_READY_NOTES, "") ?: "",
             sha256 = p.getString(KEY_READY_SHA, "") ?: "",
             size = p.getLong(KEY_READY_SIZE, 0L),
@@ -2694,8 +2702,8 @@ object UpdateLogic {
         if (!parsed.protocol.equals("https", ignoreCase = true)) {
             return false
         }
-        return url.startsWith(UpdateChecker.RELEASES_URL) &&
-            parsed.userInfo == null
+        return url.startsWith(UpdateChecker.UPDATE_BASE_URL) &&
+            !url.contains("..") && parsed.userInfo == null
     }
 
     /** Destinos por onde o GitHub redireciona um download. */

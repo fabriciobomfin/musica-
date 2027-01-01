@@ -169,9 +169,6 @@ class PlayerActivity : Activity() {
             overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
             overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
         }
-        PlayerMotion.prepareWindow(
-            this, PlayerManager.currentSong?.id
-        )
         setContentView(R.layout.activity_player)
         DownloadLog.init(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -193,7 +190,6 @@ class PlayerActivity : Activity() {
         makeCoverSquare()
         applyThemeColors()
         setupCoverGestures()
-        setupSwipeDownToClose()
 
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -297,46 +293,55 @@ class PlayerActivity : Activity() {
         updateRepeatButton()
         updateFavoriteButton()
         addLyricsAndInfoButtons()
+        val preview = PlayerSheetMotion.takePreview()
+        val sheet = createSheetMotion()
+        sheetMotion = sheet
+        opening = savedInstanceState == null
         showSong(PlayerManager.currentSong)
+        // A capa tocada aparece já, enquanto a grande carrega.
+        if (preview != null && coverView.drawable == null) {
+            coverView.setImageBitmap(preview)
+        }
         restoreIfProcessDied()
         updatePlayButton()
-        // Elemento compartilhado de verdade: a capa cresce
-        // do retângulo do cartão/mini player até a capa
-        // grande, fundo tingido surgindo junto e controles
-        // em cascata. Sem origem (notificação, por exemplo),
-        // abre limpo e instantâneo.
-        val content = findViewById<LinearLayout>(R.id.playerContent)
-        val header = (playerRoot as? ViewGroup)?.getChildAt(0)
-        val flying = content != null && PlayerMotion.enter(
-            activity = this,
-            root = playerRoot,
-            cover = coverView,
-            content = content,
-            header = header,
-            favorite = favoriteButton,
-            songId = PlayerManager.currentSong?.id,
-            coverRadiusDp = playerCoverRadiusDp()
-        ) {
-            // Coração sobre a capa surge só depois do pouso.
-            Anim.fadeEnter(favoriteButton)
-        }
-        // Mini player (54): caminho direto para a fila, mas
-        // só depois de a capa pousar (folha sobre o voo
-        // viraria bagunça visual).
-        // 2.16.0: extra consumido — recriação da tela não reabre
-        // a fila sozinha ao voltar depois de muito tempo.
+        // Mini player (54): caminho direto para a fila, só depois
+        // de a gaveta chegar. 2.16.0: extra consumido — recriar a
+        // tela não reabre a fila sozinha.
         val openQueue = intent?.getBooleanExtra(EXTRA_OPEN_QUEUE, false) == true
         intent?.removeExtra(EXTRA_OPEN_QUEUE)
-        if (openQueue && savedInstanceState == null) {
-            if (flying) {
-                playerRoot.postDelayed(
-                    { showQueueDialog() },
-                    Anim.PLAYER_ENTER_MS + 60L
-                )
-            } else {
-                playerRoot.post { showQueueDialog() }
+        if (savedInstanceState == null) {
+            sheet.enter {
+                opening = false
+                if (openQueue) showQueueDialog()
             }
         }
+    }
+
+    private var sheetMotion: PlayerSheetMotion? = null
+    private var opening = false
+
+    private fun createSheetMotion(): PlayerSheetMotion {
+        val root = playerRoot as ViewGroup
+        val content = findViewById<LinearLayout>(R.id.playerContent)
+        val scroll = findViewById<View>(R.id.playerScroll)
+        val header = root.getChildAt(0)
+        val fading = ArrayList<View>()
+        fading.add(header)
+        fading.add(favoriteButton)
+        for (i in 0 until content.childCount) {
+            val child = content.getChildAt(i)
+            if (child.id != R.id.coverFrame) fading.add(child)
+        }
+        val sheet = PlayerSheetMotion(this, root, coverView, fading)
+        // Puxa pelo topo, pelo título ou por qualquer vão livre
+        // (se a tela estiver rolando por fonte grande, rola).
+        val notScrolling = {
+            !scroll.canScrollVertically(1) && !scroll.canScrollVertically(-1)
+        }
+        sheet.attachDrag(header, { true }, ::closeWithAnimation)
+        sheet.attachDrag(titleView, notScrolling, ::closeWithAnimation)
+        sheet.attachDrag(content, notScrolling, ::closeWithAnimation)
+        return sheet
     }
 
     private var closingWithAnimation = false
@@ -352,46 +357,17 @@ class PlayerActivity : Activity() {
         }
 
     /**
-     * Voltar/fechar: a capa encolhe de volta até o cartão de
-     * origem ou a fotinha do mini player. O voo acontece na
-     * biblioteca (véu na cor do player sumindo junto), então
-     * aqui só guardamos a capa como está e fechamos sem a
-     * animação do sistema. Animações desligadas: fecha já.
+     * Voltar/fechar: a gaveta desce até o mini player.
      */
     private fun closeWithAnimation() {
         if (closingWithAnimation) return
         closingWithAnimation = true
-        val song = PlayerManager.currentSong
-        if (song != null && Anim.enabled(this)) {
-            val snapshot = PlayerMotion.cancelEnterForExit()
-                ?: PlayerCoverTransition.capture(
-                    coverView, playerCoverRadiusDp()
-                )
-            if (snapshot != null) {
-                val background =
-                    if (SolTheme.appearance.immersivePlayer) {
-                        val palette = displayedPalette
-                        if (palette != null) {
-                            GradientDrawable(
-                                GradientDrawable.Orientation
-                                    .TOP_BOTTOM,
-                                CoverPaletteOps.gradientColors(palette)
-                            )
-                        } else {
-                            SolTheme.screenBackground()
-                        }
-                    } else {
-                        SolTheme.screenBackground()
-                    }
-                PlayerCoverTransition.prepareReturn(
-                    song.id, snapshot, background
-                )
-            }
+        val sheet = sheetMotion
+        if (sheet != null && Anim.enabled(this)) {
+            sheet.exit { Anim.finishNoTransition(this) }
         } else {
-            PlayerMotion.cancelEnterForExit()
-            PlayerCoverTransition.cancelEnter()
+            Anim.finishNoTransition(this)
         }
-        Anim.finishNoTransition(this)
     }
 
     @Deprecated("Deprecated in Java")
@@ -861,36 +837,6 @@ class PlayerActivity : Activity() {
             .start()
     }
 
-    /** Arrastar o topo ou o título para baixo fecha o player. */
-    private fun setupSwipeDownToClose() {
-        var startY = 0f
-        val listener = View.OnTouchListener { view, event ->
-            val dy = (event.rawY - startY).coerceAtLeast(0f)
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startY = event.rawY
-                    view.parent?.requestDisallowInterceptTouchEvent(true)
-                }
-                MotionEvent.ACTION_MOVE -> playerRoot.translationY = dy
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (event.actionMasked == MotionEvent.ACTION_UP &&
-                        dy > SolTheme.dp(this, 110)
-                    ) {
-                        closeWithAnimation()
-                    } else {
-                        playerRoot.animate().translationY(0f)
-                            .setDuration(260L)
-                            .setInterpolator(Anim.emphasizedInterpolator)
-                            .start()
-                    }
-                }
-            }
-            true
-        }
-        (playerRoot as? ViewGroup)?.getChildAt(0)?.setOnTouchListener(listener)
-        titleView.setOnTouchListener(listener)
-    }
-
     /** Classificação pura do gesto horizontal (testável via GestureMath). */
     private fun updateFavoriteButton() {
         val song = PlayerManager.currentSong
@@ -1030,7 +976,7 @@ class PlayerActivity : Activity() {
     }
 
     override fun onDestroy() {
-        PlayerMotion.cancelEnterForExit()
+        sheetMotion?.cancel()
         // 2.13.1: nenhuma folha/diálogo sobrevive à tela —
         // callback tardio sobre activity morta derrubava o app.
         LarkSheet.dismissAll()
@@ -1077,20 +1023,15 @@ class PlayerActivity : Activity() {
             return
         }
         if (coverView.tag != null && coverView.tag != song.id &&
-            Anim.enabled(this) && !PlayerMotion.enterInProgress
+            Anim.enabled(this) && !opening
         ) {
             slideToNewSong(directionForChange())
         }
         shownIndex = PlayerManager.currentIndex
         coverView.tag = song.id
         preloadNeighborCovers()
-        // Durante o voo de entrada quem manda na capa é o
-        // elemento compartilhado; coverSwap aqui brigaria
-        // com o crossfade do pouso.
-        if (!PlayerMotion.enterInProgress &&
-            PlayerCoverTransition.peekEnter(song.id) == null &&
-            coverSlideGhost == null
-        ) {
+        // Durante a subida quem manda na capa é a gaveta.
+        if (!opening && coverSlideGhost == null) {
             Anim.coverSwap(coverView)
         }
         coverView.scaleType = ImageView.ScaleType.CENTER_CROP

@@ -194,6 +194,7 @@ class MainActivity : Activity() {
         PlayerManager.init(this)
 
         listView = findViewById(R.id.listView)
+        setupTabSwipe()
         emptyContainer = findViewById(R.id.emptyContainer)
         emptyView = findViewById(R.id.emptyView)
         emptyIcon = findViewById(R.id.emptyIcon)
@@ -255,20 +256,11 @@ class MainActivity : Activity() {
                     songAdapter.displayedSongs(), position
                 ) ?: return@setOnItemClickListener
                 val song = resolved.first[resolved.second]
-                // A capa do cartão voa até a capa grande do
-                // player (elemento compartilhado de verdade);
-                // medir/esconder antes de tocar, porque tocar
-                // remonta a lista atrás.
-                val cover = itemView?.findViewById<ImageView>(
-                    R.id.itemCover
-                )
-                if (cover != null) {
-                    PlayerCoverTransition.prepareEnter(
-                        cover, song.id,
-                        SolTheme.appearance.coverRadiusDp,
-                        fromMini = false
-                    )
-                }
+                // Guarda a capa tocada para o player já abrir com ela.
+                val tappedCover = (itemView
+                    ?.findViewById<ImageView>(R.id.itemCover)
+                    ?.drawable as? android.graphics.drawable.BitmapDrawable)
+                    ?.bitmap
                 val current = PlayerManager.currentSong
                 when {
                     current?.id == song.id &&
@@ -283,7 +275,7 @@ class MainActivity : Activity() {
                         resolved.first, resolved.second
                     )
                 }
-                openPlayer()
+                openPlayer(preview = tappedCover)
             } else {
                 if (itemView != null) Anim.press(itemView)
                 val g = groupAdapter.getItem(position) as GroupItem
@@ -349,25 +341,11 @@ class MainActivity : Activity() {
         })
 
         miniPlayer.setOnClickListener {
-            // Abrir pelo mini player não reinicia a música:
-            // só a fotinha voa até a capa grande.
-            PlayerManager.currentSong?.let { song ->
-                PlayerCoverTransition.prepareEnter(
-                    miniCover, song.id,
-                    CoverDisplay.MINI_COVER_RADIUS_DP,
-                    fromMini = true
-                )
-                openPlayer()
-            }
+            // Abrir pelo mini player não reinicia a música.
+            if (PlayerManager.currentSong != null) openPlayer()
         }
         miniPlayer.setOnLongClickListener {
-            val song = PlayerManager.currentSong
-            if (song != null) {
-                PlayerCoverTransition.prepareEnter(
-                    miniCover, song.id,
-                    CoverDisplay.MINI_COVER_RADIUS_DP,
-                    fromMini = true
-                )
+            if (PlayerManager.currentSong != null) {
                 openPlayer(openQueue = true)
                 true
             } else {
@@ -530,13 +508,72 @@ class MainActivity : Activity() {
         )
     }
 
-    /** Abre o player sem animação do sistema (a capa voa). */
-    internal fun openPlayer(openQueue: Boolean = false) {
+    /** Abre o player sem animação do sistema (ele sobe sozinho). */
+    internal fun openPlayer(
+        openQueue: Boolean = false,
+        preview: android.graphics.Bitmap? = null
+    ) {
+        PlayerSheetMotion.remember(
+            if (::miniCover.isInitialized) miniCover else null,
+            preview
+        )
         val intent = Intent(this, PlayerActivity::class.java)
         if (openQueue) {
             intent.putExtra(PlayerActivity.EXTRA_OPEN_QUEUE, true)
         }
         Anim.startActivityNoTransition(this, intent)
+    }
+
+    /**
+     * Deslizar de lado troca de aba, na ordem do topo:
+     * Músicas, Baixar, Playlists, Artistas.
+     */
+    private fun setupTabSwipe() {
+        val detector = android.view.GestureDetector(
+            this,
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onFling(
+                    e1: android.view.MotionEvent?,
+                    e2: android.view.MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float
+                ): Boolean {
+                    if (e1 == null || openGroup != null) return false
+                    val dx = e2.x - e1.x
+                    val dy = e2.y - e1.y
+                    if (kotlin.math.abs(dx) < SolTheme.dp(this@MainActivity, 90) ||
+                        kotlin.math.abs(dx) < kotlin.math.abs(dy) * 2f
+                    ) return false
+                    val order = listOf(
+                        NavDest.MUSICAS, NavDest.BAIXAR,
+                        NavDest.PLAYLISTS, NavDest.ARTISTAS
+                    )
+                    val next = order.getOrNull(
+                        order.indexOf(currentDest()) + if (dx < 0) 1 else -1
+                    ) ?: return false
+                    when (next) {
+                        NavDest.BAIXAR ->
+                            TopNav.goDownload(this@MainActivity, currentDest())
+                        NavDest.PLAYLISTS -> selectTab(Tab.PLAYLISTS)
+                        NavDest.ARTISTAS -> selectTab(Tab.ARTISTS)
+                        NavDest.MUSICAS -> selectTab(Tab.SONGS)
+                    }
+                    return true
+                }
+            }
+        )
+        listView.setOnTouchListener { view, event ->
+            if (detector.onTouchEvent(event)) {
+                // O arraste de lado não pode virar toque na música.
+                val cancel = android.view.MotionEvent.obtain(event)
+                cancel.action = android.view.MotionEvent.ACTION_CANCEL
+                view.onTouchEvent(cancel)
+                cancel.recycle()
+                true
+            } else {
+                false
+            }
+        }
     }
 
     /** Conteúdo da lista deslizando na direção da navegação. */
@@ -687,24 +724,6 @@ class MainActivity : Activity() {
         maybeAutoBackup()
         PlayerManager.addListener(playerListener)
         updateMiniPlayer()
-        // Voltou do player: a capa encolhe até o cartão de
-        // origem visível ou até a fotinha do mini player,
-        // com o véu na cor do player sumindo junto.
-        val metrics = resources.displayMetrics
-        PlayerMotion.runReturn(
-            this,
-            listView = if (::listView.isInitialized) listView else null,
-            miniCover = if (::miniCover.isInitialized) {
-                miniCover
-            } else {
-                null
-            },
-            fallbackRect = MotionMath.predictedMiniCoverRect(
-                metrics.widthPixels.toFloat(),
-                metrics.heightPixels.toFloat(),
-                metrics.density
-            )
-        )
         // Recarrega a biblioteca para MP3 recem-baixados aparecerem na hora.
         // Reconferir a permissão real (não só a flag em memória, que zera
         // no recreate() ao trocar tema/fundo e pode ficar desatualizada se

@@ -1,6 +1,7 @@
 package com.sol.player
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
@@ -39,7 +40,7 @@ class SongAdapter(
         val title: TextView = view.findViewById(R.id.itemTitle)
         val artist: TextView = view.findViewById(R.id.itemArtist)
         val duration: TextView = view.findViewById(R.id.itemDuration)
-        val nowPlaying: ImageView = view.findViewById(R.id.itemNowPlaying)
+        val nowPlaying: EqBarsView = view.findViewById(R.id.itemNowPlaying)
         val favorite: ImageView = view.findViewById(R.id.itemFavorite)
         val durationBadge: TextView? =
             view.findViewById(R.id.itemDurationBadge)
@@ -227,9 +228,10 @@ class SongAdapter(
         holder.artist.text = songMetaLine(song.artist, song.album)
         holder.duration.text = MusicRepository.formatDuration(song.duration)
         holder.nowPlaying.visibility = if (isCurrent) View.VISIBLE else View.GONE
-        holder.nowPlaying.setColorFilter(SolTheme.accent)
-        // 2.9.3: equalizador da música tocando pulsa suave.
-        Anim.pulse(holder.nowPlaying, isCurrent)
+        // Na grade ficam brancas sobre a capa; na lista, na cor do tema.
+        holder.nowPlaying.barColor =
+            if (holder.grid) Color.WHITE else SolTheme.accent
+        holder.nowPlaying.invalidate()
         holder.favorite.visibility = if (favoriteIds.contains(song.id)) View.VISIBLE else View.GONE
         holder.favorite.setColorFilter(SolTheme.accent)
         if (gridMode) {

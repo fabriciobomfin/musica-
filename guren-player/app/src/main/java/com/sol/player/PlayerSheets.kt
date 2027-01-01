@@ -659,6 +659,7 @@ object SongSheetOps {
         if (hasLyrics) keys.add("lyrics")
         keys.add("edit")
         if (hasShare) keys.add("share")
+        keys.add("ringtone")
         if (hasVideo) {
             keys.add("open_video")
             keys.add("copy_link")
@@ -1037,6 +1038,12 @@ object SongSheetUi {
                         "Manda o arquivo da música",
                         accent = accent, showChevron = false
                     ) { dismissThen { actions.onShare?.invoke() } }
+                    "ringtone" -> LarkSheet.actionRow(
+                        activity, actionsCard, R.drawable.ic_bell,
+                        "Definir como toque",
+                        "Vira o toque de ligação do celular",
+                        accent = accent, showChevron = false
+                    ) { dismissThen { Ringtone.use(activity, song) } }
                     "open_video" -> LarkSheet.actionRow(
                         activity, actionsCard, R.drawable.ic_youtube,
                         "Abrir vídeo original",

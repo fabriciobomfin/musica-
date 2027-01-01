@@ -9,3 +9,6 @@ local.properties
 *.class
 *.jks
 *.keystore
+
+# A pasta de atualização do app é a única com APK versionado
+!apk/*.apk
