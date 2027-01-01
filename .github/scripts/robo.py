@@ -110,6 +110,11 @@ def tamanho():
     return tuple(map(int, m[-1]))
 
 def main():
+    # o emulador é lento: esconde avisos de "não está respondendo" de outros apps
+    sh("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    sh("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+    sh("shell", "input", "keyevent", "82")
+    time.sleep(20)
     sh("install", "-r", "-g", sys.argv[1], timeout=300)
     sh("shell", "appops", "set", PKG, "REQUEST_INSTALL_PACKAGES", "ignore")
     sh("logcat", "-c"); sh("logcat", "-b", "crash", "-c")
