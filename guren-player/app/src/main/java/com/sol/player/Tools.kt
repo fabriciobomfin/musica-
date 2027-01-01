@@ -798,7 +798,7 @@ object Backup {
             // valendo, assinatura errada nunca.
             val appName = root.optString("app").trim()
             val knownApp = appName in setOf(
-                "Multiplayer", "Multi Play", "Sol Player"
+                "Multiplayer", "Guren Player", "Multi Play", "Sol Player"
             )
             if (root.has("app") && !knownApp) return null
             val hasVersion = root.has("backupVersion") &&
