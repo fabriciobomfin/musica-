@@ -1147,7 +1147,7 @@ class MainActivity : Activity() {
     /** Troca a ordenação, persiste e reflete no filtro rápido (45). */
     internal fun applySortMode(mode: LibrarySort) {
         sortMode = mode
-        SolSettings.applySortMode(this, mode)
+        SolSettings.setSortMode(this, mode)
         updateNewFirstButton()
         refreshList()
         animateListMotion(direction = 0)
