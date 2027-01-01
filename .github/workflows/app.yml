@@ -40,9 +40,19 @@ jobs:
         working-directory: guren-player
         env:
           JAVA_OPTS: "-Xmx5g -Xss16m"
+          KEYSTORE_B64: ${{ secrets.GUREN_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.GUREN_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.GUREN_KEY_ALIAS }}
         run: |
           set -o pipefail
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/chave.keystore"
+            export KEYSTORE_FILE="$RUNNER_TEMP/chave.keystore"
+          fi
           ./build.sh 2>&1 | tee ../compilacao.log
+          mkdir -p ../entrega
+          TESTE=1 ./build.sh 2>&1 | tee -a ../compilacao.log
+          cp Guren-TESTE-*.apk ../entrega/
 
       - name: Testes internos
         working-directory: guren-player
@@ -79,8 +89,36 @@ jobs:
           mkdir -p /tmp/pub && cp -r resultado /tmp/pub/ 2>/dev/null || true
           tail -c 60000 compilacao.log > /tmp/pub/compilacao.log 2>/dev/null || true
           tail -c 30000 testes.log > /tmp/pub/testes.log 2>/dev/null || true
-          cp guren-player/Guren-Player-*.apk /tmp/pub/ 2>/dev/null || true
+          cp entrega/*.apk /tmp/pub/ 2>/dev/null || true
           echo "$GITHUB_SHA $GITHUB_REF_NAME" > /tmp/pub/origem.txt
           cd /tmp/pub && git init -q -b capturas && git add -A
           git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm "Resultados de $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" capturas
+
+      - name: Publicar atualização (só na main, com a chave oficial)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_B64: ${{ secrets.GUREN_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "Sem a chave oficial nos segredos: nada publicado (ver guren-player/ATUALIZACAO.md)."
+            exit 0
+          fi
+          cd guren-player
+          CODE=$(python3 -c 'import json;print(json.load(open("version.json"))["versionCode"])')
+          if gh release view "v$CODE" >/dev/null 2>&1; then
+            echo "A versão $CODE já foi publicada."; exit 0
+          fi
+          mkdir -p /tmp/rel && cp Guren-Player-*.apk /tmp/rel/Guren-Player.apk
+          python3 - <<'PY'
+          import json, hashlib
+          v = json.load(open("version.json"))
+          apk = open("/tmp/rel/Guren-Player.apk", "rb").read()
+          v["apkUrl"] = "https://github.com/fabriciobomfin/musica-/releases/latest/download/Guren-Player.apk"
+          v["sha256"] = hashlib.sha256(apk).hexdigest()
+          v["size"] = len(apk)
+          json.dump(v, open("/tmp/rel/version.json", "w"), ensure_ascii=False)
+          PY
+          gh release create "v$CODE" /tmp/rel/Guren-Player.apk /tmp/rel/version.json \
+            --title "Guren Player $CODE" --notes "$(python3 -c 'import json;print(json.load(open("version.json"))["notes"])')"

@@ -1006,7 +1006,8 @@ class DownloadActivity : Activity() {
             items[if (grid) position * 2 else position]
 
         override fun getItemId(position: Int): Long =
-            getItem(position).video.videoId.hashCode().toLong()
+            if (position < 0 || position >= count) -1L
+            else getItem(position).video.videoId.hashCode().toLong()
 
         internal fun actionButton(label: String, iconRes: Int): Button =
             dlSecondaryButton(label).apply {

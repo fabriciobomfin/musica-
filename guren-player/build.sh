@@ -22,7 +22,23 @@ ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 KOTLINC="$HOME/kotlinc/bin/kotlinc"
 KOTLIN_STDLIB="$HOME/kotlinc/lib/kotlin-stdlib.jar"
 LAME_JAR="libs/aar/classes.jar"
-OUT_APK="Guren-Player-2.16.3.apk"
+# A versão mora só em version.json.
+VERSION_CODE=$(python3 -c 'import json;print(json.load(open("version.json"))["versionCode"])')
+VERSION_NAME=$(python3 -c 'import json;print(json.load(open("version.json"))["versionName"])')
+OUT_APK="Guren-Player-$VERSION_NAME.apk"
+# TESTE=1 gera um app separado ("Guren TESTE"), que instala ao lado do
+# original sem mexer nos dados dele.
+MANIFEST="app/src/main/AndroidManifest.xml"
+RENAME=()
+if [ "${TESTE:-0}" = "1" ]; then
+  mkdir -p build
+  sed -e 's/com\.sol\.player\.updateprovider/com.sol.player.teste.updateprovider/' \
+      -e 's/android:label="Guren Player"/android:label="Guren TESTE"/g' \
+      "$MANIFEST" > build/AndroidManifest-teste.xml
+  MANIFEST="build/AndroidManifest-teste.xml"
+  RENAME=(--rename-manifest-package com.sol.player.teste)
+  OUT_APK="Guren-TESTE-$VERSION_NAME.apk"
+fi
 
 # --- dependencias do NewPipeExtractor (baixar se faltarem) ---
 fetch_lib() { # arquivo url
@@ -92,13 +108,13 @@ echo "== 1. aapt2 compile (recursos) =="
 
 echo "== 2. aapt2 link (APK + R.java) =="
 "$AAPT2" link -o "$BUILD/app-unsigned.apk" \
-  --manifest app/src/main/AndroidManifest.xml \
+  --manifest "$MANIFEST" \
   -I "$ANDROID_JAR" \
   -R "$BUILD/compiled.zip" \
   -A app/src/main/assets \
   --auto-add-overlay \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 72 --version-name 2.16.3 \
+  --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "${RENAME[@]}" \
   --java "$GEN"
 
 echo "== 3. kotlinc (fontes + R.java) =="
@@ -145,8 +161,12 @@ fi
 
 echo "== 7. zipalign + apksigner =="
 "$ZIPALIGN" -f -p 4 "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
-"$APKSIGNER" sign --ks debug.keystore --ks-pass pass:android \
-  --key-pass pass:android --ks-key-alias androiddebugkey \
+# Assinatura oficial vem de variáveis de ambiente (segredos do GitHub);
+# sem elas usa uma chave temporária, que só serve para testar.
+"$APKSIGNER" sign --ks "${KEYSTORE_FILE:-debug.keystore}" \
+  --ks-pass "pass:${KEYSTORE_PASS:-android}" \
+  --key-pass "pass:${KEY_PASS:-${KEYSTORE_PASS:-android}}" \
+  --ks-key-alias "${KEY_ALIAS:-androiddebugkey}" \
   --out app-debug.apk "$BUILD/app-aligned.apk"
 
 cp app-debug.apk "$OUT_APK"

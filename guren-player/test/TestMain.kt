@@ -2725,18 +2725,21 @@ fun main() {
         UpdateLogic.shouldCheckNow(1_000_000, 1_000_000 + 3_600_000), true)
     check("2.7.1 intervalo silencioso 30 min",
         UpdateLogic.CHECK_INTERVAL_MS, 30L * 60L * 1000L)
-    check("update url drive confiavel",
+    check("update url do repositorio confiavel",
         UpdateLogic.isTrustedApkUrl(UpdateChecker.APK_URL), true)
-    check("update url drive uc confiavel", UpdateLogic.isTrustedApkUrl(
-        "https://drive.google.com/uc?export=download&id=" +
-            UpdateChecker.APK_FILE_ID), true)
     check("update url outro site recusada", UpdateLogic.isTrustedApkUrl(
         "https://example.com/sol-player.apk"), false)
     check("update url http recusada", UpdateLogic.isTrustedApkUrl(
-        "http://drive.google.com/uc?id=" + UpdateChecker.APK_FILE_ID), false)
-    check("update url drive outro arquivo recusada",
+        UpdateChecker.APK_URL.replace("https:", "http:")), false)
+    check("update url outro repositorio recusada",
         UpdateLogic.isTrustedApkUrl(
-            "https://drive.google.com/uc?id=OUTROARQUIVO"), false)
+            "https://github.com/outro/app/releases/latest/download/x.apk"),
+        false)
+    check("update redireciona para o github",
+        UpdateLogic.isTrustedRedirect(
+            "https://release-assets.githubusercontent.com/arquivo"), true)
+    check("update redireciona para fora recusado",
+        UpdateLogic.isTrustedRedirect("https://example.com/x"), false)
     check("update confirm adicionado",
         UpdateLogic.withConfirm("https://drive.google.com/uc?id=x"),
         "https://drive.google.com/uc?id=x&confirm=t")

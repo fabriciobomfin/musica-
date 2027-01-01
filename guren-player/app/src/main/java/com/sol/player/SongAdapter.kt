@@ -71,7 +71,10 @@ class SongAdapter(
     fun displayedSongs(): List<Song> = songs
 
     override fun getItem(position: Int): Any = songs[position]
-    override fun getItemId(position: Int): Long = songs[position].id
+    // O Android às vezes pergunta por uma posição que não existe (-1)
+    // ao redesenhar a lista; sem esta guarda o app fechava.
+    override fun getItemId(position: Int): Long =
+        songs.getOrNull(position)?.id ?: -1L
     override fun hasStableIds(): Boolean = true
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {

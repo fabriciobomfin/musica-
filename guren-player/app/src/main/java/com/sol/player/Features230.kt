@@ -328,7 +328,7 @@ object UpdateTexts {
         "Ao instalar, o Google pode mostrar a tela “App nocivo " +
             "bloqueado / Este app pode ser nocivo”. Isso acontece " +
             "porque o Guren Player é instalado fora da Play Store e " +
-            "se atualiza pelo Google Drive: o Google não reconhece " +
+            "se atualiza pelo GitHub: o Google não reconhece " +
             "a assinatura dele como reconheceria um app publicado " +
             "na loja, então trata toda atualização como " +
             "desconhecida. Não é o Guren Player detectando vírus " +

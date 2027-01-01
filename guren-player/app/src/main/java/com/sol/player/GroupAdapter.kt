@@ -59,8 +59,8 @@ class GroupAdapter(
     override fun getCount(): Int = groups.size
     override fun getItem(position: Int): Any = groups[position]
     override fun getItemId(position: Int): Long =
-        (groups[position].kind + groups[position].name)
-            .hashCode().toLong()
+        groups.getOrNull(position)
+            ?.let { (it.kind + it.name).hashCode().toLong() } ?: -1L
     override fun hasStableIds(): Boolean = true
 
     override fun getView(

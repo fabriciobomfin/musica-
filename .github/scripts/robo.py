@@ -144,10 +144,16 @@ def main():
     passo("Tocar uma música e abrir o player", tocar_musica)
 
     def trocar():
-        gravar("anim-proxima", lambda: tocar(r"^Pr[óo]xim", 0.3), 3)
-        foto("player-proxima")
-        gravar("anim-anterior", lambda: tocar(r"^Anterior", 0.3), 3)
-        foto("player-anterior")
+        pontos = {}
+        for nome, alvo in (("proxima", r"^Pr[óo]xim"), ("anterior", r"^Anterior")):
+            n = achar(alvo)
+            if n is None:
+                falhas.append(f"não encontrei na tela: {alvo}")
+                continue
+            pontos[nome] = centro(n)
+        for nome, (x, y) in pontos.items():
+            gravar("anim-" + nome, lambda: sh("shell", "input", "tap", str(x), str(y)))
+            foto("player-" + nome)
     passo("Próxima e anterior", trocar)
 
     def gestos():
@@ -162,14 +168,16 @@ def main():
         foto("player-controles")
     passo("Aleatório, repetir, favoritar, pausar", controles)
 
-    for nome, alvo in (("fila", r"Fila"), ("letra", r"Letra"), ("equalizador", r"Equalizador"),
-                       ("timer", r"Timer|Sono"), ("mais", r"Mais op|Op[çc][õo]es|^Mais")):
+    for nome, alvo in (("fila", r"Fila de reprodu"), ("letra", r"Letra$"), ("ficha", r"Ficha"),
+                       ("ajustes", r"Configura[çc][õo]es de reprodu")):
         def folha(alvo=alvo, nome=nome):
-            if tocar(alvo, 2.5, obrigatorio=False):
+            if tocar(alvo, 2.5):
                 foto("player-" + nome)
+                if nome == "ajustes":
+                    sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)), str(W // 2), str(int(H * .25)), "300")
+                    time.sleep(1.5)
+                    foto("player-ajustes-fim")
                 voltar()
-            else:
-                log(f"  (botão '{nome}' não encontrado no player)")
         passo(f"Player: {nome}", folha)
 
     def fechar():
@@ -201,7 +209,7 @@ def main():
     for item in ("Temas", "Personaliza", "Configura", "Notifica"):
         def menu(item=item):
             abrir()
-            if tocar(r"Menu|Configura[çc][õo]es|Ajustes|Engrenagem", 2):
+            if tocar(r"Abrir o menu", 2):
                 foto("menu-" + item.lower())
                 if tocar(item, 3):
                     foto("tela-" + item.lower())

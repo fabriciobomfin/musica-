@@ -38,9 +38,9 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Atualização dentro do app via Google Drive discreto.
- * Endereços fixos: a cada versão o CONTEÚDO dos dois arquivos é
- * substituído mantendo o mesmo fileId — ver UPDATE-HOSTING.md.
+ * Atualização dentro do app pelas Releases do GitHub.
+ * Publicar = aumentar a versão em version.json e enviar para a
+ * main; o GitHub compila, assina e publica — ver ATUALIZACAO.md.
  *
  * 2.3.0: com "Atualizar automaticamente no Wi-Fi" ligado (padrão),
  * o app verifica sozinho ao abrir/voltar, quando o Wi-Fi volta e
@@ -68,12 +68,11 @@ object UpdateChecker {
      *  descartar; ilegível agora (falha transitória) preserva arquivo/ready. */
     private enum class ApkFileCheck { VALID, DIVERGENT, UNREADABLE }
 
-    const val VERSION_FILE_ID = "1RcZniTNQtZYeWQ4mUAw0AHz9f6569aXW"
-    const val APK_FILE_ID = "1Ax8XJcnob21FhWu49_t9dQ4ZO450BVwC"
-    const val UPDATE_JSON_URL =
-        "https://drive.google.com/uc?export=download&id=$VERSION_FILE_ID"
-    const val APK_URL =
-        "https://drive.usercontent.google.com/download?id=$APK_FILE_ID&export=download&confirm=t"
+    /** Onde o app procura versões novas: as "Releases" do repositório. */
+    const val RELEASES_URL =
+        "https://github.com/fabriciobomfin/musica-/releases/"
+    const val UPDATE_JSON_URL = "${RELEASES_URL}latest/download/version.json"
+    const val APK_URL = "${RELEASES_URL}latest/download/Guren-Player.apk"
 
     private const val PREFS = "sol_update"
     private const val KEY_LAST_CHECK = "last_check_ms"
@@ -1695,7 +1694,7 @@ object UpdateChecker {
     // ------------------------------------------------------------ download
 
     /**
-     * Abre conexão seguindo redirecionamentos do Drive na mão,
+     * Abre conexão seguindo redirecionamentos do GitHub na mão,
      * conferindo cada destino e mantendo o Range da retomada.
      * Com [wifiOnly], a conexão nasce presa à rede Wi-Fi: se o
      * Wi-Fi cair, ela falha em vez de migrar para dados móveis.
@@ -2698,16 +2697,11 @@ object UpdateLogic {
         if (!parsed.protocol.equals("https", ignoreCase = true)) {
             return false
         }
-        val host = parsed.host.lowercase()
-        if (host != "drive.google.com" &&
-            host != "drive.usercontent.google.com"
-        ) {
-            return false
-        }
-        return url.contains(UpdateChecker.APK_FILE_ID)
+        return url.startsWith(UpdateChecker.RELEASES_URL) &&
+            parsed.userInfo == null
     }
 
-    /** Destino de redirecionamento do Drive (download direto). */
+    /** Destinos por onde o GitHub redireciona um download. */
     fun isTrustedRedirect(url: String): Boolean {
         val parsed = try { URL(url) } catch (t: Throwable) {
             return false
@@ -2716,9 +2710,8 @@ object UpdateLogic {
             return false
         }
         val host = parsed.host.lowercase()
-        return host == "drive.google.com" ||
-            host == "drive.usercontent.google.com" ||
-            host.endsWith(".googleusercontent.com")
+        return host == "github.com" ||
+            host.endsWith(".githubusercontent.com")
     }
 
     fun withConfirm(url: String): String = when {
