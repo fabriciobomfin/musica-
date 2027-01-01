@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build manual do Cloud Player (sem Gradle).
+# Build manual do Multiplayer (sem Gradle).
 # Motivo: o sandbox bloqueia TCP de processos Java, e o daemon do Gradle
 # se comunica por TCP em 127.0.0.1, entao o Gradle nao funciona aqui.
 # Este script usa apenas ferramentas locais: aapt2, kotlinc, d8, apksigner.
@@ -27,18 +27,18 @@ VERSION_CODE=$(python3 -c 'import json;print(json.load(open("version.json"))["ve
 VERSION_NAME=$(python3 -c 'import json;print(json.load(open("version.json"))["versionName"])')
 OUT_APK="Guren-Player-$VERSION_NAME.apk"
 # O código continua em com.sol.player; o app que o Android instala é
-# com.cloud.player (nome Cloud Player). TESTE=1 gera um app separado.
+# com.multiplayer.app (nome Multiplayer). TESTE=1 gera um app separado.
 MANIFEST="app/src/main/AndroidManifest.xml"
-APP_ID="com.cloud.player"
-OUT_APK="Cloud-Player-$VERSION_NAME.apk"
+APP_ID="com.multiplayer.app"
+OUT_APK="Multiplayer-$VERSION_NAME.apk"
 if [ "${TESTE:-0}" = "1" ]; then
   mkdir -p build
-  APP_ID="com.cloud.player.teste"
-  sed -e 's/com\.cloud\.player\.updateprovider/com.cloud.player.teste.updateprovider/' \
-      -e 's/android:label="Cloud Player"/android:label="Cloud TESTE"/g' \
+  APP_ID="com.multiplayer.app.teste"
+  sed -e 's/com\.multiplayer\.app\.updateprovider/com.multiplayer.app.teste.updateprovider/' \
+      -e 's/android:label="Multiplayer"/android:label="Multiplayer TESTE"/g' \
       "$MANIFEST" > build/AndroidManifest-teste.xml
   MANIFEST="build/AndroidManifest-teste.xml"
-  OUT_APK="Cloud-TESTE-$VERSION_NAME.apk"
+  OUT_APK="Multiplayer-TESTE-$VERSION_NAME.apk"
 fi
 RENAME=(--rename-manifest-package "$APP_ID")
 

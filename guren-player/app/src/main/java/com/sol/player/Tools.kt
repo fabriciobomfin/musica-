@@ -668,7 +668,7 @@ object Backup {
 
     fun buildJson(data: Data): String {
         val root = JSONObject()
-        root.put("app", "Cloud Player")
+        root.put("app", "Multiplayer")
         root.put("backupVersion", 3)
         val settings = data.settings ?: Settings()
         root.put(
@@ -798,7 +798,7 @@ object Backup {
             // valendo, assinatura errada nunca.
             val appName = root.optString("app").trim()
             val knownApp = appName in setOf(
-                "Cloud Player", "Multi Play", "Sol Player"
+                "Multiplayer", "Multi Play", "Sol Player"
             )
             if (root.has("app") && !knownApp) return null
             val hasVersion = root.has("backupVersion") &&

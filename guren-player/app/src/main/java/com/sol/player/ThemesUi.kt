@@ -1193,12 +1193,12 @@ object ThemesUi {
             AppIcon.build(
                 activity, 22, accent = colors.accent,
                 showBadge = false,
-                descriptionText = "Ícone do Cloud Player"
+                descriptionText = "Ícone do Multiplayer"
             ),
             LinearLayout.LayoutParams(dp(22), dp(22))
         )
         previewHeader.addView(
-            smallText("Cloud Player", 11f, colors.text, bold = true)
+            smallText("Multiplayer", 11f, colors.text, bold = true)
                 .apply { setPadding(dp(6), 0, 0, 0) },
             LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f

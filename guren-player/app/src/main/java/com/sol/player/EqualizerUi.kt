@@ -22,7 +22,7 @@ import android.widget.TextView
  * tema (com foto/opacidade/holofote), curva ligando os pontos
  * das bandas, sliders verticais por frequência com Hz e dB,
  * presets em chips com o selecionado destacado e interruptor
- * liga/desliga — na identidade do Cloud Player (vermelho/preto
+ * liga/desliga — na identidade do Multiplayer (vermelho/preto
  * padrão, Cor musical/paleta tingindo os destaques).
  *
  * Arrastar uma banda vira "Personalizado" e aplica ao vivo;

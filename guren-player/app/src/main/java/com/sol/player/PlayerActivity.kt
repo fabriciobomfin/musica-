@@ -2057,7 +2057,7 @@ class PlayerActivity : Activity() {
             this, "Excluir do celular?",
             "\"${song.title}\" — ${song.artist}\n\n" +
                 "Isso apaga o arquivo de música do celular, não só " +
-                "do Cloud Player. Não dá para desfazer.",
+                "do Multiplayer. Não dá para desfazer.",
             "Excluir"
         ) { deleteSong(song) }
     }

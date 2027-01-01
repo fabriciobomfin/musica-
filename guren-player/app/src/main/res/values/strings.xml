@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cloud Player</string>
+    <string name="app_name">Multiplayer</string>
     <string name="search_hint">Buscar música, artista, álbum...</string>
     <string name="tab_songs">Músicas</string>
     <string name="tab_albums">Álbuns</string>
@@ -29,7 +29,7 @@
     <string name="sleep_remaining">Timer: %1$d min restantes</string>
     <string name="speed">Velocidade</string>
     <string name="no_songs">Nenhuma música encontrada no celular.\nCopie arquivos MP3 para a pasta Música e abra o app novamente.</string>
-    <string name="need_permission">O Cloud Player precisa da permissão de áudio para listar suas músicas locais.</string>
+    <string name="need_permission">O Multiplayer precisa da permissão de áudio para listar suas músicas locais.</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="playlist_name_hint">Nome da playlist</string>
     <string name="add_to_playlist">Adicionar à playlist</string>
@@ -43,5 +43,5 @@
     <string name="update_checking">Verificando atualização...</string>
     <string name="update_downloading">Baixando atualização...</string>
     <string name="check_update">Verificar atualização</string>
-    <string name="widget_description">Capa e controles do Cloud Player na tela inicial</string>
+    <string name="widget_description">Capa e controles do Multiplayer na tela inicial</string>
 </resources>

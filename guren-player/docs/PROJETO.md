@@ -7,11 +7,11 @@ O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
 ## Estado em 01/01/2027 (2.19.0) — leia primeiro
 
-- **Agora é Cloud Player**, `applicationId` `com.cloud.player` (o código segue
+- **Agora é Multiplayer**, `applicationId` `com.multiplayer.app` (o código segue
   no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto). Ele
   desinstalou o antigo e o celular continuava pedindo "atualizar"; o app novo
   instala sem conflito e os dados entram pelo backup.
-- **Pendência:** registrar `com.cloud.player` + a chave nova no Android
+- **Pendência:** registrar `com.multiplayer.app` + a chave nova no Android
   Developer Console dele (verificação de desenvolvedor do Google).
 - **Atualização pela pasta `apk/`** do repositório (mesmo molde do emulador
   dele): ver `../ATUALIZACAO.md`. Versão mora só em `version.json`.
@@ -53,7 +53,7 @@ mudou; pacote, chave e dados nunca mudaram.
 
 ## Regras que não podem quebrar
 
-1. **`applicationId` `com.cloud.player` e chave de assinatura nunca mudam.** Toda
+1. **`applicationId` `com.multiplayer.app` e chave de assinatura nunca mudam.** Toda
    versão instala por cima preservando biblioteca, canais, playlists,
    favoritas, histórico, temas, foto de fundo e configurações. O pacote
    está registrado no Android Developer Console (conta limitada gratuita).

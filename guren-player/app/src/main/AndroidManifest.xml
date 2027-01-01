@@ -39,7 +39,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Cloud Player"
+        android:label="Multiplayer"
         android:theme="@style/Theme.SolPlayer"
         android:extractNativeLibs="true"
         android:requestLegacyExternalStorage="true"
@@ -77,7 +77,7 @@
         <!-- 1.14.0: serve o APK da atualização ao instalador. -->
         <provider
             android:name=".UpdateFileProvider"
-            android:authorities="com.cloud.player.updateprovider"
+            android:authorities="com.multiplayer.app.updateprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
         <service
@@ -109,7 +109,7 @@
         <receiver
             android:name=".SolWidgetProvider"
             android:exported="true"
-            android:label="Cloud Player">
+            android:label="Multiplayer">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

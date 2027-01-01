@@ -881,7 +881,7 @@ class MainActivity : Activity() {
         emptyContainer.visibility = View.VISIBLE
         listView.visibility = View.GONE
         findViewById<android.widget.TextView>(R.id.emptyView)?.text =
-            "O Cloud Player precisa de permissão para ver as " +
+            "O Multiplayer precisa de permissão para ver as " +
                 "músicas do celular. Sem ela, a biblioteca fica vazia."
         emptyContainer.findViewWithTag<View>("permButton")
             ?.visibility = View.VISIBLE

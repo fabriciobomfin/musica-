@@ -233,7 +233,7 @@ internal fun MainActivity.confirmDeleteDuplicates(songs: List<Song>) {
         .setTitle("Apagar ${songs.size} cópia(s)?")
         .setMessage(
             "Isso apaga os arquivos duplicados do celular, não só do " +
-                "Cloud Player. Uma cópia de cada música continua. " +
+                "Multiplayer. Uma cópia de cada música continua. " +
                 "Não dá para desfazer."
         )
         .setPositiveButton("Apagar") { _, _ -> deleteSongsBatch(songs) }
@@ -628,7 +628,7 @@ internal fun MainActivity.confirmCleanupDelete(songs: List<Song>) {
         .setTitle("Excluir ${songs.size} música(s)?")
         .setMessage(
             "Isso apaga os arquivos selecionados do celular, não só " +
-                "do Cloud Player. Não dá para desfazer."
+                "do Multiplayer. Não dá para desfazer."
         )
         .setPositiveButton("Excluir") { _, _ -> deleteSongsBatch(songs) }
         .setNegativeButton("Cancelar", null)

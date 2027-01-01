@@ -4,7 +4,7 @@ Saída em resultado/ (relatorio.txt, fotos e quadros das animações)."""
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "com.cloud.player"
+PKG = "com.multiplayer.app"
 OUT = "resultado"
 os.makedirs(OUT, exist_ok=True)
 linhas, falhas = [], []

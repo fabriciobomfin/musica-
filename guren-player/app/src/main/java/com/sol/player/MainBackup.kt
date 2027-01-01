@@ -389,7 +389,7 @@ internal fun MainActivity.writeAutoBackup(treeUri: Uri): Boolean {
         .forEach { deleteTreeDocument(it.first) }
     children = listTreeChildren(treeUri) ?: return false
     // 2.0.0: se só existe o arquivo da época Sol Player, ele é o
-    // "atual" a rotacionar; o novo entra com o nome Cloud Player.
+    // "atual" a rotacionar; o novo entra com o nome Multiplayer.
     val current = AutoBackupPolicy.CURRENT_CANDIDATES
         .firstNotNullOfOrNull { name ->
             children.filter { it.second == name }

@@ -64,9 +64,9 @@ object NotificationHelper {
         val streaming = StreamControl.active
         val song = if (streaming) null else PlayerManager.currentSong
         val title = if (streaming) {
-            StreamControl.title ?: "Cloud Player"
+            StreamControl.title ?: "Multiplayer"
         } else {
-            song?.title ?: "Cloud Player"
+            song?.title ?: "Multiplayer"
         }
         val artist = if (streaming) {
             StreamControl.artist ?: "Tocando do YouTube"

@@ -9,7 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 
 /**
- * Ícone único do Cloud Player dentro do aplicativo (2.11.1).
+ * Ícone único do Multiplayer dentro do aplicativo (2.11.1).
  *
  * É o mesmo ícone da tela inicial escolhido pelo Fabricio
  * (opção 2): chama/caveira vermelha sobre degradê vermelho
@@ -49,7 +49,7 @@ object AppIcon {
         accent: Int = SolTheme.accent,
         unread: Int = NotificationCenterStore(activity).unreadCount(),
         showBadge: Boolean = true,
-        descriptionText: String = "Ícone do Cloud Player",
+        descriptionText: String = "Ícone do Multiplayer",
         onClick: (() -> Unit)? = null
     ): FrameLayout {
         val dp = { value: Int -> SolTheme.dp(activity, value) }
@@ -177,7 +177,7 @@ object AppIcon {
     fun refresh(
         activity: Activity,
         wrap: View?,
-        baseDescription: String = "Ícone do Cloud Player"
+        baseDescription: String = "Ícone do Multiplayer"
     ) {
         if (wrap == null) return
         val unread = NotificationCenterStore(activity).unreadCount()

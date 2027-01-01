@@ -36,7 +36,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="Cloud Player"
+            android:text="Multiplayer"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />

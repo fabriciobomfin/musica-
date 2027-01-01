@@ -46,9 +46,9 @@ jobs:
           set -o pipefail
           ./build.sh 2>&1 | tee ../compilacao.log
           mkdir -p ../entrega
-          cp Cloud-Player-*.apk ../entrega/
+          cp Multiplayer-*.apk ../entrega/
           TESTE=1 ./build.sh 2>&1 | tee -a ../compilacao.log
-          cp Cloud-TESTE-*.apk ../entrega/
+          cp Multiplayer-TESTE-*.apk ../entrega/
 
       - name: Testes internos
         working-directory: guren-player
@@ -76,7 +76,8 @@ jobs:
           disable-animations: false
           script: |
             bash .github/scripts/preparar-musicas.sh
-            python3 .github/scripts/robo.py "$(ls guren-player/Cloud-Player-*.apk)"
+            python3 .github/scripts/robo.py "$(ls guren-player/Multiplayer-*.apk)"
+            bash .github/scripts/instalacao.sh "$(ls guren-player/Multiplayer-*.apk)"
 
       - name: Guardar resultados no ramo capturas
         if: always()

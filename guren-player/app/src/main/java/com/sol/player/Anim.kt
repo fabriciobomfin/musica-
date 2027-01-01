@@ -186,7 +186,7 @@ object MotionMath {
 }
 
 /**
- * Linguagem de movimento única do Cloud Player.
+ * Linguagem de movimento única do Multiplayer.
  *
  * Tudo curto e elegante, sempre respeitando o interruptor
  * Animações e a escala de animação do sistema (a escala do

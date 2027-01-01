@@ -3210,8 +3210,8 @@ fun main() {
         HelpCatalog.get("baixar_botoes")!!.body.contains("MP4"), true)
 
     // ---- 2.0.0: Multi Play (nome e ícone novos, tudo preservado) ----
-    check("backup novo leva nome Cloud Player",
-        Backup.buildJson(Backup.Data(emptyList(), emptyMap(), emptySet())).contains("\"app\": \"Cloud Player\""),
+    check("backup novo leva nome Multiplayer",
+        Backup.buildJson(Backup.Data(emptyList(), emptyMap(), emptySet())).contains("\"app\": \"Multiplayer\""),
         true)
     check("backup era Sol Player ainda importa",
         Backup.parseJson(
@@ -3442,7 +3442,7 @@ fun main() {
         }, true)
     check("menu tela inteira cabecalho multi play local",
         AppMenuLogic.HEADER_TITLE to AppMenuLogic.HEADER_NOTE,
-        "Cloud Player" to "Tudo salvo neste celular")
+        "Multiplayer" to "Tudo salvo neste celular")
     check("ajuda temas aponta menu engrenagem",
         HelpCatalog.get("temas_app")!!.body
             .contains("engrenagem"), true)
@@ -3717,7 +3717,7 @@ fun main() {
     check("2.3 texto play protect explica causa e toque",
         UpdateTexts.PLAY_PROTECT_BODY.contains("fora da Play Store") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("GitHub") &&
-            UpdateTexts.PLAY_PROTECT_BODY.contains("Não é o Cloud Player") &&
+            UpdateTexts.PLAY_PROTECT_BODY.contains("Não é o Multiplayer") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("Instalar assim mesmo"),
         true)
     check("2.5 galeria rotulos so temas dele",
@@ -5600,7 +5600,7 @@ fun tests2152() {
             completed.contains("mediaPlayer?.pause()"), true)
     }
 
-    // ---- 2.16.0: Cloud Player + auditoria + defeitos relatados ----
+    // ---- 2.16.0: Multiplayer + auditoria + defeitos relatados ----
     check("2.16 crossfade nao roda apos transicao no tick",
         PlaybackTickOps.mayStartCrossfade(true, false, true), false)
     check("2.16 crossfade nao roda com player antigo",
