@@ -11,6 +11,9 @@ O histórico detalhado versão a versão está em `README-HISTORICO.md`.
   no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto). Ele
   desinstalou o antigo e o celular continuava pedindo "atualizar"; o app novo
   instala sem conflito e os dados entram pelo backup.
+- **Causa do "App não instalado" (reproduzida em `.github/scripts/instalacao.sh`):**
+  resto do `com.sol.player` no aparelho com a chave antiga
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). A 2.19.0 está publicada em `apk/`.
 - **Pendência:** registrar `com.multiplayer.app` + a chave nova no Android
   Developer Console dele (verificação de desenvolvedor do Google).
 - **Atualização pela pasta `apk/`** do repositório (mesmo molde do emulador
