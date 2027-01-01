@@ -233,21 +233,19 @@ object NeoUi {
         if (view.width > 0) apply() else view.post { apply() }
     }
 
-    /** "Multiplayer": Guren na cor do texto, Player em degradê via spans. */
+    /** "Multiplayer": Multi na cor do texto, player em degradê via spans. */
     fun brandText(view: TextView, accent: Int = SolTheme.accent) {
-        val text = SpannableString("Multiplayer")
-        text.setSpan(
-            ForegroundColorSpan(SolTheme.textPrimary), 0, 5,
+        val name = "Multiplayer"
+        val start = "Multi".length
+        val middle = (start + name.length) / 2
+        val text = SpannableString(name)
+        fun paint(color: Int, from: Int, to: Int) = text.setSpan(
+            ForegroundColorSpan(color), from, to,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
         )
-        text.setSpan(
-            ForegroundColorSpan(secondary(accent)), 6, 9,
-            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        text.setSpan(
-            ForegroundColorSpan(accent), 9, 12,
-            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
+        paint(SolTheme.textPrimary, 0, start)
+        paint(secondary(accent), start, middle)
+        paint(accent, middle, name.length)
         view.text = text
         view.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
