@@ -2726,11 +2726,11 @@ fun main() {
     check("2.7.1 intervalo silencioso 30 min",
         UpdateLogic.CHECK_INTERVAL_MS, 30L * 60L * 1000L)
     check("update url do repositorio confiavel",
-        UpdateLogic.isTrustedApkUrl(UpdateChecker.apkUrlFor("2.18.0")), true)
+        UpdateLogic.isTrustedApkUrl(UpdateLogic.apkUrlFor("2.18.0")), true)
     check("update url outro site recusada", UpdateLogic.isTrustedApkUrl(
         "https://example.com/sol-player.apk"), false)
     check("update url http recusada", UpdateLogic.isTrustedApkUrl(
-        UpdateChecker.apkUrlFor("2.18.0").replace("https:", "http:")), false)
+        UpdateLogic.apkUrlFor("2.18.0").replace("https:", "http:")), false)
     check("update url outro repositorio recusada",
         UpdateLogic.isTrustedApkUrl(
             "https://raw.githubusercontent.com/outro/app/main/apk/x.apk"),

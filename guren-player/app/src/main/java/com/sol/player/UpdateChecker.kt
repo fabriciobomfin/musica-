@@ -76,10 +76,6 @@ object UpdateChecker {
         "https://raw.githubusercontent.com/fabriciobomfin/musica-/main/apk/"
     const val UPDATE_JSON_URL = "${UPDATE_BASE_URL}version.json"
 
-    /** Nome com versão: o cache do GitHub nunca troca um APK por outro. */
-    fun apkUrlFor(versionName: String) =
-        "${UPDATE_BASE_URL}Guren-Player-$versionName.apk"
-
     private const val PREFS = "sol_update"
     private const val KEY_LAST_CHECK = "last_check_ms"
     private const val KEY_LAST_AUTO_CHECK = "last_auto_check_ms"
@@ -556,7 +552,7 @@ object UpdateChecker {
             versionCode = code,
             versionName = p.getString(KEY_READY_NAME, code.toString())
                 ?: code.toString(),
-            apkUrl = apkUrlFor(
+            apkUrl = UpdateLogic.apkUrlFor(
                 p.getString(KEY_READY_NAME, "") ?: ""
             ),
             notes = p.getString(KEY_READY_NOTES, "") ?: "",
@@ -2694,6 +2690,10 @@ object UpdateLogic {
             size = json.optLong("size", 0L)
         )
     } catch (t: Throwable) { null }
+
+    /** Nome com versão: o cache do GitHub nunca troca um APK por outro. */
+    fun apkUrlFor(versionName: String) =
+        "${UpdateChecker.UPDATE_BASE_URL}Guren-Player-$versionName.apk"
 
     fun isTrustedApkUrl(url: String): Boolean {
         val parsed = try { URL(url) } catch (t: Throwable) {
