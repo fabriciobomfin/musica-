@@ -218,7 +218,7 @@ object Anim {
     const val SHEET_EXIT_MS = 240L
     const val SCREEN_ENTER_MS = 280L
     const val SCREEN_EXIT_MS = 200L
-    const val PLAYER_ENTER_MS = 460L
+    const val PLAYER_ENTER_MS = 440L
     const val PLAYER_EXIT_MS = 360L
 
     val emphasizedInterpolator: TimeInterpolator =
