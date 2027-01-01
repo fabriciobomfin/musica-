@@ -3220,7 +3220,7 @@ fun main() {
             "settings":{"theme_id":"ambar"}}"""
         )?.settings?.themeId, "ambar")
     check("backup Guren Player ainda importa",
-        Backup.parse(
+        Backup.parseJson(
             """{"app":"Guren Player","backupVersion":3,"channels":[],
                "playlists":{},"favorites":[]}"""
         ) != null, true)
