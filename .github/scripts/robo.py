@@ -101,14 +101,17 @@ def passo(nome, fn):
     vivo(nome)
 
 def gravar(nome, acao, segundos=3):
-    """Grava a tela durante a ação para conferir a animação quadro a quadro."""
-    p = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "540x960", "--bit-rate", "4000000",
-                          "--time-limit", str(segundos), "/sdcard/v.mp4"])
-    time.sleep(0.8)
+    """Deixa as animações 10x mais lentas e fotografa quadro a quadro
+    (gravar vídeo derruba o emulador)."""
+    sh("shell", "settings", "put", "global", "animator_duration_scale", "10")
+    time.sleep(0.5)
     acao()
-    p.wait(timeout=60)
-    time.sleep(1)
-    sh("pull", "/sdcard/v.mp4", f"{OUT}/{nome}.mp4")
+    for i in range(8):
+        sh("shell", "screencap", "-p", f"/sdcard/q{i}.png")
+    for i in range(8):
+        sh("pull", f"/sdcard/q{i}.png", f"{OUT}/{nome}-q{i}.png")
+    sh("shell", "settings", "put", "global", "animator_duration_scale", "1")
+    time.sleep(2)
 
 def tamanho():
     m = re.findall(r"(\d+)x(\d+)", sh("shell", "wm", "size"))
@@ -128,14 +131,14 @@ def main():
 
     def inicio():
         foto("musicas")
-        if not achar(r"Robo Um"):
+        if achar(r"Robo Um") is None:
             falhas.append("as músicas de teste não aparecem na lista")
     passo("Abrir o app (tela Músicas)", inicio)
 
     def tocar_musica():
         gravar("anim-abrir-player", lambda: tocar(r"^Robo Um", 0.5), 4)
         time.sleep(1)
-        if not achar(r"Aleat[óo]rio"):
+        if achar(r"Aleat[óo]rio") is None:
             tocar(r"Robo (Um|Dois|Tr)", 2, obrigatorio=False)
         foto("player")
     passo("Tocar uma música e abrir o player", tocar_musica)
