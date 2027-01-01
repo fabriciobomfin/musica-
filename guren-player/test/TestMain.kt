@@ -3713,7 +3713,7 @@ fun main() {
         true)
     check("2.3 texto play protect explica causa e toque",
         UpdateTexts.PLAY_PROTECT_BODY.contains("fora da Play Store") &&
-            UpdateTexts.PLAY_PROTECT_BODY.contains("Drive") &&
+            UpdateTexts.PLAY_PROTECT_BODY.contains("GitHub") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("Não é o Guren Player") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("Instalar assim mesmo"),
         true)
