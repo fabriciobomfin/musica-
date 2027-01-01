@@ -710,16 +710,20 @@ class PlayerActivity : Activity() {
         // deixava faixa do fundo aparecendo. Fade com leve
         // escala, capa ponta a ponta em todos os quadros; a
         // direção do gesto continua trocando a música certa.
+        // Saída curta e rasa (0.6 de opacidade, não 0.25: o fundo
+        // não pisca a cada troca) e entrada que assenta com a
+        // mesma curva enfática do player. Duração total menor, para
+        // a troca parecer resposta ao toque e não espera.
         coverView.animate().cancel()
         coverView.animate()
-            .alpha(0.25f).scaleX(0.97f).scaleY(0.97f)
-            .setDuration(140)
-            .setInterpolator(Anim.standardInterpolator)
+            .alpha(0.6f).scaleX(0.985f).scaleY(0.985f)
+            .setDuration(110)
+            .setInterpolator(Anim.exitInterpolator)
             .withEndAction {
                 action()
                 coverView.animate()
                     .alpha(1f).scaleX(1f).scaleY(1f)
-                    .setDuration(210)
+                    .setDuration(200)
                     .setInterpolator(Anim.emphasizedInterpolator)
                     .start()
             }.start()
