@@ -2740,11 +2740,6 @@ fun main() {
             "https://release-assets.githubusercontent.com/arquivo"), true)
     check("update redireciona para fora recusado",
         UpdateLogic.isTrustedRedirect("https://example.com/x"), false)
-    check("update confirm adicionado",
-        UpdateLogic.withConfirm("https://drive.google.com/uc?id=x"),
-        "https://drive.google.com/uc?id=x&confirm=t")
-    check("update confirm nao duplica",
-        UpdateLogic.withConfirm(UpdateChecker.APK_URL), UpdateChecker.APK_URL)
     check("update apk de verdade",
         UpdateLogic.looksLikeApk(byteArrayOf(0x50, 0x4B, 3, 4)), true)
     check("update html nao e apk",

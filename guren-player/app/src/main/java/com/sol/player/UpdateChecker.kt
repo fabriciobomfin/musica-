@@ -1785,13 +1785,10 @@ object UpdateChecker {
             return null
         }
         val part = partFile(app, info.versionCode)
-        val urls = listOf(
-            info.apkUrl, UpdateLogic.withConfirm(info.apkUrl)
-        ).distinct()
+        val url = info.apkUrl
         var attempt = 0
-        while (attempt < urls.size + 1) {
+        while (attempt < 3) {
             if (isCancelled()) return null
-            val url = urls[minOf(attempt, urls.lastIndex)]
             attempt++
             var connection: HttpURLConnection? = null
             try {
@@ -2712,12 +2709,6 @@ object UpdateLogic {
         val host = parsed.host.lowercase()
         return host == "github.com" ||
             host.endsWith(".githubusercontent.com")
-    }
-
-    fun withConfirm(url: String): String = when {
-        url.contains("confirm=") -> url
-        url.contains("?") -> "$url&confirm=t"
-        else -> "$url?confirm=t"
     }
 
     fun looksLikeApk(head: ByteArray): Boolean =
