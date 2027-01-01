@@ -76,8 +76,8 @@ jobs:
           disable-animations: false
           script: |
             bash .github/scripts/preparar-musicas.sh
-            python3 .github/scripts/robo.py "$(ls guren-player/Multiplayer-*.apk)"
-            bash .github/scripts/instalacao.sh "$(ls guren-player/Multiplayer-*.apk)"
+            python3 .github/scripts/robo.py "$(ls guren-player/Multiplayer-[0-9]*.apk)"
+            bash .github/scripts/instalacao.sh "$(ls guren-player/Multiplayer-[0-9]*.apk)"
 
       - name: Guardar resultados no ramo capturas
         if: always()
