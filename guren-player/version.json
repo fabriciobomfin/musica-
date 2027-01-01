@@ -1,5 +1,5 @@
 {
-  "versionCode": 73,
-  "versionName": "2.17.0",
-  "notes": "Animação nova ao trocar de música.\nAbrir e fechar o player mais fluido.\nCorrigido: app fechava ao voltar para Músicas.\nAgora se atualiza pelo GitHub."
+  "versionCode": 74,
+  "versionName": "2.17.1",
+  "notes": "Corrigido: capa sumia da lista.\nCorrigido: tela entrava de lado ao abrir o player.\nCorrigido: canais do backup não apareciam.\nAnimação nova ao trocar de música.\nAgora se atualiza pelo GitHub."
 }

@@ -16,6 +16,14 @@
         <item name="android:dialogTheme">@style/SolDialogTheme</item>
     </style>
 
+    <!-- Player: sem a animação de janela do sistema (o deslize
+         aparecia por cima da capa voando) e translúcido, para a
+         lista continuar atrás durante o voo. -->
+    <style name="Theme.SolPlayer.Player" parent="Theme.SolPlayer">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- Diálogos no visual do app (sem o cinza padrão do sistema) -->
     <style name="SolDialogTheme" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg</item>

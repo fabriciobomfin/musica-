@@ -163,6 +163,12 @@ class PlayerActivity : Activity() {
         // translúcida para a biblioteca ficar visível atrás
         // enquanto o fundo tingido do player surge.
         PlayerManager.init(this)
+        // Android 14+: só a própria tela consegue desligar a
+        // transição dela; pedir pela tela anterior não vale.
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        }
         PlayerMotion.prepareWindow(
             this, PlayerManager.currentSong?.id
         )

@@ -71,7 +71,7 @@
         <activity
             android:name=".PlayerActivity"
             android:exported="false"
-            android:theme="@style/Theme.SolPlayer" />
+            android:theme="@style/Theme.SolPlayer.Player" />
         <!-- 1.14.0: serve o APK da atualização ao instalador. -->
         <provider
             android:name=".UpdateFileProvider"

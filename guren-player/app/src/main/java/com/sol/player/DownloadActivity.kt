@@ -536,8 +536,25 @@ class DownloadActivity : Activity() {
             lastAppliedAccent = SolTheme.accent
         }
         refreshMusicalColors(PlayerManager.currentSong)
+        reloadChannelsIfChanged()
         updatePendingBanner()
         refreshDownloadedState()
+    }
+
+    /**
+     * Um backup importado (ou outra tela) grava canais enquanto
+     * esta fica viva atrás: sem reler, parecia não haver nenhum
+     * até adicionar um à mão.
+     */
+    private fun reloadChannelsIfChanged() {
+        val stored = store.loadChannels()
+        if (stored == channels) return
+        channels = stored
+        val savedActive = store.activeChannelId()
+        activeChannel = channels.firstOrNull { it.id == savedActive }
+            ?: channels.firstOrNull()
+        rebuildChannelChips()
+        loadActiveChannel(refresh = true)
     }
 
     override fun onActivityResult(

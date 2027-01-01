@@ -24,9 +24,11 @@ O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 - **Animações 2.17.0:** capa segue o dedo; troca de música com saída/entrada
   da capa e do título em qualquer origem (botão, gesto, notificação);
   arrastar o topo/título para baixo fecha o player.
-- **Em aberto (visto só no emulador):** a capa da primeira música da lista
-  às vezes aparece sem cantos arredondados e, numa das fotos, sumiu logo
-  depois de fechar o player. Causa não confirmada; conferir no celular.
+- **2.17.1 (vídeo do celular dele):** nunca mudar o `alpha` de capa da
+  lista/mini para animar (a lista recicla views). O player desliga a
+  animação do sistema no tema `Theme.SolPlayer.Player` e no próprio
+  `onCreate`. O Baixar relê os canais no `onResume` (backup importado).
+  Ele usa a biblioteca em **grade**; o robô só testa em lista.
 - **Não testado:** download real do YouTube, notificação/Bluetooth, widget,
   instalação de atualização e o aparelho real dele.
 - **Ideias ainda não feitas:** testes de interface mais fundos, retomada de

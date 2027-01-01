@@ -926,7 +926,6 @@ object PlayerCoverTransition {
 
     private var pendingEnter: Origin? = null
     private var pendingReturn: Return? = null
-    private var hiddenOrigin: WeakReference<View>? = null
 
     private const val FRESH_MS = 2500L
 
@@ -944,7 +943,6 @@ object PlayerCoverTransition {
     ): Boolean {
         if (!Anim.enabled(cover.context)) return false
         val snapshot = capture(cover, radiusDp) ?: return false
-        restoreHiddenOrigin()
         pendingEnter = Origin(
             songId = songId,
             rect = snapshot.rect,
@@ -954,8 +952,8 @@ object PlayerCoverTransition {
             fromMini = fromMini,
             capturedAtMs = SystemClock.uptimeMillis()
         )
-        hiddenOrigin = WeakReference<View>(cover)
-        cover.alpha = 0f
+        // A capa de origem NUNCA é escondida: a lista recicla as
+        // views e uma capa podia ficar invisível para sempre.
         return true
     }
 
@@ -966,7 +964,6 @@ object PlayerCoverTransition {
             origin.capturedAtMs <= FRESH_MS
         if (!fresh || (songId != null && origin.songId != songId)) {
             pendingEnter = null
-            restoreHiddenOrigin()
             return null
         }
         return origin
@@ -980,16 +977,6 @@ object PlayerCoverTransition {
 
     fun cancelEnter() {
         pendingEnter = null
-        restoreHiddenOrigin()
-    }
-
-    /** Devolve a capa de origem escondida (exceto [except]). */
-    fun restoreHiddenOrigin(except: View? = null) {
-        val view = hiddenOrigin?.get()
-        if (view != null && view !== except && view.alpha == 0f) {
-            view.alpha = 1f
-        }
-        if (view !== except) hiddenOrigin = null
     }
 
     /** Guarda a capa grande antes de fechar o player. */
@@ -1202,12 +1189,10 @@ object PlayerMotion {
         val origin = PlayerCoverTransition.consumeEnter(songId)
             ?: return false
         if (!Anim.enabled(activity)) {
-            PlayerCoverTransition.restoreHiddenOrigin()
             return false
         }
         val decor = activity.window?.decorView as? ViewGroup
             ?: run {
-                PlayerCoverTransition.restoreHiddenOrigin()
                 return false
             }
         val cascade = ArrayList<View>()
@@ -1412,7 +1397,6 @@ object PlayerMotion {
         state.cascadeViews.forEach { Anim.reset(it) }
         // Player opaco de novo: nada da biblioteca atrás.
         activity.window?.setFormat(PixelFormat.OPAQUE)
-        PlayerCoverTransition.restoreHiddenOrigin()
     }
 
     /**
@@ -1458,12 +1442,10 @@ object PlayerMotion {
         if (!Anim.enabled(activity) || activity.isFinishing ||
             activity.isDestroyed
         ) {
-            PlayerCoverTransition.restoreHiddenOrigin()
             return false
         }
         val decor = activity.window?.decorView as? ViewGroup
             ?: run {
-                PlayerCoverTransition.restoreHiddenOrigin()
                 return false
             }
         val metrics = activity.resources.displayMetrics
@@ -1504,7 +1486,6 @@ object PlayerMotion {
             originVisible = cardRect != null,
             sameSong = cardCover != null
         ) ?: run {
-            PlayerCoverTransition.restoreHiddenOrigin()
             return false
         }
         val targetView: View? = when {
@@ -1521,8 +1502,6 @@ object PlayerMotion {
             }
         ).toFloat()
 
-        PlayerCoverTransition.restoreHiddenOrigin(except = targetView)
-        targetView?.alpha = 0f
 
         val overlay = FrameLayout(activity).apply {
             isClickable = true
@@ -1564,15 +1543,12 @@ object PlayerMotion {
         flying.alpha = 1f
         scrim.alpha = 1f
 
+        var lastTarget = target
         var finished = false
         fun cleanup() {
             if (finished) return
             finished = true
             (overlay.parent as? ViewGroup)?.removeView(overlay)
-            // Sempre inteira no fim: um voo interrompido no meio
-            // deixava a capa do cartão quase transparente.
-            targetView?.alpha = 1f
-            PlayerCoverTransition.restoreHiddenOrigin()
         }
         val animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = Anim.PLAYER_EXIT_MS
@@ -1582,12 +1558,22 @@ object PlayerMotion {
                 val fraction = anim.animatedFraction
                 val (nowOffsetX, nowOffsetY) = decorOffset(decor)
                 val from = back.rect.offset(-nowOffsetX, -nowOffsetY)
-                // Destino relido: mini player subindo ou lista
-                // assentando não deixam a capa pousar torta.
-                val liveTarget = targetView
-                    ?.let { screenRect(it) }
-                    ?.offset(-nowOffsetX, -nowOffsetY)
-                    ?: target.offset(-nowOffsetX, -nowOffsetY)
+                // Destino relido a cada quadro. A lista pode trocar
+                // as views no meio do voo; uma view solta mede no
+                // topo da tela, então só vale a que está na janela
+                // e ainda é da mesma música.
+                if (targetView != null) {
+                    val live = if (targetView === miniCover) {
+                        miniCover
+                    } else {
+                        findCardCover(listView, back.songId)
+                    }
+                    live?.takeIf { it.isAttachedToWindow }
+                        ?.let { screenRect(it) }
+                        ?.let { lastTarget = it }
+                }
+                val liveTarget =
+                    lastTarget.offset(-nowOffsetX, -nowOffsetY)
                 val rect = from.lerp(liveTarget, fraction)
                 flying.rect = rect
                 flying.radiusPx = MotionMath.radiusLerp(
@@ -1595,16 +1581,10 @@ object PlayerMotion {
                 )
                 scrim.alpha =
                     1f - MotionMath.clamp01(fraction * 1.12f)
-                // Pouso: a capa real do cartão/mini assume no
-                // mesmo retângulo, sem duplicar nem piscar.
-                val handoff =
+                // Pouso: o voo desbota sobre a capa real, que está
+                // sempre visível por baixo.
+                flying.alpha = 1f -
                     MotionMath.clamp01((fraction - 0.82f) / 0.18f)
-                if (targetView != null) {
-                    targetView.alpha = handoff
-                    flying.alpha = 1f - handoff
-                } else {
-                    flying.alpha = 1f - handoff
-                }
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(
@@ -1631,6 +1611,19 @@ object PlayerMotion {
         )
         animator.start()
         return true
+    }
+
+    private fun findCardCover(
+        listView: ViewGroup?,
+        songId: Long
+    ): ImageView? {
+        if (listView == null) return null
+        for (i in 0 until listView.childCount) {
+            val cover = listView.getChildAt(i)
+                .findViewById<ImageView>(R.id.itemCover) ?: continue
+            if (cover.tag == songId) return cover
+        }
+        return null
     }
 
     private fun screenRect(view: View): MotionRect? {
