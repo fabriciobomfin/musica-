@@ -1121,12 +1121,12 @@ class MainActivity : Activity() {
         refreshList()
         if (::listView.isInitialized) {
             if (changedTab) {
-                tabScroll[tab]?.let { (pos, top) ->
+                tabScroll[tab]?.let { (pos, _) ->
                     listView.post {
-                        // Lista vazia guarda posição -1, que fechava o app.
-                        listView.setSelectionFromTop(
-                            pos.coerceAtLeast(0), top
-                        )
+                        // A grade do Android fecha o app com
+                        // setSelectionFromTop em modo toque; e lista
+                        // vazia guarda posição -1.
+                        listView.setSelection(pos.coerceAtLeast(0))
                     }
                 }
             }
