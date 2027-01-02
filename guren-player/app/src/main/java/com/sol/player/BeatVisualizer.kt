@@ -1890,12 +1890,15 @@ class BeatBarsView(
             val angle = Math.PI / 2 + i.toDouble() / rays * 2 * Math.PI +
                 wavePhase * 0.08
             val inner = core + 3f * density
-            val outer = inner + h * (0.03f + 0.28f * amps[i])
+            // Duas voltas do espectro: grave em cima e embaixo, agudo
+            // dos lados — o anel fica inteiro, não pela metade.
+            val amp = amps[i * 2 % rays]
+            val outer = inner + h * (0.03f + 0.28f * amp)
             val cosA = cos(angle).toFloat()
             val sinA = sin(angle).toFloat()
             val t = i.toFloat() / rays * 2f
             paint.color = tone(if (t > 1f) 2f - t else t)
-            paint.alpha = (140 + 115 * amps[i]).toInt().coerceIn(0, 255)
+            paint.alpha = (140 + 115 * amp).toInt().coerceIn(0, 255)
             canvas.drawLine(
                 cx + cosA * inner, cy + sinA * inner,
                 cx + cosA * outer, cy + sinA * outer, paint
@@ -1927,7 +1930,7 @@ class BeatBarsView(
         } else {
             rect.set(w * 0.38f, h * 0.18f, w * 0.62f, h * 0.82f)
         }
-        val reach = (if (cover != null) 30f * density else h * 0.30f) *
+        val reach = (if (cover != null) 28f * density else h * 0.30f) *
             (0.35f + 0.65f * max(bass, dynamics.kick))
         val corner = 28f * density
         val layers = 7

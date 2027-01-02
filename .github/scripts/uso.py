@@ -153,19 +153,36 @@ def main():
         log(f"    ida {ordem} | volta {volta}")
         if len(set(ordem)) < 4 or volta != ordem[::-1][1:]:
             falhas.append(f"anterior pelo fone não voltou na ordem: {ordem} / {volta}")
-        ignoradas = 0
-        for i in range(12):
-            tecla("play", .8)
+        def esperar(tocando, limite=6):
+            """Segundos até o estado pedido valer; None se não veio."""
+            t = time.time()
+            while time.time() - t < limite:
+                if sessao()[0] == tocando:
+                    return time.time() - t
+                time.sleep(.2)
+            return None
+        ignoradas, voltou, demoras = 0, 0, []
+        for i in range(24):
+            tecla("play", .1); esperar(True)
             if i % 2:
-                tecla("next", .05 * i)  # pausa no meio do carregamento
-            tecla("pause", 1.2)
-            if sessao()[0]:
+                tecla("next", .05 * (i % 12))  # pausa no meio do carregamento
+            tecla("pause", 0)
+            d = esperar(False)
+            if d is None:
                 ignoradas += 1
-        log(f"    12 pausas seguidas, ignoradas: {ignoradas}")
-        if ignoradas:
-            falhas.append(f"{ignoradas} de 12 pausas ignoradas")
-        tecla("play-pause", 2)
-        if not sessao()[0]:
+                log(f"    pausa {i} ignorada")
+                continue
+            demoras.append(d)
+            time.sleep(1.5)  # pausou: tem que continuar pausado
+            if sessao()[0]:
+                voltou += 1
+                log(f"    pausa {i} voltou a tocar sozinha")
+        log(f"    24 pausas, ignoradas {ignoradas}, voltaram sozinhas {voltou}, "
+            f"demora média {sum(demoras) / max(1, len(demoras)):.1f}s e maior {max(demoras or [0]):.1f}s (emulador)")
+        if ignoradas or voltou:
+            falhas.append(f"pausas: {ignoradas} ignoradas e {voltou} voltaram sozinhas em 24")
+        tecla("play-pause", 0)
+        if esperar(True) is None:
             falhas.append("botão do fone não retomou")
         sh("shell", "am", "broadcast", "-a", "android.media.AUDIO_BECOMING_NOISY", "-p", PKG)
         time.sleep(2)
@@ -190,6 +207,29 @@ def main():
             falhas.append(f"anterior no app: {antes} -> {meio} -> {depois}")
         sh("shell", "input", "keyevent", "127")
     passo("Anterior no player do app", anterior_no_app)
+
+    def botoes_de_fora():
+        """Os mesmos comandos que o widget e a notificação mandam."""
+        def mandar(acao, espera=3):
+            sh("shell", "am", "broadcast", "-n", f"{PKG}/com.sol.player.PlayerActionReceiver",
+               "-a", f"com.sol.player.ACTION_{acao}", "--include-stopped-packages")
+            time.sleep(espera)
+        abrir(); tocar(r"Capa Larga", 4)
+        passos = [sessao()]
+        for acao in ("PLAY_PAUSE", "PLAY_PAUSE", "NEXT", "PREV"):
+            mandar(acao); passos.append(sessao())
+        log(f"    {passos}")
+        if [p[0] for p in passos] != [True, False, True, True, True] or passos[2][1] == passos[3][1] or passos[4][1] != passos[2][1]:
+            falhas.append(f"comandos do widget/notificação: {passos}")
+        mandar("PLAY_PAUSE")
+        sh("shell", "input", "keyevent", "3"); time.sleep(2)
+        sh("shell", f"kill -9 $(pidof {PKG})"); time.sleep(3)
+        mandar("PLAY_PAUSE", 6)
+        log(f"    com o app morto, tocar pelo widget: {sessao()}")
+        if not sessao()[0]:
+            falhas.append("tocar pelo widget com o app fechado não funcionou")
+        mandar("PLAY_PAUSE")
+    passo("Comandos do widget e da notificação", botoes_de_fora)
 
     def notificacao():
         abrir(); tocar(r"Capa Larga", 4)

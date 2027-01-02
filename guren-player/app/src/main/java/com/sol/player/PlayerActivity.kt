@@ -431,6 +431,9 @@ class PlayerActivity : Activity() {
         showBeatViews()
     }
 
+    private fun glowOn(): Boolean = SolTheme.appearance.beatVisualizer &&
+        SolTheme.appearance.beatStyle == Appearance.BEAT_GLOW
+
     /** Brilho usa o halo; os outros estilos usam a faixa. */
     private fun showBeatViews() {
         val on = SolTheme.appearance.beatVisualizer
@@ -440,10 +443,10 @@ class PlayerActivity : Activity() {
         // A luz em volta da capa precisa de respiro em cima.
         (coverView.parent as? View)?.let { frame ->
             val params = frame.layoutParams as LinearLayout.LayoutParams
-            val top = if (on && glow) SolTheme.dp(this, 18) else 0
+            val top = if (glowOn()) SolTheme.dp(this, 24) else 0
             if (params.topMargin != top) {
                 params.topMargin = top
-                params.bottomMargin = top / 2
+                params.bottomMargin = top
                 frame.layoutParams = params
             }
         }
@@ -616,7 +619,10 @@ class PlayerActivity : Activity() {
             } else {
                 width
             }
-            val side = minOf(width, SolTheme.dp(this, 540), byHeight)
+            // Com o Brilho a capa encolhe um pouco: a luz precisa caber
+            // dos lados sem bater na borda da tela.
+            val room = if (glowOn()) SolTheme.dp(this, 48) else 0
+            val side = minOf(width - room, SolTheme.dp(this, 540), byHeight)
                 .coerceAtLeast(SolTheme.dp(this, 200))
             val params = coverView.layoutParams
                 as? FrameLayout.LayoutParams ?: return
