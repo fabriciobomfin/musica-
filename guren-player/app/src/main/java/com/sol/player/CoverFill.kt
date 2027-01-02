@@ -94,6 +94,29 @@ object CoverCropMath {
     }
 
     /**
+     * Conteúdo de uma miniatura 4:3 do YouTube com tarjas pretas em
+     * cima e embaixo, ou null se não for esse caso. [rowPeak] é o
+     * ponto mais claro de cada linha (0..255). Só corta tarjas
+     * iguais nos dois lados que deixam um quadro 16:9: arte escura
+     * de verdade fica como está.
+     */
+    fun blackBarRect(width: Int, height: Int, rowPeak: IntArray): Rect? {
+        if (width < 64 || height < 64 || rowPeak.size < height) return null
+        var top = 0
+        while (top < height && rowPeak[top] < 24) top++
+        if (top >= height) return null
+        var bottom = height
+        while (bottom > top && rowPeak[bottom - 1] < 24) bottom--
+        val below = height - bottom
+        if (top < height / 33 || below < height / 33) return null
+        if (abs(top - below) > maxOf(2, height / 40)) return null
+        val aspect = width.toFloat() / (bottom - top)
+        if (aspect < 1.6f || aspect > 1.95f) return null
+        // Uma linha a mais de cada lado some com a borda borrada.
+        return Rect(0, top + 1, width, bottom - 1)
+    }
+
+    /**
      * Retângulo final a exibir conforme o modo. Puro.
      * - Desfocado: imagem como está.
      * - Cortar: quadrado central do conteúdo (sem bandas).
@@ -272,6 +295,7 @@ object CoverProcessor {
         } else {
             0f
         }
+        if (aspect > 1.28f && aspect < 1.38f) return trimBlackBars(bitmap)
         if (bitmap.width < 64 || bitmap.height < 64 ||
             aspect < 0.92f || aspect > 1.08f
         ) {
@@ -293,6 +317,26 @@ object CoverProcessor {
         } catch (ignored: Throwable) {
             bitmap
         }
+    }
+
+    /** Tira as tarjas pretas da miniatura 4:3, se houver. */
+    private fun trimBlackBars(bitmap: Bitmap): Bitmap = try {
+        val w = bitmap.width
+        val step = maxOf(1, w / 96)
+        val row = IntArray(w)
+        val peaks = IntArray(bitmap.height) { y ->
+            bitmap.getPixels(row, 0, w, 0, y, w, 1)
+            var peak = 0.0
+            for (x in 0 until w step step) {
+                peak = maxOf(peak, luminance(row[x]))
+            }
+            peak.toInt()
+        }
+        CoverCropMath.blackBarRect(w, bitmap.height, peaks)?.let {
+            Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height)
+        } ?: bitmap
+    } catch (ignored: Throwable) {
+        bitmap
     }
 
     /**

@@ -316,8 +316,10 @@ object AlbumArtLoader {
     private fun sampleSize(w: Int, h: Int, target: Int): Int {
         if (w <= 0 || h <= 0) return 1
         var s = 1
-        val max = maxOf(w, h)
-        while (max / (s * 2) >= target) s *= 2
+        // O menor lado manda: a capa larga é recortada no centro, e
+        // medir pelo maior deixava a parte visível borrada.
+        val side = minOf(w, h)
+        while (side / (s * 2) >= target) s *= 2
         return s
     }
 }

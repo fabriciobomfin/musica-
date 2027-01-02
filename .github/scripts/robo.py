@@ -22,7 +22,7 @@ def log(msg):
     linhas.append(msg)
 
 def nos():
-    for _ in range(3):
+    for _ in range(5):
         sh("shell", "rm", "-f", "/sdcard/ui.xml")
         sh("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         xml = sh("shell", "cat", "/sdcard/ui.xml")
@@ -200,41 +200,43 @@ def main():
         passo(f"Player: {nome}", folha)
 
     def visuais():
-        def abrir_ajuste(padrao):
-            if not tocar(r"Configura[çc][õo]es de reprodu", 2.5):
-                return False
-            for _ in range(5):
-                if achar(padrao) is not None:
-                    return tocar(padrao, 2)
-                sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)),
-                   str(W // 2), str(int(H * .45)), "1200")
-                time.sleep(2)
-            falhas.append(f"não encontrei nos ajustes: {padrao}")
-            voltar()
-            return False
         def animacoes(v):
             # Prévias se mexendo impedem o Android de ler a tela.
             sh("shell", "settings", "put", "global", "animator_duration_scale", v)
             time.sleep(0.8)
-        for estilo in ("Onda", "Pontos", "Anel", "Brilho", "Barras"):
-            animacoes("0")
-            if abrir_ajuste(rf"^Estilo {estilo}"):
-                foto("escolhido-" + estilo.lower())
-                voltar()
-                animacoes("1")
-                sh("shell", "input", "keyevent", "126")
-                time.sleep(3)
-                for i in range(2):
-                    sh("shell", "screencap", "-p", "/sdcard/v.png")
-                    sh("pull", "/sdcard/v.png", f"{OUT}/visual-{estilo.lower()}-{i}.png")
-                    time.sleep(0.7)
-        animacoes("1")
-        if abrir_ajuste(r"^Equalizador"):
-            sh("shell", "input", "keyevent", "126")
-            time.sleep(2)
-            sh("shell", "screencap", "-p", "/sdcard/v.png")
-            sh("pull", "/sdcard/v.png", f"{OUT}/equalizador.png")
+        def rolar(de, ate):
+            sh("shell", "input", "swipe", str(W // 2), str(int(H * de)),
+               str(W // 2), str(int(H * ate)), "900")
+            time.sleep(1.5)
+        animacoes("0")
+        # Uma folha só: escolhe os cinco em sequência e confere a marca.
+        if not tocar(r"Configura[çc][õo]es de reprodu", 2.5):
+            return
+        for estilo in ("Barras", "Onda", "Pontos", "Anel", "Brilho"):
+            for _ in range(6):
+                n = achar(rf"^Estilo {estilo}")
+                if n is not None and centro(n)[1] < H * .88:
+                    break
+                rolar(.8, .55)
+            if n is None:
+                falhas.append(f"não encontrei o estilo {estilo}")
+                continue
+            x, y = centro(n)
+            sh("shell", "input", "tap", str(x), str(y))
+            time.sleep(1.5)
+            if achar(rf"^Estilo {estilo}.*selecionado") is None:
+                falhas.append(f"tocar em {estilo} não escolheu o estilo")
+        foto("estilos")
+        voltar()
+        foto("player-com-brilho")
+        if tocar(r"Configura[çc][õo]es de reprodu", 2.5) and tocar(r"^Equalizador", 2.5):
+            foto("equalizador")
+            if tocar(r"^Perfil Rock", 1.5):
+                if achar(r"^Perfil Rock, selecionado") is None:
+                    falhas.append("tocar no perfil Rock não escolheu o perfil")
+                foto("equalizador-rock")
             voltar()
+        animacoes("1")
     passo("Cinco visuais e equalizador", visuais)
 
     def fechar():
@@ -297,15 +299,36 @@ def main():
         abrir()
     passo("Busca pela lupa", busca)
 
-    for item in ("Temas", "Personaliza", "Configura", "Notifica"):
+    for item in ("Personaliza", "Configurações avan", "Notifica", "Armazenamento", "Sobre"):
         def menu(item=item):
+            nome = item.split()[0].lower().replace("ç", "c").replace("õ", "o")
             abrir()
-            if tocar(r"Abrir o menu", 2):
-                foto("menu-" + item.lower())
-                if tocar(item, 3):
-                    foto("tela-" + item.lower())
-                    voltar(); voltar()
+            if not tocar(r"Abrir o menu", 2):
+                return
+            foto("menu-" + nome)
+            if achar(r"^(Temas|Biblioteca|Baixar|Playlists)") is not None:
+                falhas.append("o menu ainda tem botão repetido")
+            if tocar(item, 4):
+                foto("tela-" + nome)
+                if nome == "armazenamento":
+                    sh("shell", "input", "swipe", str(W // 2), str(int(H * .85)),
+                       str(W // 2), str(int(H * .2)), "400")
+                    time.sleep(2); foto("tela-armazenamento-fim")
+                voltar(2.5)
+                if achar(r"^Configurações gerais$") is None:
+                    falhas.append(f"voltar de {item} não caiu nas Configurações gerais")
+                voltar()
         passo(f"Menu: {item}", menu)
+
+    def tema_e_volta():
+        abrir()
+        tocar(r"Abrir o menu", 2); tocar("Personaliza", 3)
+        if tocar(r"^Cor do aplicativo:|^Cor do aplicativo$", 2) and tocar(r"^Azul$", 3):
+            voltar(4)
+            foto("menu-depois-de-mudar-cor")
+            if achar(r"^Configurações gerais$") is None:
+                falhas.append("mudar a cor e voltar não caiu nas Configurações gerais")
+    passo("Mudar a cor e voltar", tema_e_volta)
 
     def girar():
         abrir()
@@ -330,4 +353,5 @@ def main():
     travou = any(f.startswith("TRAVOU") for f in falhas)
     sys.exit(1 if travou else 0)
 
-main()
+if __name__ == "__main__":
+    main()

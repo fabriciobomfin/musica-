@@ -113,21 +113,6 @@ class SongAdapter(
                 SolTheme.card(context)
             }
             if (gridMode) {
-                // 2.12.0: capa quadrada e grande, ocupando a
-                // coluna inteira como no Lark (antes 118dp de
-                // altura numa coluna mais larga cortava a arte
-                // em retângulo). Proporcional, ponta a ponta,
-                // sem faixa nem corte feio.
-                val screenWidthDp = context.resources
-                    .displayMetrics.widthPixels /
-                    context.resources.displayMetrics.density
-                val coverHeight = ((screenWidthDp - 28 - 10) / 2)
-                    .toInt().coerceIn(118, 230)
-                holder.cover.layoutParams =
-                    android.widget.FrameLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        SolTheme.dp(context, coverHeight)
-                    )
                 holder.cover.background = NeoUi.glass(
                     context, SolTheme.appearance.coverRadiusDp,
                     SolTheme.surface2, SolTheme.accent, 1.1f
@@ -162,14 +147,25 @@ class SongAdapter(
         // pressupõe altura uniforme: colunas desalinhadas e
         // capa invadindo título/artista da vizinha.
         if (gridMode) {
-            val screenWidthDp = context.resources
-                .displayMetrics.widthPixels /
-                context.resources.displayMetrics.density
-            val coverDp = GridCellOps.coverDp(screenWidthDp)
+            // A capa usa a largura real da coluna: quadrada em pé,
+            // deitado e em tela grande (com largura estimada ela
+            // virava retângulo e cortava a arte com ele deitado).
+            val columnPx = (parent as? android.widget.GridView)
+                ?.columnWidth ?: 0
+            val metrics = context.resources.displayMetrics
+            val coverPx = if (columnPx > 0) {
+                columnPx - view.paddingLeft - view.paddingRight
+            } else {
+                SolTheme.dp(
+                    context,
+                    GridCellOps.coverDp(
+                        metrics.widthPixels / metrics.density
+                    )
+                )
+            }
             holder.cover.layoutParams =
                 android.widget.FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    SolTheme.dp(context, coverDp)
+                    ViewGroup.LayoutParams.MATCH_PARENT, coverPx
                 )
             holder.title.minLines = 2
             holder.title.maxLines = 2
@@ -184,7 +180,7 @@ class SongAdapter(
                 }
             ).toInt()
             val cellPx = GridCellOps.cellHeightPx(
-                SolTheme.dp(context, coverDp),
+                coverPx,
                 SolTheme.dp(context, 15),
                 titleLinePx, artistLinePx
             )
@@ -309,8 +305,19 @@ object GridCellOps {
         artistLinePx: Int
     ): Int = coverPx + spacingPx + 2 * titleLinePx + artistLinePx
 
+    /**
+     * Colunas que cabem com capas de uns 180dp; nunca menos de 2.
+     * Com o celular deitado ([low]) a capa fica menor, para
+     * aparecer inteira junto com o título.
+     */
+    fun columns(screenWidthDp: Float, low: Boolean = false): Int =
+        ((screenWidthDp - 28 + 10) / if (low) 130 else 180)
+            .toInt().coerceIn(2, 8)
+
     /** Capa quadrada da coluna, descontando o padding da célula. */
-    fun coverDp(screenWidthDp: Float): Int =
-        (((screenWidthDp - 28 - 10) / 2).toInt()
-            .coerceIn(118, 230) - 4)
+    fun coverDp(screenWidthDp: Float): Int {
+        val count = columns(screenWidthDp)
+        return ((screenWidthDp - 28 - 10 * (count - 1)) / count)
+            .toInt().coerceAtLeast(118) - 4
+    }
 }

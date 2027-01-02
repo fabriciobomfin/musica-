@@ -58,35 +58,89 @@ jobs:
           set -o pipefail
           ./test/run-tests.sh 2>&1 | tee ../testes.log
 
+      - name: Entregar o APK para os robôs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            entrega/*.apk
+            compilacao.log
+            testes.log
+
+  # Dois robôs ao mesmo tempo: as telas e o jeito que o dono usa.
+  robo:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: telas
+            aparelho: pixel_2
+            roteiro: robo.py
+          - nome: uso
+            aparelho: pixel_6
+            roteiro: uso.py
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil
+          yes | "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager" "build-tools;34.0.0" > /dev/null || true
+
       - name: Liberar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      - name: Robô de teste no emulador
+      - name: Robô ${{ matrix.nome }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: ${{ matrix.aparelho }}
           ram-size: 4096M
           cores: 4
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: |
             bash .github/scripts/preparar-musicas.sh
-            python3 .github/scripts/robo.py "$(ls guren-player/Multiplayer-[0-9]*.apk)"
-            bash .github/scripts/instalacao.sh "$(ls guren-player/Multiplayer-[0-9]*.apk)"
+            /usr/bin/python3 .github/scripts/${{ matrix.roteiro }} "$(ls entrega/Multiplayer-[0-9]*.apk)"
+            [ "${{ matrix.nome }}" != telas ] || bash .github/scripts/instalacao.sh "$(ls entrega/Multiplayer-[0-9]*.apk)"
 
-      - name: Guardar resultados no ramo capturas
+      - name: Entregar as fotos
         if: always()
+        run: bash .github/scripts/quadros.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robo-${{ matrix.nome }}
+          path: resultado
+
+  guardar:
+    needs: [app, robo]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/tudo
+      - name: Guardar resultados no ramo capturas
         run: |
-          bash .github/scripts/quadros.sh
-          mkdir -p /tmp/pub && cp -r resultado /tmp/pub/ 2>/dev/null || true
-          tail -c 60000 compilacao.log > /tmp/pub/compilacao.log 2>/dev/null || true
-          tail -c 30000 testes.log > /tmp/pub/testes.log 2>/dev/null || true
-          cp entrega/*.apk /tmp/pub/ 2>/dev/null || true
+          mkdir -p /tmp/pub/resultado && cd /tmp/tudo
+          cp -r robo-telas/* /tmp/pub/resultado/ 2>/dev/null || true
+          cp -r robo-uso /tmp/pub/uso 2>/dev/null || true
+          tail -c 60000 apk/compilacao.log > /tmp/pub/compilacao.log 2>/dev/null || true
+          tail -c 30000 apk/testes.log > /tmp/pub/testes.log 2>/dev/null || true
+          cp apk/entrega/*.apk /tmp/pub/ 2>/dev/null || true
           echo "$GITHUB_SHA $GITHUB_REF_NAME" > /tmp/pub/origem.txt
           cd /tmp/pub && git init -q -b capturas && git add -A
           git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm "Resultados de $GITHUB_SHA"

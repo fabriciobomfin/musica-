@@ -5040,6 +5040,26 @@ fun tests2100() {
     check("2.13.1 celula grade altura fixa 2 linhas titulo",
         GridCellOps.cellHeightPx(300, 45, 70, 55) == 540,
         true)
+    check("2.20 grade em pe, deitada e em tela grande",
+        listOf(360f, 392f, 411f, 780f, 870f).map(GridCellOps::columns),
+        listOf(2, 2, 2, 4, 4))
+    check("2.20 grade deitada cabe a capa inteira",
+        listOf(780f, 870f).map { GridCellOps.columns(it, low = true) },
+        listOf(5, 6))
+    run {
+        // 480x360 do YouTube: 45 linhas pretas, 270 de imagem, 45 pretas.
+        val tarjas = IntArray(360) { if (it in 45 until 315) 180 else 6 }
+        check("2.20 tarja preta da miniatura sai",
+            CoverCropMath.blackBarRect(480, 360, tarjas),
+            CoverCropMath.Rect(0, 46, 480, 314))
+        check("2.20 arte sem tarja fica inteira",
+            CoverCropMath.blackBarRect(480, 360, IntArray(360) { 90 }),
+            null)
+        check("2.20 arte escura so de um lado nao e cortada",
+            CoverCropMath.blackBarRect(
+                480, 360, IntArray(360) { if (it < 90) 4 else 120 }
+            ), null)
+    }
     check("2.13.1 capa grade quadrada com padding",
         GridCellOps.coverDp(392f) == 173 &&
             GridCellOps.coverDp(200f) == 114,

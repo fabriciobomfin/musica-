@@ -12,7 +12,23 @@ for par in "Um:red:330" "Dois:blue:440" "Tres:green:550" "Quatro:orange:660"; do
     -metadata title="Robo $nome" -metadata artist="Canal Teste $(( (i+1)/2 ))" -metadata album="Album $i" \
     "robo$i.mp3"
 done
-rm capa.png
+# Capas difíceis: moldura (mostra qualquer corte), 16:9 e 4:3 com tarja preta.
+ffmpeg -loglevel error -y -f lavfi -i "testsrc2=s=576x576" -vf "pad=600:600:12:12:magenta" -frames:v 1 moldura.png
+ffmpeg -loglevel error -y -f lavfi -i "testsrc2=s=1280x720" -frames:v 1 larga.png
+ffmpeg -loglevel error -y -f lavfi -i "testsrc2=s=480x270" -vf "pad=480:360:0:45:black" -frames:v 1 tarja.png
+# Música de verdade, com licença aberta (acervo de exemplo do librosa).
+L=https://raw.githubusercontent.com/librosa/data/main/audio
+curl -fsSL -o batida.ogg "$L/Kevin_MacLeod_-_Vibe_Ace.ogg"
+curl -fsSL -o bateria.ogg "$L/admiralbob77_-_Choice_-_Drum-bass.ogg"
+curl -fsSLg -o orquestra.ogg "$L/Hungarian_Dance_number_5_-_Allegro_in_F_sharp_minor_(string_orchestra).ogg"
+for par in "Moldura:moldura:batida" "Larga:larga:bateria" "Tarja:tarja:orquestra"; do
+  IFS=: read -r nome capa som <<< "$par"
+  ffmpeg -loglevel error -y -stream_loop 8 -i "$som.ogg" -i "$capa.png" -map 0:a -map 1:v -t 180 \
+    -c:a libmp3lame -c:v mjpeg -q:v 2 -id3v2_version 3 -disposition:v attached_pic \
+    -metadata title="Capa $nome" -metadata artist="Canal Teste 3" -metadata album="Album $nome" "capa-$nome.mp3"
+done
+rm *.png *.ogg
+[ "$1" = so-gerar ] && exit 0
 adb shell mkdir -p /sdcard/Music/Teste
 for f in *.mp3; do
   adb push "$f" "/sdcard/Music/Teste/$f"

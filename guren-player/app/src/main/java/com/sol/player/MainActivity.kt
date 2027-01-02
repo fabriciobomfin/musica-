@@ -17,6 +17,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ScrollView
@@ -191,6 +192,7 @@ class MainActivity : Activity() {
         AppThemeStore.repairDivergentDownloadColors(this)
         SolTheme.applySavedTheme(this)
         setContentView(R.layout.activity_main)
+        fitLowScreen()
         PlayerManager.init(this)
 
         listView = findViewById(R.id.listView)
@@ -1276,9 +1278,44 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Celular deitado: pouca altura. */
+    private fun lowScreen(): Boolean =
+        resources.configuration.screenHeightDp < 480
+
+    /**
+     * Deitado, as abas sobem para a linha do ícone e os atalhos
+     * saem, sobrando altura para a capa aparecer inteira.
+     */
+    private fun fitLowScreen() {
+        if (!lowScreen()) return
+        val brand = findViewById<View>(R.id.brandView)
+        val tabs = findViewById<View>(R.id.topNavWrap)
+        val header = brand.parent as LinearLayout
+        val position = header.indexOfChild(brand)
+        brand.visibility = View.GONE
+        (tabs.parent as ViewGroup).removeView(tabs)
+        header.addView(tabs, position, LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+        ).apply {
+            marginStart = SolTheme.dp(this@MainActivity, 10)
+            marginEnd = SolTheme.dp(this@MainActivity, 6)
+        })
+        findViewById<View>(R.id.libraryShortcutsScroll).apply {
+            layoutParams = (layoutParams as LinearLayout.LayoutParams)
+                .apply { height = 0; topMargin = 0 }
+        }
+    }
+
     internal fun showSongs(songs: List<Song>, applySort: Boolean = true) {
-        // Grade de capas (1.9.0): 2 colunas só para músicas, se escolhido.
-        listView.numColumns = if (SolTheme.appearance.grid) 2 else 1
+        // Grade só para músicas: 2 colunas em pé, mais com ele deitado.
+        listView.numColumns = if (SolTheme.appearance.grid) {
+            val metrics = resources.displayMetrics
+            GridCellOps.columns(
+                metrics.widthPixels / metrics.density, lowScreen()
+            )
+        } else {
+            1
+        }
         songAdapter.gridMode = SolTheme.appearance.grid
         // 2.6.1: reatribuir o mesmo adapter força relayout total.
         if (listView.adapter !== songAdapter) {
