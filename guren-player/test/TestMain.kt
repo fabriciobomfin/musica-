@@ -3213,8 +3213,13 @@ fun main() {
         HelpCatalog.get("baixar_botoes")!!.body.contains("MP4"), true)
 
     // ---- 2.0.0: Multi Play (nome e ícone novos, tudo preservado) ----
-    check("backup novo leva nome Multiplayer",
-        Backup.buildJson(Backup.Data(emptyList(), emptyMap(), emptySet())).contains("\"app\": \"Multiplayer\""),
+    check("backup feito como Multiplayer continua importando",
+        Backup.parseJson(
+            Backup.buildJson(Backup.Data(emptyList(), emptyMap(), emptySet()))
+                .replace("Multi Music", "Multiplayer")
+        ) != null, true)
+    check("backup novo leva nome Multi Music",
+        Backup.buildJson(Backup.Data(emptyList(), emptyMap(), emptySet())).contains("\"app\": \"Multi Music\""),
         true)
     check("backup era Sol Player ainda importa",
         Backup.parseJson(
@@ -3711,7 +3716,7 @@ fun main() {
     check("2.3 texto play protect explica causa e toque",
         UpdateTexts.PLAY_PROTECT_BODY.contains("fora da Play Store") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("GitHub") &&
-            UpdateTexts.PLAY_PROTECT_BODY.contains("Não é o Multiplayer") &&
+            UpdateTexts.PLAY_PROTECT_BODY.contains("Não é o Multi Music") &&
             UpdateTexts.PLAY_PROTECT_BODY.contains("Instalar assim mesmo"),
         true)
     check("2.5 galeria rotulos so temas dele",
@@ -5632,7 +5637,7 @@ fun tests2152() {
             completed.contains("mediaPlayer?.pause()"), true)
     }
 
-    // ---- 2.16.0: Multiplayer + auditoria + defeitos relatados ----
+    // ---- 2.16.0: Multi Music + auditoria + defeitos relatados ----
     check("2.16 crossfade nao roda apos transicao no tick",
         PlaybackTickOps.mayStartCrossfade(true, false, true), false)
     check("2.16 crossfade nao roda com player antigo",

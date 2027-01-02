@@ -9,7 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 
 /**
- * Ícone único do Multiplayer dentro do aplicativo (2.11.1).
+ * Ícone único do Multi Music dentro do aplicativo (2.11.1).
  *
  * É o mesmo ícone da tela inicial escolhido pelo Fabricio
  * (opção 2): chama/caveira vermelha sobre degradê vermelho
@@ -49,7 +49,7 @@ object AppIcon {
         accent: Int = SolTheme.accent,
         unread: Int = NotificationCenterStore(activity).unreadCount(),
         showBadge: Boolean = true,
-        descriptionText: String = "Ícone do Multiplayer",
+        descriptionText: String = "Ícone do Multi Music",
         onClick: (() -> Unit)? = null
     ): FrameLayout {
         val dp = { value: Int -> SolTheme.dp(activity, value) }
@@ -177,7 +177,7 @@ object AppIcon {
     fun refresh(
         activity: Activity,
         wrap: View?,
-        baseDescription: String = "Ícone do Multiplayer"
+        baseDescription: String = "Ícone do Multi Music"
     ) {
         if (wrap == null) return
         val unread = NotificationCenterStore(activity).unreadCount()

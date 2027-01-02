@@ -39,7 +39,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Multiplayer"
+        android:label="Multi Music"
         android:theme="@style/Theme.SolPlayer"
         android:extractNativeLibs="true"
         android:requestLegacyExternalStorage="true"
@@ -109,7 +109,7 @@
         <receiver
             android:name=".SolWidgetProvider"
             android:exported="true"
-            android:label="Multiplayer">
+            android:label="Multi Music">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

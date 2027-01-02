@@ -33,11 +33,11 @@ object AboutUi {
         hero.addView(
             AppIcon.build(
                 activity, 84, showBadge = false,
-                descriptionText = "Ícone do Multiplayer"
+                descriptionText = "Ícone do Multi Music"
             ),
             LinearLayout.LayoutParams(dp(84), dp(84))
         )
-        hero.addView(SolTheme.title(activity, "Multiplayer", 24f).apply {
+        hero.addView(SolTheme.title(activity, "Multi Music", 24f).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(10), 0, 0)
         })

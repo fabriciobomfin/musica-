@@ -233,10 +233,10 @@ object NeoUi {
         if (view.width > 0) apply() else view.post { apply() }
     }
 
-    /** "Multiplayer": Multi na cor do texto, player em degradê via spans. */
+    /** "Multi Music": Multi na cor do texto, Music em degradê via spans. */
     fun brandText(view: TextView, accent: Int = SolTheme.accent) {
-        val name = "Multiplayer"
-        val start = "Multi".length
+        val name = "Multi Music"
+        val start = "Multi ".length
         val middle = (start + name.length) / 2
         val text = SpannableString(name)
         fun paint(color: Int, from: Int, to: Int) = text.setSpan(

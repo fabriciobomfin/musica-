@@ -186,7 +186,7 @@ object MotionMath {
 }
 
 /**
- * Linguagem de movimento única do Multiplayer.
+ * Linguagem de movimento única do Multi Music.
  *
  * Tudo curto e elegante, sempre respeitando o interruptor
  * Animações e a escala de animação do sistema (a escala do

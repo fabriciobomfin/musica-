@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 2.9.4: instalação realmente automática. Com o APK conferido e
  * o app ocioso (sem tocar música, sem baixar mídia), instala
  * sozinho via PackageInstaller (USER_ACTION_NOT_REQUIRED,
- * Android 12+, permissão de instalar liberada para o Multiplayer
+ * Android 12+, permissão de instalar liberada para o Multi Music
  * e UPDATE_PACKAGES_WITHOUT_USER_ACTION no manifesto) — sem
  * diálogo e sem toque, igual aos outros aplicativos. Tocando/
  * baixando, adia até ficar ocioso (pausar, fila esvaziar, abrir
@@ -1150,7 +1150,7 @@ object UpdateChecker {
             }
             DownloadLog.init(app)
             DownloadLog.begin("atualização automática no Wi-Fi")
-            log(app, "baixando Multiplayer ${info.versionName} " +
+            log(app, "baixando Multi Music ${info.versionName} " +
                 "(${info.size} bytes) em segundo plano")
             val file = downloadApk(
                 app, info, wifiOnly = true,
@@ -1178,7 +1178,7 @@ object UpdateChecker {
             }
             val readyNow = info.copy(ready = true)
             storeReady(app, readyNow)
-            log(app, "Multiplayer ${info.versionName} baixado e " +
+            log(app, "Multi Music ${info.versionName} baixado e " +
                 "conferido; instalando sozinho quando ocioso")
             notifyOrPresent(app, readyNow)
             return
@@ -1354,7 +1354,7 @@ object UpdateChecker {
             .putString(KEY_INSTALLING_NAME, info.versionName)
             .putLong(KEY_INSTALLING_AT, now)
             .commit()
-        log(app, "preparando sessão de instalação do Multiplayer " +
+        log(app, "preparando sessão de instalação do Multi Music " +
             "Player ${info.versionName} " +
             if (manual) "(pedido manual)" else "(sozinho, sem toque)")
         Thread {
@@ -1452,7 +1452,7 @@ object UpdateChecker {
         when (status) {
             PackageInstaller.STATUS_SUCCESS -> {
                 installingCode = 0
-                log(app, "Multiplayer $name instalado")
+                log(app, "Multi Music $name instalado")
                 announceInstalledIfNeeded(foreground())
             }
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
@@ -1570,7 +1570,7 @@ object UpdateChecker {
      * Depois de atualizar sozinho, o processo antigo morre e o
      * sucesso pode nunca chegar ao receiver. Na próxima
      * abertura, o marcador "instalando" menor/igual à versão
-     * instalada vira o aviso "Multiplayer atualizado" (central +
+     * instalada vira o aviso "Multi Music atualizado" (central +
      * celular), uma vez por versão. Marcador velho de tentativa
      * que não instalou é limpo para poder tentar de novo.
      */
@@ -1595,12 +1595,12 @@ object UpdateChecker {
             finalFile(app, installing).delete()
             partFile(app, installing).delete()
             if (already < installing) {
-                log(app, "Multiplayer atualizado para $name")
+                log(app, "Multi Music atualizado para $name")
                 SolNotify.updateInstalled(app, installing, name)
                 if (activity != null && !SolNotify.canPost(app)) {
                     Toast.makeText(
                         activity,
-                        "Multiplayer atualizado para $name ✓",
+                        "Multi Music atualizado para $name ✓",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -2001,7 +2001,7 @@ object UpdateChecker {
             )
         }
         val dialog = AlertDialog.Builder(activity)
-            .setTitle("Atualizando o Multiplayer")
+            .setTitle("Atualizando o Multi Music")
             .setView(layout)
             .setNegativeButton("Cancelar") { _, _ ->
                 cancelRequested = true
@@ -2053,7 +2053,7 @@ object UpdateChecker {
                     break
                 }
                 activity.runOnUiThread {
-                    label.text = "Baixando Multiplayer " +
+                    label.text = "Baixando Multi Music " +
                         "${target.versionName}…"
                     bar.isIndeterminate = target.size <= 0
                 }
@@ -2065,7 +2065,7 @@ object UpdateChecker {
                                 bar.isIndeterminate = false
                                 bar.progress =
                                     (done * 100 / total).toInt()
-                                label.text = "Baixando Multiplayer " +
+                                label.text = "Baixando Multi Music " +
                                     "${target.versionName}… " +
                                     "${done / 1024} KB de " +
                                     "${total / 1024} KB"
@@ -2405,7 +2405,7 @@ object UpdateChecker {
             AlertDialog.Builder(activity)
                 .setTitle("Permitir a instalação")
                 .setMessage(
-                    "Pra o Multiplayer se atualizar sozinho, o " +
+                    "Pra o Multi Music se atualizar sozinho, o " +
                         "Android pede uma permissão única: permitir " +
                         "que ele instale aplicativos. Toque em " +
                         "Permitir, ligue a chave na tela seguinte e " +
@@ -2427,7 +2427,7 @@ object UpdateChecker {
                         Toast.makeText(
                             activity,
                             "Abra Configurações do Android → " +
-                                "Aplicativos → Multiplayer → Instalar " +
+                                "Aplicativos → Multi Music → Instalar " +
                                 "apps desconhecidos.",
                             Toast.LENGTH_LONG
                         ).show()
@@ -2460,7 +2460,7 @@ object UpdateChecker {
                 if (manual) {
                     Toast.makeText(
                         app,
-                        "Instalando o Multiplayer " +
+                        "Instalando o Multi Music " +
                             "${readyTarget.versionName}…",
                         Toast.LENGTH_SHORT
                     ).show()

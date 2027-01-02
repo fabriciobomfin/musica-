@@ -68,7 +68,7 @@ object AppMenuLogic {
     )
 
     val GROUPS: List<Pair<String, List<MenuAction>>> = listOf(
-        "Seu Multiplayer" to listOf(
+        "Seu Multi Music" to listOf(
             MenuAction.PERSONALIZACAO, MenuAction.CONFIGURACOES,
             MenuAction.NOTIFICACOES
         ),
@@ -181,7 +181,7 @@ object AppMenu {
         header.addView(
             AppIcon.build(
                 activity, 52, showBadge = false,
-                descriptionText = "Ícone do Multiplayer"
+                descriptionText = "Ícone do Multi Music"
             ),
             LinearLayout.LayoutParams(
                 SolTheme.dp(activity, 52), SolTheme.dp(activity, 52)

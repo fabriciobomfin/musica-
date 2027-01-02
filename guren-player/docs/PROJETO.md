@@ -5,9 +5,12 @@ Pacote de código-fonte da versão **2.16.3 (versionCode 72)**, montado em
 projeto sem contexto. Leia este arquivo inteiro antes de mexer no código.
 O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
-## Estado em 02/01/2027 (2.20.0) — leia primeiro
+## Estado em 02/01/2027 (2.20.1) — leia primeiro
 
-- **Identidade:** Multiplayer, `applicationId` `com.multiplayer.app` (o código
+- **Nome que aparece:** Multi Music (pedido dele em 02/01/2027; antes
+  Multiplayer, Guren Player). Só o nome mudou: arquivos do APK seguem
+  `Multiplayer-<versão>.apk` e o backup aceita todos os nomes antigos.
+- **Identidade:** `applicationId` `com.multiplayer.app` (o código
   segue no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto).
   Nunca trocar o id nem a chave de assinatura: a atualização por cima quebra.
 - **Atualização** pela pasta `apk/` do repositório: ver `ATUALIZACAO.md`.

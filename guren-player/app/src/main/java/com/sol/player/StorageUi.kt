@@ -19,7 +19,7 @@ import android.widget.TextView
 import android.animation.ValueAnimator
 
 /**
- * Armazenamento: quanto o Multiplayer ocupa, quem ocupa mais e o
+ * Armazenamento: quanto o Multi Music ocupa, quem ocupa mais e o
  * que dá para liberar. Substitui a caixa de texto antiga.
  */
 

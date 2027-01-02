@@ -28,5 +28,5 @@ entra no repositório, que é público. Peça a ele os arquivos `guren.keystore`
 e a senha; nunca gere outra como substituta.
 
 ## Versão de teste
-`TESTE=1 ./build.sh` gera o "Multiplayer TESTE" (`com.sol.player.teste`), que
+`TESTE=1 ./build.sh` gera o "Multi Music TESTE" (`com.sol.player.teste`), que
 instala ao lado do original. Ele não se atualiza sozinho.

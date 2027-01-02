@@ -16,7 +16,7 @@ object Ringtone {
         if (!Settings.System.canWrite(activity)) {
             Toast.makeText(
                 activity,
-                "Ligue a permissão para o Multiplayer e toque " +
+                "Ligue a permissão para o Multi Music e toque " +
                     "de novo em \"Definir como toque\".",
                 Toast.LENGTH_LONG
             ).show()

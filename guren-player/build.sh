@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build manual do Multiplayer (sem Gradle).
+# Build manual do Multi Music (sem Gradle).
 # Motivo: o sandbox bloqueia TCP de processos Java, e o daemon do Gradle
 # se comunica por TCP em 127.0.0.1, entao o Gradle nao funciona aqui.
 # Este script usa apenas ferramentas locais: aapt2, kotlinc, d8, apksigner.
@@ -27,7 +27,7 @@ VERSION_CODE=$(python3 -c 'import json;print(json.load(open("version.json"))["ve
 VERSION_NAME=$(python3 -c 'import json;print(json.load(open("version.json"))["versionName"])')
 OUT_APK="Guren-Player-$VERSION_NAME.apk"
 # O código continua em com.sol.player; o app que o Android instala é
-# com.multiplayer.app (nome Multiplayer). TESTE=1 gera um app separado.
+# com.multiplayer.app (nome Multi Music). TESTE=1 gera um app separado.
 MANIFEST="app/src/main/AndroidManifest.xml"
 APP_ID="com.multiplayer.app"
 OUT_APK="Multiplayer-$VERSION_NAME.apk"
@@ -35,7 +35,7 @@ if [ "${TESTE:-0}" = "1" ]; then
   mkdir -p build
   APP_ID="com.multiplayer.app.teste"
   sed -e 's/com\.multiplayer\.app\.updateprovider/com.multiplayer.app.teste.updateprovider/' \
-      -e 's/android:label="Multiplayer"/android:label="Multiplayer TESTE"/g' \
+      -e 's/android:label="Multi Music"/android:label="Multi Music TESTE"/g' \
       "$MANIFEST" > build/AndroidManifest-teste.xml
   MANIFEST="build/AndroidManifest-teste.xml"
   OUT_APK="Multiplayer-TESTE-$VERSION_NAME.apk"

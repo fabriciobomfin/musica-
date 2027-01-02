@@ -315,7 +315,7 @@ object LibraryCleanup {
  */
 object AutoBackupPolicy {
 
-    /** Arquivo do backup mais recente (2.0.0: Multiplayer). */
+    /** Arquivo do backup mais recente (2.0.0: Multi Music). */
     const val CURRENT_FILE_NAME = "guren-player-backup.json"
 
     /** Arquivo do backup anterior (rede de segurança se o atual estragar). */

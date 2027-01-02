@@ -57,7 +57,7 @@ object HelpCatalog {
         ),
         HelpEntry(
             "tamanho_letra", "Tamanho da letra",
-            "Aumenta ou diminui a letra só dentro do Multiplayer, por " +
+            "Aumenta ou diminui a letra só dentro do Multi Music, por " +
                 "cima do tamanho de fonte do celular. Se algum texto " +
                 "ficar apertado, diminua aqui sem mexer no sistema."
         ),
@@ -75,7 +75,7 @@ object HelpCatalog {
             "Escolha uma foto da galeria e ela vira o fundo do " +
                 "aplicativo inteiro: biblioteca, Baixar, player, " +
                 "menu e configurações. A foto é copiada " +
-                "para dentro do Multiplayer (reduzida para a tela), " +
+                "para dentro do Multi Music (reduzida para a tela), " +
                 "então continua valendo mesmo se você apagar a " +
                 "original da galeria. A opacidade deixa a foto " +
                 "mais forte ou mais apagada atrás das músicas, " +

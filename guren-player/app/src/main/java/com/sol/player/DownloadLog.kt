@@ -71,7 +71,7 @@ object DownloadLog {
         val stamp = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale("pt", "BR"))
             .format(Date())
         buffer = StringBuilder()
-            .append("Multiplayer — ").append(sanitizeForLog(title))
+            .append("Multi Music — ").append(sanitizeForLog(title))
             .append("\n").append(stamp).append("\n")
         persist()
     }

@@ -31,7 +31,7 @@ def nos():
                 r = list(ET.fromstring(xml.encode()).iter("node"))
                 # Aviso de travamento do sistema do emulador (não do app).
                 travado = [n for n in r if re.search(r"isn.t responding", n.get("text", ""))]
-                if travado and "Multiplayer" not in travado[0].get("text"):
+                if travado and "Multi Music" not in travado[0].get("text"):
                     for n in r:
                         if n.get("text") == "Wait":
                             x, y = centro(n)

@@ -95,6 +95,8 @@ def main():
             falhas.append("depois de atualizar abriu tocando sozinho")
         conferir_grade("depois-de-atualizar")
         foto("depois-musicas")
+        if achar(r"^Multi Music$") is None or achar(r"^Multiplayer$") is not None:
+            falhas.append("o nome Multi Music não aparece no topo")
         tocar(r"^Playlists", 3); foto("depois-playlists")
         for nome in ("Treino", "Estudo"):
             if achar(nome) is None:
