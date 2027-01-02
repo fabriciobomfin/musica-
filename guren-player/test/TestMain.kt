@@ -4240,8 +4240,7 @@ fun main() {
                     it.contains("baixar_miniatura")
             }, true)
         check("2.12 grade musicas capa quadrada grande total",
-            song253.contains("screenWidthDp") &&
-                song253.contains("coerceIn(118, 230)") &&
+            song253.contains("columnWidth") &&
                 song253.contains("CENTER_CROP") &&
                 !song253.contains("COVER_SQUARE -> 150") &&
                 theme253.contains(
@@ -4443,8 +4442,8 @@ fun main() {
             !adapter280.contains("playBadge") &&
                 !grid280.contains("itemPlayBadge"), true)
         check("2.12 capa da grade quadrada maior que 118",
-            adapter280.contains("screenWidthDp") &&
-                adapter280.contains("coerceIn(118, 230)"), true)
+            adapter280.contains("columnWidth") &&
+                adapter280.contains("coerceAtLeast(118)"), true)
         check("2.8.0 indicador tocando continua discreto",
             grid280.contains("itemNowPlaying"), true)
     }
