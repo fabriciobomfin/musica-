@@ -1,0 +1,553 @@
+servado -> true
+OK   2.2 personalizado tema desconhecido preservado -> true
+OK   2.2 galeria titulo temas subtitulo app inteiro -> true
+OK   2.6.2 galeria grade direta sem ver todos -> true
+OK   2.5 galeria sem secao de prontos -> true
+OK   2.2 galeria sem atalhos prontos -> false
+OK   2.3 auto desligado nao faz nada -> DISABLED
+OK   2.3 auto sem wifi espera -> WAIT_WIFI
+OK   2.3 auto wifi baixa versao nova -> DOWNLOAD
+OK   2.3 auto nao baixa versao ja instalada -> UP_TO_DATE
+OK   2.3 auto nao baixa versao antiga -> UP_TO_DATE
+OK   2.3 auto espera download de midia -> WAIT_MEDIA_DOWNLOAD
+OK   2.3 auto pronta prevalece -> READY
+OK   2.3 auto sem remoto consulta no wifi -> CHECK
+OK   2.3 apresenta instalador ocioso em primeiro plano -> true
+OK   2.3 nao interrompe musica tocando -> false
+OK   2.3 nao interrompe download de midia -> false
+OK   2.3 nao apresenta em segundo plano -> false
+OK   2.3 apk integro aceito -> true
+OK   2.3 apk tamanho divergente recusado -> false
+OK   2.3 apk hash divergente recusado -> false
+OK   2.3 apk nao zip recusado -> false
+OK   2.3 auto exige tamanho e hash publicados -> true
+OK   2.3 retomada parcial menor continua -> 40
+OK   2.3 retomada parcial maior recomeca -> 0
+OK   2.3 retomada sem parcial comeca do zero -> 0
+OK   2.3 consulta respeita intervalo -> ((false, true), true)
+OK   2.7.1 pendente recente usa pendente -> USE_PENDING
+OK   2.7.1 pendente vencido reconsulta antes -> RECHECK_FIRST
+OK   2.7.1 pendente forcado reconsulta antes -> RECHECK_FIRST
+OK   2.7.1 mais nova descarta pendente 2.6.2 -> DISCARD_PENDING
+OK   2.7.1 pendente ja instalado nao oferece -> UP_TO_DATE
+OK   2.7.1 publicada igual nao substitui pendente -> false
+OK   2.7.1 publicada maior substitui pendente -> true
+OK   2.7.1 adiada nao insiste -> false
+OK   2.7.1 mais nova que adiada avisa -> true
+OK   2.7.1 manual ignora adiada e pula intermediarias -> true
+OK   2.7.1 manual na ultima nao avisa -> false
+OK   2.3 texto auto explica limite android -> true
+OK   2.3 texto play protect explica causa e toque -> true
+OK   2.5 galeria rotulos so temas dele -> ((Meus temas, Salvar meu tema), true)
+OK   2.3 layouts diferem na estrutura nao so cor -> true
+OK   2.3 manifest sem wake lock desnecessario -> false
+OK   2.3 manifest job autoatualizacao declarado -> true
+OK   2.3 configuracao atualizar automaticamente wifi -> true
+OK   2.4 componentes neo presentes -> true
+OK   2.4 proporcoes ilustracao -> true
+OK   2.4 neo fundo vidro contorno glow proprios -> true
+OK   2.12 biblioteca topo compacto sem saudacao -> true
+OK   2.4 player usa neo capa progresso play letra fila -> true
+OK   2.4 baixar usa neo canais ouvir mp3 mp4 -> true
+OK   2.4 galeria usa neo sem atalhos prontos -> true
+OK   2.4 ferramentas principais acessiveis -> true
+OK   2.4 auto wifi e play protect preservados -> true
+OK   2.4.1 tetos so da parte de cima -> true
+OK   2.4.1 parte de cima deixa de comer a tela -> true
+OK   2.4.1 capa e cartao no formato escolhido por ele -> true
+OK   2.4.1 baixar sem titulo gigante nem subtitulo -> true
+OK   2.4.1 filtros fechados atras de botao com resumo -> true
+OK   2.4.1 painel guarda modo escopo filtros e ajudas -> true
+OK   2.4.1 layouts estruturais distintos sem atalhos prontos -> true
+OK   2.5.2 vermelho e a cor padrao -> vermelho
+OK   2.5 opcoes de cor com multicolorido como opcao -> [vermelho, vinho, ambar, magenta, roxo, azul, turquesa, verde, laranja, multicolorido, musical]
+OK   2.5.2 fundo preto padrao existe -> preto
+OK   2.5 degradê vinho sem ambar magenta violeta -> true
+OK   2.5 cor solida secundaria e tom da propria cor -> true
+OK   2.5 multicolorido so quando escolhido -> true
+OK   2.5 cor vermelho biblioteca igual baixar -> (-50384, -16777216)
+OK   2.5 cor vermelho destaque da opcao -> -50384
+OK   2.5 cor vinho biblioteca igual baixar -> (-3584147, -15463921)
+OK   2.5 cor vinho destaque da opcao -> -3584147
+OK   2.5 cor ambar biblioteca igual baixar -> (-15797, -16053488)
+OK   2.5 cor ambar destaque da opcao -> -15797
+OK   2.5 cor magenta biblioteca igual baixar -> (-2080517, -15726052)
+OK   2.5 cor magenta destaque da opcao -> -2080517
+OK   2.5 cor roxo biblioteca igual baixar -> (-6460417, -15726052)
+OK   2.5 cor roxo destaque da opcao -> -6460417
+OK   2.5 cor azul biblioteca igual baixar -> (-11688961, -16315112)
+OK   2.5 cor azul destaque da opcao -> -11688961
+OK   2.5 cor turquesa biblioteca igual baixar -> (-13970236, -16053488)
+OK   2.5 cor turquesa destaque da opcao -> -13970236
+OK   2.5 cor verde biblioteca igual baixar -> (-9834322, -16313328)
+OK   2.5 cor verde destaque da opcao -> -9834322
+OK   2.5 cor laranja biblioteca igual baixar -> (-30147, -16053488)
+OK   2.5 cor laranja destaque da opcao -> -30147
+OK   2.5 cor multicolorido biblioteca igual baixar -> (-6460417, -16053488)
+OK   2.5 cor multicolorido destaque da opcao -> -6460417
+OK   2.5 cor musical biblioteca igual baixar -> (-50384, -16777216)
+OK   2.5 cor musical destaque da opcao -> -50384
+OK   2.5 tema salvo antigo preservado aplicavel -> ([teste 1], multicolorido)
+OK   2.5 tema salvo novo guarda cor vinho -> vinho
+OK   2.5 backup leva modo de cor e temas dele -> (magenta, [Meu vinho])
+OK   2.5 backup antigo sem cor tolerado -> (, [Antigo])
+OK   2.12 topo musicas sem sino com engrenagem menu -> true
+OK   2.12 selo na engrenagem que abre menu -> true
+OK   2.5 selo mesmo numero icone e barra lateral -> true
+OK   2.5 personalizacao geral com opcoes de cor -> true
+OK   2.5 galeria sem prontos no codigo -> true
+OK   2.14.1 hub topo igual barra antiga -> [Músicas, Baixar, Playlists, Artistas]
+OK   2.5.1 app continua abrindo em musicas -> MUSICAS
+OK   2.5.1 selo do icone some ao zerar e limita -> [, 2, 99+]
+OK   2.11.1 icone novo com fundo proprio cabe no toque -> true
+OK   2.5.1 canais com altura para avatar e nome -> true
+OK   2.12 um icone so a esquerda engrenagem abre menu -> true
+OK   2.12 mesmo icone no baixar engrenagem menu sem sino -> true
+OK   2.5.1 previa usa icone unico e nova ordem -> true
+OK   2.5.1 avatar canal dentro do anel nome reservado -> true
+OK   2.5.1 canal selecionado destacado avatar e so nome -> true
+OK   2.5.1 barra lateral e sem prontos preservados -> true
+OK   2.5.3 capa antiga inteira vira preenchimento total -> CENTER_CROP
+OK   2.5.2 capa cortar recorte central proporcional -> CENTER_CROP
+OK   2.5.2 mini player forca recorte mesmo em inteira -> CENTER_CROP
+OK   2.5.2 capa quadrada inteira em cartao largo -> (180, 180)
+OK   2.5.2 capa larga inteira em espaco quadrado -> (200, 112)
+OK   2.5.2 capa vertical inteira proporcional -> (101, 180)
+OK   2.5.2 recorte central quadrada em cartao largo -> Rect(left=0, top=219, right=1000, bottom=781)
+OK   2.5.2 recorte central larga no mini quadrado -> Rect(left=280, top=0, right=1000, bottom=720)
+OK   2.5.2 mini player fotinha quadrada fixa -> (56, 14)
+OK   2.5.2 fundo inteira media das bordas -> -8454017
+OK   2.5.3 selo inteiro dentro da area do icone -> true
+OK   2.5.2 vermelho preto padrao e opcoes preservadas -> (vermelho, preto)
+OK   2.5.2 vinho ambar magenta multicolorido opcoes -> true
+OK   2.5.2 fundo preto de verdade -> -16777216
+OK   2.5.2 vermelho sem arco iris escondido -> true
+OK   2.5.2 nenhuma capa esticada no codigo -> true
+OK   2.5.2 download guarda arte inteira proporcional -> true
+OK   2.5.2 inteira com fundo das bordas sem oval -> true
+OK   2.5.2 mini player quadrado independente da grade -> true
+OK   2.12 selo inteiro na engrenagem sem corte -> true
+OK   2.5.2 migracao vermelho preto uma vez temas intactos -> true
+OK   2.5.2 barra inferior e lateral preservadas -> true
+OK   2.5.3 valores antigos de capa ignorados -> [arredondada, cortar, grande, retangular]
+OK   2.5.3 grade baixar capa larga de ponta a ponta -> ThumbSpec(widthDp=0, heightDp=172, radiusDp=12)
+OK   2.5.3 lista baixar miniatura larga fixa -> ThumbSpec(widthDp=152, heightDp=86, radiusDp=12)
+OK   2.5.3 capa sempre recorte central total -> true
+OK   2.5.3 nenhuma opcao de capa na interface -> true
+OK   2.12 grade musicas capa quadrada grande total -> true
+OK   2.11.1 icone opcao 2 sem disco nem anel extra -> true
+OK   2.5.3 selo inteiro acima do lado sem corte -> true
+OK   2.5.3 vermelho preto barras e sem prontos -> true
+OK   2.6.0 cache canal fresco dentro de 10min -> true
+OK   2.6.0 cache canal velho fora de 10min -> false
+OK   2.6.0 cache canal nunca gravado nao e fresco -> false
+OK   2.6.0 cache canal relogio para tras nao e fresco -> false
+OK   2.6.0 cache busca acerta dentro da validade -> 1
+OK   2.6.0 cache busca expira apos validade -> null
+OK   2.6.0 cache busca limitado em entradas -> true
+OK   2.6.0 cache busca mantem mais recentes -> 5
+OK   2.6.2 carregando e neutro, sem arte de exemplo -> LOADING
+OK   2.6.2 capa real vence -> COVER
+OK   2.6.2 sem capa confirmada mostra arte gerada -> NO_COVER
+OK   2.6.2 bitmap em cache ja e capa -> COVER
+OK   2.7.0 meta artista igual album nao repete -> BLXCK
+OK   2.7.0 meta caixa diferente nao repete -> Blxck
+OK   2.7.0 meta diferente mantem os dois -> BLXCK • Anoitecer
+OK   2.7.0 meta album vazio so artista -> BLXCK
+OK   2.7.0 meta artista vazio so album -> Anoitecer
+OK   2.7.0 biblioteca igual nao remonta -> true
+OK   2.7.0 biblioteca com musica nova muda -> false
+OK   2.7.0 biblioteca editada muda -> false
+OK   2.7.0 biblioteca vazia igual -> true
+OK   2.8.0 arredondado raio grande -> 22
+OK   2.8.0 mais quadrado raio pequeno -> 4
+OK   2.8.0 mais quadrado capa quadrada -> 4
+OK   2.8.0 arredondado capa redonda -> 16
+OK   2.8.0 vidro e translucido -> true
+OK   2.8.0 arredondado nao e vidro -> false
+OK   2.8.0 player imersivo difere do classico -> true
+OK   2.8.0 letra limpa prefixo e parenteses -> Agente do Caos
+OK   2.8.0 letra limpa sem artista conhecido -> Agente do Caos
+OK   2.8.0 letra titulo simples intacto -> Anoitecer Cruel
+OK   2.8.0 letra tira feat e colchetes -> Canônico
+OK   2.8.0 letra primeira variante e a limpa -> (Agente do Caos, BLXCK)
+OK   2.8.0 letra variantes sem repetir -> 2
+OK   2.8.0 letra candidato certo casa -> true
+OK   2.8.0 letra candidato com sufixo casa -> true
+OK   2.8.0 letra outro artista nao casa -> false
+OK   2.8.0 letra outra musica nao casa -> false
+OK   2.8.0 letra duracao perto pontua -> 0
+OK   2.8.0 letra sincronizada ganha desconto -> true
+OK   2.8.0 letra duracao longe recusa -> null
+OK   2.8.0 letra cache por titulo estavel -> jys2qytw6s5e
+OK   2.8.0 notas uma por linha -> [Um., Dois., Três.]
+OK   2.8.0 notas tira marcador -> [Um, Dois]
+OK   2.8.0 notas paragrafo vira frases -> [Mudou isto., E aquilo também.]
+OK   2.8.0 notas vazias tem padrao -> [Correções e melhorias.]
+OK   2.8.0 notas no maximo seis -> 6
+OK   2.8.0 sem botao play sobre a capa -> true
+OK   2.12 capa da grade quadrada maior que 118 -> true
+OK   2.8.0 indicador tocando continua discreto -> true
+OK   2.9.0 contornos desligados por padrao -> false
+OK   2.9.0 contornos sobrevivem a normalizacao -> true
+OK   2.9.0 tema guarda contornos -> true
+OK   2.9.0 tema antigo sem campo = sem contornos -> false
+OK   2.9.0 backup guarda contornos -> true
+OK   2.9.0 backup antigo nao reseta contornos -> null
+OK   2.9.0 Baixar por ultimo antes do Pronto -> [Área Baixar, Pronto]
+OK   2.9.0 secao Baixar depois de Restaurar no codigo -> true
+OK   2.9.0 olho mostra e esconde previa -> true
+OK   2.9.0 interruptor contornos na personalizacao -> true
+OK   2.9.0 animacao ligada com escala normal -> true
+OK   2.9.0 animacao desligada no app -> false
+OK   2.9.0 animacao desligada no sistema -> false
+OK   2.9.0 dedupe por id -> [1, 2]
+OK   2.14 dedupe caminho sensivel a caixa mantem os dois -> 2
+OK   2.14 dedupe caminho identico remove copia -> 1
+OK   2.9.0 artista normalizado um grupo -> 3
+OK   2.9.0 artista desconhecido junto -> 2
+OK   2.9.0 ids playlist sem repetir -> [1, 2, 3]
+OK   2.9.0 mosaico capas distintas ate 4 -> [1, 3, 4, 5]
+OK   2.9.0 duplicadas titulo artista duracao 3s -> [[1, 2]]
+OK   2.9.1 paleta existe -> true
+OK   2.9.1 dominante avermelhada -> true
+OK   2.9.1 fundo escuro legivel -> true
+OK   2.9.1 superficie escura legivel -> true
+OK   2.9.1 destaque visivel no escuro -> true
+OK   2.9.1 destaque nao estoura -> true
+OK   2.9.1 capa escura fundo escuro -> true
+OK   2.9.1 capa escura destaque visivel -> true
+OK   2.9.1 capa clara fundo escurecido -> true
+OK   2.9.1 sem pixel opaco sem paleta -> null
+OK   2.9.1 transicao mistura paletas -> true
+OK   2.9.1 blend extremos -> -3662306
+OK   2.9.1 saturacao cor viva -> true
+OK   2.9.1 saturacao cinza -> true
+OK   2.9.1 sem botoes O que e regra/colecao grandes -> true
+OK   2.10.0 ajuda regra/colecao num ? so -> true
+OK   2.9.1 playlists dele primeiro -> true
+OK   2.9.1 cartao regra/colecao compacto -> true
+OK   2.9.1 capa da grade em resolucao maior -> true
+OK   2.9.1 nota do streaming nao estica -> true
+OK   2.9.1 cache de capa por musica -> true
+OK   2.9.1 imersivo usa paleta da capa -> true
+OK   2.9.1 mini player usa paleta da capa -> true
+OK   2.9.2 amigo 2.7.1 recebe aviso da nova -> true
+OK   2.9.2 aviso uma vez por versao -> false
+OK   2.9.2 versao mais nova que adiada avisa -> true
+OK   2.9.2 adiada nao insiste -> false
+OK   2.9.2 ja instalado nao avisa -> false
+OK   2.9.2 upgrade sem prefs novas avisa -> true
+OK   2.9.2 falha nao queima intervalo -> ((false, true), true)
+OK   2.9.2 sem wifi consulta e avisa -> true
+OK   2.9.2 job em qualquer rede -> true
+OK   2.9.2 central guarda aviso disponivel -> true
+OK   2.9.2 falha nao marca checado -> true
+OK   2.9.3 degradê da paleta tem 3 paradas -> 3
+OK   2.9.3 degradê escurece para baixo (legível) -> true
+OK   2.9.3 degradê mantém tom da capa -> true
+OK   2.9.3 rótulo imersivo cores da capa -> Imersivo (cores da capa)
+OK   2.9.3 sem capa esticada no fundo do player -> true
+OK   2.9.3 prévia sem capa esticada -> true
+OK   2.9.3 animações novas existem -> true
+OK   2.9.3 animações respeitam interruptor -> true
+OK   2.9.3 musical ligada usa cor da capa -> -16711936
+OK   2.9.3 musical sem musica/capa volta a cor dele -> -65536
+OK   2.9.3 cor fixa ignora paleta -> -65536
+OK   2.9.3 musical e opcao de cor valida -> musical
+OK   2.9.3 musical na lista de cores -> true
+OK   2.9.3 padrao continua vermelho sem musical -> vermelho
+OK   2.9.3 fonte cartoes com icone -> true
+OK   2.9.3 titulo painel por modo -> true
+OK   2.9.3 chips quebram de linha -> true
+OK   2.9.3 shorts e historico separados -> true
+OK   2.9.3 limpar historico visivel -> true
+OK   2.9.4 android12+ ocioso instala silencioso -> SILENT
+OK   2.9.4 android15 target34 silencioso -> SILENT
+OK   2.9.4 android16 target34 silencioso -> SILENT
+OK   2.9.4 android17 target34 pede confirmacao -> CONFIRM
+OK   2.9.4 android17 target35 silencioso -> SILENT
+OK   2.9.4 android11 pede confirmacao -> CONFIRM
+OK   2.9.4 sem permissao nao instala -> NEED_PERMISSION
+OK   2.9.4 tocando adia automatico -> DEFER_PLAYING
+OK   2.9.4 baixando adia automatico -> DEFER_DOWNLOADING
+OK   2.9.4 adiada nao instala sozinha -> POSTPONED
+OK   2.9.4 mais nova que adiada instala -> SILENT
+OK   2.9.4 manual tocando nao adia -> SILENT
+OK   2.9.4 manual ignora adiada -> SILENT
+OK   2.9.4 manual sem permissao pede permissao -> NEED_PERMISSION
+OK   2.9.4 ja instalado nao reinstala -> UP_TO_DATE
+OK   2.9.4 piso target por android -> [2147483647, 31, 33, 34, 35]
+OK   2.16 texto auto honesto sobre instalar sozinho -> true
+OK   2.9.4 texto atualizado -> true
+OK   2.9.4 sessao sem acao do usuario -> true
+OK   2.9.4 permissao silenciosa no manifesto -> true
+OK   2.9.4 confirmacao pendente tratada -> true
+OK   2.9.4 falha cai para instalador manual -> true
+OK   2.9.4 aviso depois de atualizar -> true
+OK   2.9.4 ocioso retoma ao pausar e fila vazia -> true
+OK   2.10.0 artista-titulo agrupa no canal -> 3
+OK   2.10.0 artista com pipe agrupa no canal -> 2
+OK   2.10.0 artista real de 1 musica preservado -> true
+OK   2.10.0 sem grupo titulo -> true
+OK   2.10.0 capa grupo sem descarte por parent -> true
+OK   2.10.0 cartao grupo altura fixa -> true
+OK   2.10.0 entrada grupo so fade -> true
+OK   2.10.0 presets nao duplicam automaticas -> true
+OK   2.11.0 identidade artista no titulo -> true
+OK   2.11.0 identidade pipe com subtitulo -> true
+OK   2.11.0 candidato de outro canal casa pelo titulo -> true
+OK   2.11.0 candidato pipe casa -> true
+OK   2.11.0 outro artista sem duracao nao casa -> false
+OK   2.11.0 duracao exata prova repost -> true
+OK   2.11.0 duracao longe recusa mesmo artista certo -> false
+OK   2.11.0 sincronizada ganha de simples -> true
+OK   2.11.0 stripNoise tira feat e oficial -> Tema
+OK   2.11.0 legenda srv3 vira lrc -> 10
+OK   2.11.0 legenda lrc sincroniza -> 10
+OK   2.11.0 legenda curta demais recusa -> null
+OK   2.11.0 legenda vtt vira lrc -> 9
+OK   2.11.0 legenda manual pt preferida -> c
+OK   2.11.0 toque resolve exibido -> 2
+OK   2.11.0 toque fila e a exibida -> [1, 2, 3, 4]
+OK   2.11.0 toque em lista filtrada -> 2
+OK   2.11.0 toque fora da lista nao toca nada -> null
+OK   2.11.0 falha avanca em ordem -> 4
+OK   2.11.0 falha no fim para -> null
+OK   2.11.0 falhas seguidas param -> null
+OK   2.16.1 primeira falha tenta de novo -> true
+OK   2.16.1 segunda falha tenta de novo -> true
+OK   2.16.1 esgotou tentativas pula -> false
+OK   2.16.1 pausado nao tenta sozinho -> false
+OK   2.16.1 espera curta crescente -> true
+OK   2.16.1 erro no meio retoma da posicao -> 60000
+OK   2.16.1 erro no preparo recomeça -> 0
+OK   2.16.1 erro colado no fim recomeça -> 0
+OK   2.16.1 tocou alem da falha zera contador -> true
+OK   2.16.1 falhando no mesmo ponto nao zera -> false
+OK   2.11.0 musical ativa com paleta -> true
+OK   2.11.0 baixar segue paleta nao cor propria velha -> -13391105
+OK   2.11.0 baixar claro segue paleta nao ambar -> -13391105
+OK   2.11.0 sem paleta volta cor escolhida -> false
+OK   2.12 foto alfa opacidade -> [0, 153, 255, 255]
+OK   2.12 veu cresce com opacidade legibilidade -> true
+OK   2.12 holofote borda cresce com opacidade -> true
+OK   2.12 id foto sanitizado -> wp_abc-123
+OK   2.12 foto reduz mantendo proporcao -> (1440, 720)
+OK   2.12 foto pequena nao amplia -> (800, 600)
+OK   2.12 amostra potencia de dois -> 2
+OK   2.12 aparencia foto normalizada -> [true, 100, true, false]
+OK   2.12 aparencia padrao sem foto batida ligada -> (false, true)
+OK   2.12 secao fundo antes cartoes baixar por ultimo -> true
+OK   2.12 tema guarda foto opacidade holofote batida -> [wp_tema, 45, true, false]
+OK   2.12 tema antigo sem foto cai no padrao -> [false, 60, false, true]
+OK   2.12 backup guarda foto e bytes -> [wp_backup, 70, true, false, QUJD]
+OK   2.12 backup antigo nao reseta foto nem batida -> [null, null, null, true]
+OK   2.20 grave forte vira batida -> true
+OK   2.20 batida apaga depois do golpe -> true
+OK   2.20 silencio continua baixo -> true
+OK   2.12 envelope pico alto vale alto -> true
+OK   2.12 energia na posicao interpola -> true
+OK   2.12 suavizacao ataque rapido queda lenta -> true
+OK   2.12 barras centro mais alto que bordas -> true
+OK   2.12 visual so tocando visivel opcao animacoes -> [true, false, false, false, false]
+OK   2.12 onda visualizer silencio zero -> 0.0
+OK   2.12 onda visualizer forte alto -> true
+OK   2.12 presets novos sem perder antigos -> true
+OK   2.12 preset rock graves e agudos sobem -> true
+OK   2.12 ganhos reamostram para outra banda -> [1.0, 0.5, 0.0, -0.5, -1.0]
+OK   2.12 rotulos frequencia e db -> [60, 910, 3,6k, 14k, +7,5 dB, -15 dB]
+OK   2.12 ganhos manuais csv ida e volta -> [0.5, -0.25, 1.0]
+OK   2.12 aleatorio mantem atual e historico embaralha proximas -> true
+OK   2.12 desligar aleatorio restaura ordem original -> [1, 2, 3, 4, 5, 6]
+OK   2.12 repetir tudo reembaralha sem repetir a ultima -> true
+OK   2.12 proxima da fila e a exibida -> [2, null, 0]
+OK   2.15 anterior volta e gira na primeira -> [2, 0, 5, 0, null, null]
+OK   2.15 anterior no aleatorio e a que tocou antes -> true
+OK   2.12 limpar fila mantem atual e historico -> ([1, 2, 3], 2)
+OK   2.12 mover proxima nao move atual nem passa dela -> true
+OK   2.12 remover da fila nao remove atual -> true
+OK   2.12 menu grupos ordem logica sem duplicar -> true
+OK   2.20 novidades em no maximo 6 linhas curtas -> true
+OK   2.20 parte do espaco -> [0.0, 0.5, 1.0]
+OK   2.12 topo sem saudacao sem ver tudo sem barra inferior -> true
+OK   2.12 engrenagem abre menu icone so anima -> true
+OK   2.13 fila em folha Lark sem ListView reciclada -> true
+OK   2.13 fila sem chip truncado nem FECHAR amarelo -> true
+OK   2.13 escolha (timer/crossfade) em folha Lark -> true
+OK   2.13 equalizador em folha Lark -> true
+OK   2.13 letra em folha Lark -> true
+OK   2.13 sem amarelo legado no accent do sistema -> true
+OK   2.13 capa cabe na tela sem virar faixa -> true
+OK   2.13 sem contorno colorido ao redor da capa -> true
+OK   2.13 troca de capa sem deslize fantasma -> true
+OK   2.13.1 paleta nao reconstrói A seguir (saiu) -> true
+OK   2.13.1 barra velocidade/volume saiu do player -> true
+OK   2.13 sem toast de velocidade sobre a lista -> true
+OK   2.13 sem trecho de letra poluindo o player -> true
+OK   2.13 confirmacao destrutiva em folha -> true
+OK   2.13 haptic leve nos controles -> true
+OK   2.13 ficha completa preserva todas as acoes -> [play_next, add_queue, favorite, add_playlist, add_collection, remove_collection, lyrics, edit, share, ringtone, open_video, copy_link, delete]
+OK   2.13 ficha sem video nem colecao nao inventa acao -> [play_next, add_queue, favorite, add_playlist, add_collection, edit, ringtone, delete]
+OK   2.13 ficha excluir sempre por ultimo -> delete
+OK   2.13 detalhes grade sem campo vazio -> [Duração, Tamanho, Formato, Qualidade, Pasta, Canal de origem, Baixada em, Vezes ouvida]
+OK   2.13 detalhes uma vez no singular -> 1 vez
+OK   2.13 detalhes sem registro nao vira parede -> [Duração, Vezes ouvida]
+OK   2.13 rotulos configuracoes player -> true
+OK   2.13 ajuda velocidade existe -> true
+OK   2.13 engrenagem no player abre configuracoes -> true
+OK   2.13 ficha folha nova sem estrelinhas -> true
+OK   2.13.1 celula grade altura fixa 2 linhas titulo -> true
+OK   2.20 grade em pe, deitada e em tela grande -> [2, 2, 2, 4, 4]
+OK   2.20 grade deitada cabe a capa inteira -> [5, 6]
+OK   2.20 tarja preta da miniatura sai -> Rect(left=0, top=46, right=480, bottom=314)
+OK   2.20 arte sem tarja fica inteira -> null
+OK   2.20 arte escura so de um lado nao e cortada -> null
+OK   2.13.1 capa grade quadrada com padding -> true
+OK   2.13.1 player sem barra nem A seguir -> true
+OK   2.13.1 folha sem translacao fantasma e com rede -> true
+OK   2.13.1 fila nao reconstroi no meio do toque -> true
+OK   2.14 duracao zero nao some da biblioteca -> null
+OK   2.14 is_music zero com mime audio fica -> null
+OK   2.14 nao-audio sai -> nao-musica
+OK   2.14 som curtissimo conhecido sai -> curta
+OK   2.14 busca sem acento acha -> true
+OK   2.14 busca por pasta/canal acha -> true
+OK   2.14 busca vazia mostra tudo -> true
+OK   2.14 dedupe descartada nao envenena caminho -> [1, 2]
+OK   2.14 sameLibrary ve mudanca de pasta -> false
+OK   2.14 grupos conservam todas as musicas -> 3
+OK   2.14 timer 14 min nao marca desligado -> -1
+OK   2.14 timer desligado marca desligado -> 0
+OK   2.14 timer 30 marca 30 -> 2
+OK   2.14 backup json estranho rejeitado -> null
+OK   2.14 backup vazio rejeitado -> null
+OK   batida FFT senoide no bin certo -> 32
+OK   batida espectro grave nos graves -> true
+OK   batida espectro agudo nos agudos -> true
+OK   batida espectro silencio zero -> true
+OK   batida bordas log crescentes -> true
+OK   batida espectro normalizado 0..1 -> true
+OK   batida espectro forte maior que fraco -> true
+OK   batida espectro agudo visivel -> true
+OK   batida FFT visualizer grave a esquerda -> true
+OK   batida FFT visualizer silencio zero -> true
+OK   batida FFT visualizer agudo a direita -> true
+OK   batida sintetizado graves maiores -> true
+OK   batida sintetizado nao e uniforme -> true
+OK   batida sintetizado varia no tempo -> true
+OK   batida fluxo empurra graves -> true
+OK   batida sintetizado silencio baixo variado -> true
+OK   batida sintetizado deterministico -> true
+OK   batida ataque rapido graves -> true
+OK   batida queda macia nao despenca -> true
+OK   batida suavizacao estavel no alvo -> true
+OK   batida picos caem e acompanham -> true
+OK   batida repouso baixo e variado -> true
+OK   batida onda suave pontas assentadas -> true
+OK   batida anel emenda continua -> true
+OK   batida pacote reconhecido -> true
+OK   batida pacote envelope preservado -> true
+OK   batida pacote energia na posicao -> true
+OK   batida pacote espectro na posicao -> true
+OK   batida pacote espectro interpola quadros -> true
+OK   batida legado nao e pacote -> true
+OK   batida pacote vazio vira envelope -> true
+OK   batida fonte usa espectro guardado -> true
+OK   batida fonte legado sintetiza variado -> true
+OK   batida fonte sem dado pulsa estimado -> true
+OK   batida FFT erro repetido cai para reserva -> [true, false, false, true, true]
+OK   batida reamostra bandas -> true
+OK   batida grupos graves agudos -> true
+OK   batida fluxo so na subida -> true
+OK   motion voo comeca no cartao -> MotionRect(left=20.0, top=300.0, right=220.0, bottom=500.0)
+OK   motion voo pousa na capa grande -> MotionRect(left=40.0, top=120.0, right=1040.0, bottom=1120.0)
+OK   motion voo meio do caminho -> MotionRect(left=30.0, top=210.0, right=630.0, bottom=810.0)
+OK   motion voo fracao limitada -> MotionRect(left=40.0, top=120.0, right=1040.0, bottom=1120.0)
+OK   motion retangulo quadrado continua quadrado -> true
+OK   motion raio interpola -> 60.0
+OK   motion raio nunca passa metade do lado -> 100.0
+OK   motion visivel inteiro -> 1.0
+OK   motion visivel metade -> 0.5
+OK   motion fora da tela invisivel -> 0.0
+OK   motion curva emphasized extremos -> (0.0, 1.0)
+OK   motion curva emphasized monotonica -> true
+OK   motion curva exit extremos -> (0.0, 1.0)
+OK   motion curva exit monotonica -> true
+OK   motion curva standard extremos -> (0.0, 1.0)
+OK   motion curva standard monotonica -> true
+OK   motion entrada sai rapido e assenta -> true
+OK   motion saida acelera no fim -> true
+OK   motion musicas para baixar direita -> 1
+OK   motion baixar para musicas esquerda -> -1
+OK   motion baixar para playlists direita -> 1
+OK   motion artistas para playlists esquerda -> -1
+OK   motion mesma aba sem deslize -> (0, 0)
+OK   motion aba longe desliza mais -> true
+OK   motion volta para o cartao visivel -> MotionRect(left=20.0, top=300.0, right=220.0, bottom=500.0)
+OK   motion origem fora da tela encolhe pro mini -> MotionRect(left=60.0, top=2200.0, right=210.0, bottom=2350.0)
+OK   motion trocou de musica encolhe pro mini -> MotionRect(left=60.0, top=2200.0, right=210.0, bottom=2350.0)
+OK   motion sem mini volta pra origem -> MotionRect(left=20.0, top=300.0, right=220.0, bottom=500.0)
+OK   motion sem destino nenhum -> null
+OK   motion mini previsto quadrado embaixo -> true
+OK   motion cascata com teto -> 280
+OK   motion player entra 380-450ms -> true
+OK   motion interruptor e escala do sistema -> true
+OK   motion player em gaveta com arraste -> true
+OK   motion sem a antiga escala da moldura -> true
+OK   motion folha sobe com veu proprio -> true
+OK   motion tocar cartao toca e abre a gaveta -> true
+OK   motion mini nao reinicia -> true
+OK   motion baixar secao propria -> true
+OK   2.15.2 pausar carregando cancela intencao -> false
+OK   2.15.2 apertar de novo renova intencao -> true
+OK   2.15.2 icone pause tocando -> true
+OK   2.15.2 icone pause carregando com intencao -> true
+OK   2.15.2 icone play carregando pausado -> false
+OK   2.15.2 icone play parado -> false
+OK   2.15.2 stream proxima no fim sem repetir para -> -1
+OK   2.15.2 stream fim pausa o player de verdade -> true
+OK   2.15.2 stream pausar carregando nao ignora -> true
+OK   2.15.2 stream preparado sem intencao fica pausado -> true
+OK   2.15.2 falha terminal limpa preparo -> true
+OK   2.15.2 tocar a seguir cancela crossfade -> true
+OK   2.15.2 repetir cancela crossfade -> true
+OK   2.15.2 fim da fila pausa o som de verdade -> true
+OK   2.16 crossfade nao roda apos transicao no tick -> false
+OK   2.16 crossfade nao roda com player antigo -> false
+OK   2.16 crossfade nao roda preparando -> false
+OK   2.16 crossfade roda normal -> true
+OK   2.16 pular silencio curto pula -> true
+OK   2.16 outro quieto longo nao corta -> false
+OK   2.16 fim prematuro detectado -> true
+OK   2.16 fim natural nao eh prematuro -> false
+OK   2.16 autobackup candidatos guren multi sol -> [guren-player-backup.json, multi-play-backup.json, sol-player-backup.json]
+OK   2.16 ficha remover playlist so dentro dela -> true
+OK   2.16 ficha sem remover playlist fora dela -> false
+OK   2.16 tick guarda transicao antes do crossfade -> true
+OK   2.16 restauracao nao apaga estado com biblioteca vazia -> true
+OK   2.16 player restaura apos morte do processo -> true
+OK   2.16 primeiro uso sem canal herdado -> true
+OK   2.16 fone controla streaming aberto -> true
+OK   2.16.1 falha transitoria tenta sem pular -> true
+OK   2.16.1 escolha explicita cancela retry -> true
+OK   2.16.1 player antigo sem listeners -> true
+OK   2.16.1 streaming tenta de novo re-resolvendo -> true
+OK   2.16.2 backup json estranho invalido -> null
+OK   2.16.2 notificacao roteia streaming -> true
+OK   2.16.2 streaming comandos idempotentes -> true
+OK   2.16.2 pausa nao vira cancelamento -> true
+OK   2.16.2 retry http transitorio -> true
+OK   2.16.2 sem espaco nao e falha de rede -> true
+OK   2.16.2 cursor nulo nao apaga referencias -> true
+OK   2.16.2 apk ilegivel preserva ready -> true
+OK   2.16.3 outro app na frente = gaveta silenciosa -> QUIET_DRAWER
+OK   2.16.3 tocando/baixando = gaveta silenciosa -> QUIET_DRAWER
+OK   2.16.3 ja avisado nesta versao nao insiste -> QUIET_DRAWER
+OK   2.16.3 dentro do app ocioso mostra dialogo -> IN_APP_DIALOG
+OK   2.16.3 confirmacao espera o app abrir -> false
+OK   2.16.3 confirmacao com app na frente abre -> true
+OK   2.16.3 importancia silenciosa nao espia -> true
+OK   2.16.3 canal antigo high apagado, novo low -> true
+OK   2.16.3 video novo silencioso -> true
+TODOS OS TESTES PASSARAM

@@ -1,0 +1,642 @@
+baixando libs/NewPipeExtractor-v0.27.1.jar
+baixando libs/nanojson.jar
+baixando libs/jsoup-1.24.1.jar
+baixando libs/jsr305-3.0.2.jar
+baixando libs/protobuf-javalite-4.36.2.jar
+baixando libs/rhino-1.8.1.jar
+baixando libs/rhino-engine-1.8.1.jar
+baixando libs/desugar_jdk_libs_nio-2.1.5.jar
+baixando libs/asm-9.7.1.jar
+baixando libs/desugar_jdk_libs_configuration_nio-2.1.5.jar
+== 0. patch Stream.toList do extractor (bug NPE do D8 no desugaring) ==
+patched Stream.toList calls: 2
+== 1. aapt2 compile (recursos) ==
+== 2. aapt2 link (APK + R.java) ==
+== 3. kotlinc (fontes + R.java) ==
+app/src/main/java/com/sol/player/AppThemes.kt:147:13: warning: variable 'palette' is never used
+        val palette = SolTheme.paletteById(s.paletteId)
+            ^
+app/src/main/java/com/sol/player/Appearance.kt:263:27: warning: parameter 'theme' is never used
+    fun themeAfterFailure(theme: String): String =
+                          ^
+app/src/main/java/com/sol/player/Appearance.kt:275:9: warning: parameter 'download' is never used
+        download: DownloadAppearance
+        ^
+app/src/main/java/com/sol/player/AppearanceUi.kt:624:29: warning: parameter 'onToggle' is never used
+        activity: Activity, onToggle: () -> Unit
+                            ^
+app/src/main/java/com/sol/player/BeatVisualizer.kt:923:47: warning: elvis operator (?:) always returns the left operand of non-nullable type Float
+                            fallback.energy() ?: 0f
+                                              ^
+app/src/main/java/com/sol/player/CoverFill.kt:129:9: warning: parameter 'fillMode' is never used
+        fillMode: String
+        ^
+app/src/main/java/com/sol/player/CoverFill.kt:152:9: warning: parameter 'fillMode' is never used
+        fillMode: String,
+        ^
+app/src/main/java/com/sol/player/CoverFill.kt:153:9: warning: parameter 'forceCrop' is never used
+        forceCrop: Boolean = false
+        ^
+app/src/main/java/com/sol/player/DownloadActivity.kt:1386:48: warning: parameter 'parent' is never used
+            position: Int, convertView: View?, parent: ViewGroup?
+                                               ^
+app/src/main/java/com/sol/player/DownloadActivity.kt:1579:39: warning: unnecessary safe call on a non-null receiver of type PendingDownload?
+                    queueState.current?.isAudio == isAudio
+                                      ^
+app/src/main/java/com/sol/player/DownloadLinks.kt:697:9: warning: variable 'singleChannel' is never used
+    val singleChannel = rows.map { it.channel.id }.distinct()
+        ^
+app/src/main/java/com/sol/player/DownloadService.kt:469:50: warning: variable 'pending' initializer is redundant
+            var pending: List<PendingDownload> = emptyList()
+                                                 ^
+app/src/main/java/com/sol/player/DownloadService.kt:610:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/DownloadService.kt:616:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/DownloadService.kt:803:25: warning: elvis operator (?:) always returns the left operand of non-nullable type Map<String, Long>?
+            return (map ?: emptyMap())[videoId] ?: 0L
+                        ^
+app/src/main/java/com/sol/player/GroupAdapter.kt:227:21: warning: parameter 'size' is never used
+        song: Song, size: Int, key: String, group: GroupItem
+                    ^
+app/src/main/java/com/sol/player/MainActivity.kt:716:27: warning: 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+            else -> super.onBackPressed()
+                          ^
+app/src/main/java/com/sol/player/MainBackup.kt:526:18: warning: name shadowed: cursor
+    cursor.use { cursor ->
+                 ^
+app/src/main/java/com/sol/player/MainSongActions.kt:141:5: warning: parameter 'request' is never used
+    request: SongEditor.EditRequest,
+    ^
+app/src/main/java/com/sol/player/MainSongActions.kt:433:46: warning: variable 'copied' initializer is redundant
+                                var copied = false
+                                             ^
+app/src/main/java/com/sol/player/MediaSessionManager.kt:80:30: warning: 'FLAG_HANDLES_MEDIA_BUTTONS: Int' is deprecated. Deprecated in Java
+                MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
+                             ^
+app/src/main/java/com/sol/player/MediaSessionManager.kt:81:34: warning: 'FLAG_HANDLES_TRANSPORT_CONTROLS: Int' is deprecated. Deprecated in Java
+                    MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+                                 ^
+app/src/main/java/com/sol/player/Models.kt:438:51: warning: parameter 'audioLocale' is never used
+fun isUndesiredAudioTrack(audioTrackType: String, audioLocale: String): Boolean {
+                                                  ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:871:35: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+                    val url = sub.url?.takeIf {
+                                  ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:903:26: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+        val url = stream.url ?: return null
+                         ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:929:26: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+        val url = stream.url ?: return null
+                         ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:941:38: warning: 'isVideoOnly: Boolean' is deprecated. Deprecated in Java
+            muxed = muxed && !stream.isVideoOnly,
+                                     ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:502:18: warning: 'setPriority(Int): Notification.Builder!' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                 ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:502:43: warning: 'PRIORITY_LOW: Int' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                                          ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:505:18: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+                .addAction(
+                 ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:119:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:123:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:127:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:131:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/Notifications.kt:726:18: warning: 'setPriority(Int): Notification.Builder!' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                 ^
+app/src/main/java/com/sol/player/Notifications.kt:726:43: warning: 'PRIORITY_LOW: Int' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                                          ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:1188:32: warning: parameter 'bitmap' is never used
+    private fun applyCoverGlow(bitmap: Bitmap?) {
+                               ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:1748:35: warning: parameter 'song' is never used
+    private fun renderLyricsInner(song: Song, raw: String?) {
+                                  ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:2154:32: warning: variable 'needsConsent' initializer is redundant
+            var needsConsent = false
+                               ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:2155:27: warning: variable 'deleted' initializer is redundant
+            var deleted = false
+                          ^
+app/src/main/java/com/sol/player/PlayerSheets.kt:266:44: warning: 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                                           ^
+app/src/main/java/com/sol/player/SettingsUi.kt:789:44: warning: 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                                           ^
+app/src/main/java/com/sol/player/SongEditor.kt:498:27: warning: parameter 'velocityY' is never used
+        velocityX: Float, velocityY: Float,
+                          ^
+app/src/main/java/com/sol/player/Theme.kt:339:9: warning: parameter 'soft' is never used
+        soft: Int = accentSoft,
+        ^
+app/src/main/java/com/sol/player/Theme.kt:340:9: warning: parameter 'deep' is never used
+        deep: Int = accentDeep
+        ^
+app/src/main/java/com/sol/player/Theme.kt:394:9: warning: parameter 'context' is never used
+        context: Context, accentColor: Int, bgColor: Int, surfaceColor: Int
+        ^
+app/src/main/java/com/sol/player/Theme.kt:477:9: warning: parameter 'forceCrop' is never used
+        forceCrop: Boolean = false
+        ^
+app/src/main/java/com/sol/player/Theme.kt:703:9: warning: parameter 'soft' is never used
+        soft: Int, main: Int, deep: Int
+        ^
+app/src/main/java/com/sol/player/Theme.kt:703:31: warning: parameter 'deep' is never used
+        soft: Int, main: Int, deep: Int
+                              ^
+app/src/main/java/com/sol/player/UpdateChecker.kt:230:12: warning: 'getter for allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java
+        cm.allNetworks.firstOrNull { network ->
+           ^
+== 4. d8 (dex com desugaring de core library) ==
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/RhinoOperation.class:
+Type `jdk.dynalink.Operation` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.RhinoOperation`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoCompiledScript.class:
+Type `javax.script.CompiledScript` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoCompiledScript`
+Warning in libs/desugar_jdk_libs_nio-2.1.5.jar:sun/nio/fs/NativeBuffers$1.class:
+Type `jdk.internal.misc.TerminatingThreadLocal` was not found, it is required for default or static interface methods desugaring of `sun.nio.fs.NativeBuffers$1`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/NativeArrayLinker.class:
+Type `jdk.dynalink.linker.TypeBasedGuardingDynamicLinker` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.NativeArrayLinker`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/DefaultLinker.class:
+Type `jdk.dynalink.linker.GuardingDynamicLinker` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.DefaultLinker`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.AbstractScriptEngine` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.Compilable` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.Invocable` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/RhinoNamespace.class:
+Type `jdk.dynalink.Namespace` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.RhinoNamespace`
+Warning in libs/desugar_jdk_libs_configuration_nio-2.1.5.jar:java/nio/file/attribute/FileAttributeConversions$2.class:
+Type `j$.nio.file.attribute.FileAttribute` was not found, it is required for default or static interface methods desugaring of `java.nio.file.attribute.FileAttributeConversions$2`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngineFactory.class:
+Type `javax.script.ScriptEngineFactory` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngineFactory`
+Warning in libs/desugar_jdk_libs_nio-2.1.5.jar:sun/nio/ch/FileChannelImpl$1.class:
+Type `jdk.internal.misc.JavaNioAccess$BufferPool` was not found, it is required for default or static interface methods desugaring of `sun.nio.ch.FileChannelImpl$1`
+== 5. empacotar classes*.dex + libs nativas do LAME ==
+dex adicionado: classes.dex 11298604
+lib adicionada: arm64-v8a
+lib adicionada: armeabi-v7a
+== 6. keystore debug (se nao existir) ==
+== 7. zipalign + apksigner ==
+== 8. verificacao ==
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+-rw-r--r-- 1 runner runner 5.1M Jan  2 15:56 Multiplayer-2.20.2.apk
+b357bcc2b1014383ba73ad3ae126e386d4e4a2616423d1396dead7edd332b33a  Multiplayer-2.20.2.apk
+package: name='com.multiplayer.app' versionCode='79' versionName='2.20.2' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'26'
+targetSdkVersion:'34'
+uses-permission: name='android.permission.READ_MEDIA_AUDIO'
+uses-permission: name='android.permission.READ_MEDIA_VIDEO'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.WRITE_SETTINGS'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+Archive:  Multiplayer-2.20.2.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     8876  1980-01-01 00:00   AndroidManifest.xml
+     1000  1980-01-01 00:00   res/anim/motion_dialog_enter.xml
+     1000  1980-01-01 00:00   res/anim/motion_dialog_exit.xml
+     1224  1980-01-01 00:00   res/animator/press_scale.xml
+      464  1980-01-01 00:00   res/color/tab_text_color.xml
+     1036  1980-01-01 00:00   res/drawable/bg_gradient.xml
+      600  1980-01-01 00:00   res/drawable/card_bg.xml
+      644  1980-01-01 00:00   res/drawable/cover_bg.xml
+      644  1980-01-01 00:00   res/drawable/cover_bg_large.xml
+      484  1980-01-01 00:00   res/drawable/dialog_bg.xml
+      644  1980-01-01 00:00   res/drawable/download_bg.xml
+      372  1980-01-01 00:00   res/drawable/eq_backdrop.xml
+      668  1980-01-01 00:00   res/drawable/ic_album.xml
+      640  1980-01-01 00:00   res/drawable/ic_artist.xml
+      612  1980-01-01 00:00   res/drawable/ic_back.xml
+      628  1980-01-01 00:00   res/drawable/ic_beat.xml
+      740  1980-01-01 00:00   res/drawable/ic_bell.xml
+      592  1980-01-01 00:00   res/drawable/ic_check.xml
+      588  1980-01-01 00:00   res/drawable/ic_chevron_right.xml
+      648  1980-01-01 00:00   res/drawable/ic_close.xml
+      680  1980-01-01 00:00   res/drawable/ic_crossfade.xml
+      592  1980-01-01 00:00   res/drawable/ic_download.xml
+      592  1980-01-01 00:00   res/drawable/ic_download_small.xml
+      716  1980-01-01 00:00   res/drawable/ic_edit.xml
+      624  1980-01-01 00:00   res/drawable/ic_equalizer.xml
+      724  1980-01-01 00:00   res/drawable/ic_eye.xml
+      868  1980-01-01 00:00   res/drawable/ic_eye_off.xml
+      628  1980-01-01 00:00   res/drawable/ic_folder.xml
+      812  1980-01-01 00:00   res/drawable/ic_heart.xml
+      728  1980-01-01 00:00   res/drawable/ic_heart_filled.xml
+      652  1980-01-01 00:00   res/drawable/ic_history.xml
+      648  1980-01-01 00:00   res/drawable/ic_info.xml
+      652  1980-01-01 00:00   res/drawable/ic_launcher_background.xml
+      808  1980-01-01 00:00   res/drawable/ic_link.xml
+      708  1980-01-01 00:00   res/drawable/ic_lyrics.xml
+      584  1980-01-01 00:00   res/drawable/ic_music_note.xml
+      580  1980-01-01 00:00   res/drawable/ic_next.xml
+     1020  1980-01-01 00:00   res/drawable/ic_palette.xml
+      576  1980-01-01 00:00   res/drawable/ic_pause.xml
+      564  1980-01-01 00:00   res/drawable/ic_play.xml
+      608  1980-01-01 00:00   res/drawable/ic_playlist.xml
+      584  1980-01-01 00:00   res/drawable/ic_plus.xml
+      580  1980-01-01 00:00   res/drawable/ic_prev.xml
+      608  1980-01-01 00:00   res/drawable/ic_queue.xml
+      616  1980-01-01 00:00   res/drawable/ic_repeat.xml
+      644  1980-01-01 00:00   res/drawable/ic_repeat_one.xml
+      692  1980-01-01 00:00   res/drawable/ic_search.xml
+     1448  1980-01-01 00:00   res/drawable/ic_settings.xml
+      980  1980-01-01 00:00   res/drawable/ic_share.xml
+      728  1980-01-01 00:00   res/drawable/ic_shuffle.xml
+      696  1980-01-01 00:00   res/drawable/ic_sparkles.xml
+      692  1980-01-01 00:00   res/drawable/ic_speed.xml
+      628  1980-01-01 00:00   res/drawable/ic_timer.xml
+      632  1980-01-01 00:00   res/drawable/ic_trash.xml
+      684  1980-01-01 00:00   res/drawable/ic_update.xml
+      632  1980-01-01 00:00   res/drawable/ic_volume.xml
+      812  1980-01-01 00:00   res/drawable/ic_youtube.xml
+      484  1980-01-01 00:00   res/drawable/icon_circle_bg.xml
+      600  1980-01-01 00:00   res/drawable/mini_player_bg.xml
+      532  1980-01-01 00:00   res/drawable/play_button_bg.xml
+     1388  1980-01-01 00:00   res/drawable/progress_bar.xml
+      484  1980-01-01 00:00   res/drawable/search_bg.xml
+     1388  1980-01-01 00:00   res/drawable/seekbar_progress.xml
+      628  1980-01-01 00:00   res/drawable/seekbar_thumb.xml
+      592  1980-01-01 00:00   res/drawable/tab_bg.xml
+      484  1980-01-01 00:00   res/drawable/tab_bg_normal.xml
+      644  1980-01-01 00:00   res/drawable/tab_bg_selected.xml
+      644  1980-01-01 00:00   res/drawable/widget_bg.xml
+   182448  1980-01-01 00:00   res/drawable-nodpi-v4/ic_app_icon.png
+    92280  1980-01-01 00:00   res/drawable-nodpi-v4/ic_launcher_foreground.png
+    11696  1980-01-01 00:00   res/drawable-nodpi-v4/ic_launcher_monochrome.png
+    10152  1980-01-01 00:00   res/layout/activity_main.xml
+     7360  1980-01-01 00:00   res/layout/activity_player.xml
+     1808  1980-01-01 00:00   res/layout/item_group.xml
+     2600  1980-01-01 00:00   res/layout/item_song.xml
+     2908  1980-01-01 00:00   res/layout/item_song_grid.xml
+     2492  1980-01-01 00:00   res/layout/widget_sol.xml
+     3925  1980-01-01 00:00   res/mipmap-mdpi-v4/ic_launcher.png
+     3676  1980-01-01 00:00   res/mipmap-mdpi-v4/ic_launcher_round.png
+     7849  1980-01-01 00:00   res/mipmap-hdpi-v4/ic_launcher.png
+     7258  1980-01-01 00:00   res/mipmap-hdpi-v4/ic_launcher_round.png
+    12912  1980-01-01 00:00   res/mipmap-xhdpi-v4/ic_launcher.png
+    11877  1980-01-01 00:00   res/mipmap-xhdpi-v4/ic_launcher_round.png
+    26386  1980-01-01 00:00   res/mipmap-xxhdpi-v4/ic_launcher.png
+    24068  1980-01-01 00:00   res/mipmap-xxhdpi-v4/ic_launcher_round.png
+    43893  1980-01-01 00:00   res/mipmap-xxxhdpi-v4/ic_launcher.png
+    39976  1980-01-01 00:00   res/mipmap-xxxhdpi-v4/ic_launcher_round.png
+      548  1980-01-01 00:00   res/mipmap-anydpi-v26/ic_launcher.xml
+      548  1980-01-01 00:00   res/mipmap-anydpi-v26/ic_launcher_round.xml
+      720  1980-01-01 00:00   res/xml/backup_rules.xml
+     1284  1980-01-01 00:00   res/xml/data_extraction_rules.xml
+      768  1980-01-01 00:00   res/xml/sol_widget_info.xml
+    16820  1980-01-01 00:00   resources.arsc
+     4000  1980-01-01 00:00   assets/po_token.html
+      385  1980-01-01 00:00   assets/version.json
+ 11298604  2027-01-02 15:56   classes.dex
+   235432  2027-01-02 15:54   lib/arm64-v8a/libandroidlame.so
+   157308  2027-01-02 15:54   lib/armeabi-v7a/libandroidlame.so
+    10024  2027-01-02 15:56   META-INF/ANDROIDD.SF
+     1329  2027-01-02 15:56   META-INF/ANDROIDD.RSA
+     9897  2027-01-02 15:56   META-INF/MANIFEST.MF
+---------                     -------
+ 12289223                     101 files
+BUILD OK: /home/runner/work/musica-/musica-/guren-player/Multiplayer-2.20.2.apk
+== 0. patch Stream.toList do extractor (bug NPE do D8 no desugaring) ==
+patched Stream.toList calls: 2
+== 1. aapt2 compile (recursos) ==
+== 2. aapt2 link (APK + R.java) ==
+== 3. kotlinc (fontes + R.java) ==
+app/src/main/java/com/sol/player/AppThemes.kt:147:13: warning: variable 'palette' is never used
+        val palette = SolTheme.paletteById(s.paletteId)
+            ^
+app/src/main/java/com/sol/player/Appearance.kt:263:27: warning: parameter 'theme' is never used
+    fun themeAfterFailure(theme: String): String =
+                          ^
+app/src/main/java/com/sol/player/Appearance.kt:275:9: warning: parameter 'download' is never used
+        download: DownloadAppearance
+        ^
+app/src/main/java/com/sol/player/AppearanceUi.kt:624:29: warning: parameter 'onToggle' is never used
+        activity: Activity, onToggle: () -> Unit
+                            ^
+app/src/main/java/com/sol/player/BeatVisualizer.kt:923:47: warning: elvis operator (?:) always returns the left operand of non-nullable type Float
+                            fallback.energy() ?: 0f
+                                              ^
+app/src/main/java/com/sol/player/CoverFill.kt:129:9: warning: parameter 'fillMode' is never used
+        fillMode: String
+        ^
+app/src/main/java/com/sol/player/CoverFill.kt:152:9: warning: parameter 'fillMode' is never used
+        fillMode: String,
+        ^
+app/src/main/java/com/sol/player/CoverFill.kt:153:9: warning: parameter 'forceCrop' is never used
+        forceCrop: Boolean = false
+        ^
+app/src/main/java/com/sol/player/DownloadActivity.kt:1386:48: warning: parameter 'parent' is never used
+            position: Int, convertView: View?, parent: ViewGroup?
+                                               ^
+app/src/main/java/com/sol/player/DownloadActivity.kt:1579:39: warning: unnecessary safe call on a non-null receiver of type PendingDownload?
+                    queueState.current?.isAudio == isAudio
+                                      ^
+app/src/main/java/com/sol/player/DownloadLinks.kt:697:9: warning: variable 'singleChannel' is never used
+    val singleChannel = rows.map { it.channel.id }.distinct()
+        ^
+app/src/main/java/com/sol/player/DownloadService.kt:469:50: warning: variable 'pending' initializer is redundant
+            var pending: List<PendingDownload> = emptyList()
+                                                 ^
+app/src/main/java/com/sol/player/DownloadService.kt:610:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/DownloadService.kt:616:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/DownloadService.kt:803:25: warning: elvis operator (?:) always returns the left operand of non-nullable type Map<String, Long>?
+            return (map ?: emptyMap())[videoId] ?: 0L
+                        ^
+app/src/main/java/com/sol/player/GroupAdapter.kt:227:21: warning: parameter 'size' is never used
+        song: Song, size: Int, key: String, group: GroupItem
+                    ^
+app/src/main/java/com/sol/player/MainActivity.kt:716:27: warning: 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+            else -> super.onBackPressed()
+                          ^
+app/src/main/java/com/sol/player/MainBackup.kt:526:18: warning: name shadowed: cursor
+    cursor.use { cursor ->
+                 ^
+app/src/main/java/com/sol/player/MainSongActions.kt:141:5: warning: parameter 'request' is never used
+    request: SongEditor.EditRequest,
+    ^
+app/src/main/java/com/sol/player/MainSongActions.kt:433:46: warning: variable 'copied' initializer is redundant
+                                var copied = false
+                                             ^
+app/src/main/java/com/sol/player/MediaSessionManager.kt:80:30: warning: 'FLAG_HANDLES_MEDIA_BUTTONS: Int' is deprecated. Deprecated in Java
+                MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
+                             ^
+app/src/main/java/com/sol/player/MediaSessionManager.kt:81:34: warning: 'FLAG_HANDLES_TRANSPORT_CONTROLS: Int' is deprecated. Deprecated in Java
+                    MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+                                 ^
+app/src/main/java/com/sol/player/Models.kt:438:51: warning: parameter 'audioLocale' is never used
+fun isUndesiredAudioTrack(audioTrackType: String, audioLocale: String): Boolean {
+                                                  ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:871:35: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+                    val url = sub.url?.takeIf {
+                                  ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:903:26: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+        val url = stream.url ?: return null
+                         ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:929:26: warning: 'getter for url: String?' is deprecated. Deprecated in Java
+        val url = stream.url ?: return null
+                         ^
+app/src/main/java/com/sol/player/NewPipeSupport.kt:941:38: warning: 'isVideoOnly: Boolean' is deprecated. Deprecated in Java
+            muxed = muxed && !stream.isVideoOnly,
+                                     ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:502:18: warning: 'setPriority(Int): Notification.Builder!' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                 ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:502:43: warning: 'PRIORITY_LOW: Int' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                                          ^
+app/src/main/java/com/sol/player/NewVideoChecker.kt:505:18: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+                .addAction(
+                 ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:119:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:123:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:127:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/NotificationHelper.kt:131:14: warning: 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+            .addAction(
+             ^
+app/src/main/java/com/sol/player/Notifications.kt:726:18: warning: 'setPriority(Int): Notification.Builder!' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                 ^
+app/src/main/java/com/sol/player/Notifications.kt:726:43: warning: 'PRIORITY_LOW: Int' is deprecated. Deprecated in Java
+                .setPriority(Notification.PRIORITY_LOW)
+                                          ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:1188:32: warning: parameter 'bitmap' is never used
+    private fun applyCoverGlow(bitmap: Bitmap?) {
+                               ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:1748:35: warning: parameter 'song' is never used
+    private fun renderLyricsInner(song: Song, raw: String?) {
+                                  ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:2154:32: warning: variable 'needsConsent' initializer is redundant
+            var needsConsent = false
+                               ^
+app/src/main/java/com/sol/player/PlayerActivity.kt:2155:27: warning: variable 'deleted' initializer is redundant
+            var deleted = false
+                          ^
+app/src/main/java/com/sol/player/PlayerSheets.kt:266:44: warning: 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                                           ^
+app/src/main/java/com/sol/player/SettingsUi.kt:789:44: warning: 'SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                                           ^
+app/src/main/java/com/sol/player/SongEditor.kt:498:27: warning: parameter 'velocityY' is never used
+        velocityX: Float, velocityY: Float,
+                          ^
+app/src/main/java/com/sol/player/Theme.kt:339:9: warning: parameter 'soft' is never used
+        soft: Int = accentSoft,
+        ^
+app/src/main/java/com/sol/player/Theme.kt:340:9: warning: parameter 'deep' is never used
+        deep: Int = accentDeep
+        ^
+app/src/main/java/com/sol/player/Theme.kt:394:9: warning: parameter 'context' is never used
+        context: Context, accentColor: Int, bgColor: Int, surfaceColor: Int
+        ^
+app/src/main/java/com/sol/player/Theme.kt:477:9: warning: parameter 'forceCrop' is never used
+        forceCrop: Boolean = false
+        ^
+app/src/main/java/com/sol/player/Theme.kt:703:9: warning: parameter 'soft' is never used
+        soft: Int, main: Int, deep: Int
+        ^
+app/src/main/java/com/sol/player/Theme.kt:703:31: warning: parameter 'deep' is never used
+        soft: Int, main: Int, deep: Int
+                              ^
+app/src/main/java/com/sol/player/UpdateChecker.kt:230:12: warning: 'getter for allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java
+        cm.allNetworks.firstOrNull { network ->
+           ^
+== 4. d8 (dex com desugaring de core library) ==
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/RhinoOperation.class:
+Type `jdk.dynalink.Operation` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.RhinoOperation`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoCompiledScript.class:
+Type `javax.script.CompiledScript` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoCompiledScript`
+Warning in libs/desugar_jdk_libs_nio-2.1.5.jar:sun/nio/fs/NativeBuffers$1.class:
+Type `jdk.internal.misc.TerminatingThreadLocal` was not found, it is required for default or static interface methods desugaring of `sun.nio.fs.NativeBuffers$1`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/NativeArrayLinker.class:
+Type `jdk.dynalink.linker.TypeBasedGuardingDynamicLinker` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.NativeArrayLinker`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/DefaultLinker.class:
+Type `jdk.dynalink.linker.GuardingDynamicLinker` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.DefaultLinker`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.AbstractScriptEngine` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.Compilable` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngine.class:
+Type `javax.script.Invocable` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngine`
+Warning in libs/rhino-1.8.1.jar:org/mozilla/javascript/optimizer/RhinoNamespace.class:
+Type `jdk.dynalink.Namespace` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.optimizer.RhinoNamespace`
+Warning in libs/desugar_jdk_libs_configuration_nio-2.1.5.jar:java/nio/file/attribute/FileAttributeConversions$2.class:
+Type `j$.nio.file.attribute.FileAttribute` was not found, it is required for default or static interface methods desugaring of `java.nio.file.attribute.FileAttributeConversions$2`
+Warning in libs/rhino-engine-1.8.1.jar:org/mozilla/javascript/engine/RhinoScriptEngineFactory.class:
+Type `javax.script.ScriptEngineFactory` was not found, it is required for default or static interface methods desugaring of `org.mozilla.javascript.engine.RhinoScriptEngineFactory`
+Warning in libs/desugar_jdk_libs_nio-2.1.5.jar:sun/nio/ch/FileChannelImpl$1.class:
+Type `jdk.internal.misc.JavaNioAccess$BufferPool` was not found, it is required for default or static interface methods desugaring of `sun.nio.ch.FileChannelImpl$1`
+== 5. empacotar classes*.dex + libs nativas do LAME ==
+dex adicionado: classes.dex 11298604
+lib adicionada: arm64-v8a
+lib adicionada: armeabi-v7a
+== 6. keystore debug (se nao existir) ==
+== 7. zipalign + apksigner ==
+== 8. verificacao ==
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+-rw-r--r-- 1 runner runner 5.1M Jan  2 15:58 Multiplayer-TESTE-2.20.2.apk
+107587f20f2529276995b8ab4472fd8445e3916322f80a4a57382ea6fb6e8b81  Multiplayer-TESTE-2.20.2.apk
+package: name='com.multiplayer.app.teste' versionCode='79' versionName='2.20.2' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'26'
+targetSdkVersion:'34'
+uses-permission: name='android.permission.READ_MEDIA_AUDIO'
+uses-permission: name='android.permission.READ_MEDIA_VIDEO'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.WRITE_SETTINGS'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+Archive:  Multiplayer-TESTE-2.20.2.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     8912  1980-01-01 00:00   AndroidManifest.xml
+     1000  1980-01-01 00:00   res/anim/motion_dialog_enter.xml
+     1000  1980-01-01 00:00   res/anim/motion_dialog_exit.xml
+     1224  1980-01-01 00:00   res/animator/press_scale.xml
+      464  1980-01-01 00:00   res/color/tab_text_color.xml
+     1036  1980-01-01 00:00   res/drawable/bg_gradient.xml
+      600  1980-01-01 00:00   res/drawable/card_bg.xml
+      644  1980-01-01 00:00   res/drawable/cover_bg.xml
+      644  1980-01-01 00:00   res/drawable/cover_bg_large.xml
+      484  1980-01-01 00:00   res/drawable/dialog_bg.xml
+      644  1980-01-01 00:00   res/drawable/download_bg.xml
+      372  1980-01-01 00:00   res/drawable/eq_backdrop.xml
+      668  1980-01-01 00:00   res/drawable/ic_album.xml
+      640  1980-01-01 00:00   res/drawable/ic_artist.xml
+      612  1980-01-01 00:00   res/drawable/ic_back.xml
+      628  1980-01-01 00:00   res/drawable/ic_beat.xml
+      740  1980-01-01 00:00   res/drawable/ic_bell.xml
+      592  1980-01-01 00:00   res/drawable/ic_check.xml
+      588  1980-01-01 00:00   res/drawable/ic_chevron_right.xml
+      648  1980-01-01 00:00   res/drawable/ic_close.xml
+      680  1980-01-01 00:00   res/drawable/ic_crossfade.xml
+      592  1980-01-01 00:00   res/drawable/ic_download.xml
+      592  1980-01-01 00:00   res/drawable/ic_download_small.xml
+      716  1980-01-01 00:00   res/drawable/ic_edit.xml
+      624  1980-01-01 00:00   res/drawable/ic_equalizer.xml
+      724  1980-01-01 00:00   res/drawable/ic_eye.xml
+      868  1980-01-01 00:00   res/drawable/ic_eye_off.xml
+      628  1980-01-01 00:00   res/drawable/ic_folder.xml
+      812  1980-01-01 00:00   res/drawable/ic_heart.xml
+      728  1980-01-01 00:00   res/drawable/ic_heart_filled.xml
+      652  1980-01-01 00:00   res/drawable/ic_history.xml
+      648  1980-01-01 00:00   res/drawable/ic_info.xml
+      652  1980-01-01 00:00   res/drawable/ic_launcher_background.xml
+      808  1980-01-01 00:00   res/drawable/ic_link.xml
+      708  1980-01-01 00:00   res/drawable/ic_lyrics.xml
+      584  1980-01-01 00:00   res/drawable/ic_music_note.xml
+      580  1980-01-01 00:00   res/drawable/ic_next.xml
+     1020  1980-01-01 00:00   res/drawable/ic_palette.xml
+      576  1980-01-01 00:00   res/drawable/ic_pause.xml
+      564  1980-01-01 00:00   res/drawable/ic_play.xml
+      608  1980-01-01 00:00   res/drawable/ic_playlist.xml
+      584  1980-01-01 00:00   res/drawable/ic_plus.xml
+      580  1980-01-01 00:00   res/drawable/ic_prev.xml
+      608  1980-01-01 00:00   res/drawable/ic_queue.xml
+      616  1980-01-01 00:00   res/drawable/ic_repeat.xml
+      644  1980-01-01 00:00   res/drawable/ic_repeat_one.xml
+      692  1980-01-01 00:00   res/drawable/ic_search.xml
+     1448  1980-01-01 00:00   res/drawable/ic_settings.xml
+      980  1980-01-01 00:00   res/drawable/ic_share.xml
+      728  1980-01-01 00:00   res/drawable/ic_shuffle.xml
+      696  1980-01-01 00:00   res/drawable/ic_sparkles.xml
+      692  1980-01-01 00:00   res/drawable/ic_speed.xml
+      628  1980-01-01 00:00   res/drawable/ic_timer.xml
+      632  1980-01-01 00:00   res/drawable/ic_trash.xml
+      684  1980-01-01 00:00   res/drawable/ic_update.xml
+      632  1980-01-01 00:00   res/drawable/ic_volume.xml
+      812  1980-01-01 00:00   res/drawable/ic_youtube.xml
+      484  1980-01-01 00:00   res/drawable/icon_circle_bg.xml
+      600  1980-01-01 00:00   res/drawable/mini_player_bg.xml
+      532  1980-01-01 00:00   res/drawable/play_button_bg.xml
+     1388  1980-01-01 00:00   res/drawable/progress_bar.xml
+      484  1980-01-01 00:00   res/drawable/search_bg.xml
+     1388  1980-01-01 00:00   res/drawable/seekbar_progress.xml
+      628  1980-01-01 00:00   res/drawable/seekbar_thumb.xml
+      592  1980-01-01 00:00   res/drawable/tab_bg.xml
+      484  1980-01-01 00:00   res/drawable/tab_bg_normal.xml
+      644  1980-01-01 00:00   res/drawable/tab_bg_selected.xml
+      644  1980-01-01 00:00   res/drawable/widget_bg.xml
+   182448  1980-01-01 00:00   res/drawable-nodpi-v4/ic_app_icon.png
+    92280  1980-01-01 00:00   res/drawable-nodpi-v4/ic_launcher_foreground.png
+    11696  1980-01-01 00:00   res/drawable-nodpi-v4/ic_launcher_monochrome.png
+    10152  1980-01-01 00:00   res/layout/activity_main.xml
+     7360  1980-01-01 00:00   res/layout/activity_player.xml
+     1808  1980-01-01 00:00   res/layout/item_group.xml
+     2600  1980-01-01 00:00   res/layout/item_song.xml
+     2908  1980-01-01 00:00   res/layout/item_song_grid.xml
+     2492  1980-01-01 00:00   res/layout/widget_sol.xml
+     3925  1980-01-01 00:00   res/mipmap-mdpi-v4/ic_launcher.png
+     3676  1980-01-01 00:00   res/mipmap-mdpi-v4/ic_launcher_round.png
+     7849  1980-01-01 00:00   res/mipmap-hdpi-v4/ic_launcher.png
+     7258  1980-01-01 00:00   res/mipmap-hdpi-v4/ic_launcher_round.png
+    12912  1980-01-01 00:00   res/mipmap-xhdpi-v4/ic_launcher.png
+    11877  1980-01-01 00:00   res/mipmap-xhdpi-v4/ic_launcher_round.png
+    26386  1980-01-01 00:00   res/mipmap-xxhdpi-v4/ic_launcher.png
+    24068  1980-01-01 00:00   res/mipmap-xxhdpi-v4/ic_launcher_round.png
+    43893  1980-01-01 00:00   res/mipmap-xxxhdpi-v4/ic_launcher.png
+    39976  1980-01-01 00:00   res/mipmap-xxxhdpi-v4/ic_launcher_round.png
+      548  1980-01-01 00:00   res/mipmap-anydpi-v26/ic_launcher.xml
+      548  1980-01-01 00:00   res/mipmap-anydpi-v26/ic_launcher_round.xml
+      720  1980-01-01 00:00   res/xml/backup_rules.xml
+     1284  1980-01-01 00:00   res/xml/data_extraction_rules.xml
+      768  1980-01-01 00:00   res/xml/sol_widget_info.xml
+    16820  1980-01-01 00:00   resources.arsc
+     4000  1980-01-01 00:00   assets/po_token.html
+      385  1980-01-01 00:00   assets/version.json
+ 11298604  2027-01-02 15:58   classes.dex
+   235432  2027-01-02 15:54   lib/arm64-v8a/libandroidlame.so
+   157308  2027-01-02 15:54   lib/armeabi-v7a/libandroidlame.so
+    10024  2027-01-02 15:58   META-INF/ANDROIDD.SF
+     1329  2027-01-02 15:58   META-INF/ANDROIDD.RSA
+     9897  2027-01-02 15:58   META-INF/MANIFEST.MF
+---------                     -------
+ 12289259                     101 files
+BUILD OK: /home/runner/work/musica-/musica-/guren-player/Multiplayer-TESTE-2.20.2.apk
