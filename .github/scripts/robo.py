@@ -28,7 +28,16 @@ def nos():
         xml = sh("shell", "cat", "/sdcard/ui.xml")
         if xml.startswith("<?xml"):
             try:
-                return list(ET.fromstring(xml.encode()).iter("node"))
+                r = list(ET.fromstring(xml.encode()).iter("node"))
+                # Aviso de travamento do sistema do emulador (não do app).
+                travado = [n for n in r if re.search(r"isn.t responding", n.get("text", ""))]
+                if travado and "Multiplayer" not in travado[0].get("text"):
+                    for n in r:
+                        if n.get("text") == "Wait":
+                            x, y = centro(n)
+                            sh("shell", "input", "tap", str(x), str(y)); time.sleep(3)
+                    continue
+                return r
             except ET.ParseError:
                 pass
         # Com música tocando o visualizador nunca para de se mexer

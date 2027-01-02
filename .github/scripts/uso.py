@@ -81,7 +81,7 @@ def conferir_grade(nome):
         falhas.append(f"grade {nome}: capa saindo da tela")
 
 def main():
-    sh("root"); time.sleep(4); sh("wait-for-device")
+    sh("root"); time.sleep(4); sh("wait-for-device"); time.sleep(20)
     sh("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     sh("shell", "input", "keyevent", "82"); time.sleep(15)
     sh("install", "-r", "-g", sys.argv[1], timeout=300)
@@ -100,6 +100,15 @@ def main():
         sh("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(4)
         conferir_grade("fonte-grande")
         sh("shell", "settings", "put", "system", "font_scale", "1.0"); time.sleep(4)
+        # Girar com o menu aberto não pode deixar a engrenagem morta.
+        tocar(r"Abrir o menu", 2)
+        sh("shell", "settings", "put", "system", "user_rotation", "1"); time.sleep(4)
+        sh("shell", "settings", "put", "system", "user_rotation", "0"); time.sleep(4)
+        if achar(r"^Configurações gerais$") is None:
+            tocar(r"Abrir o menu", 2.5)
+            if achar(r"^Configurações gerais$") is None:
+                falhas.append("engrenagem não abre depois de girar o celular")
+        voltar()
     passo("Grade: em pé, deitado e fonte grande", grade)
 
     def sozinho():

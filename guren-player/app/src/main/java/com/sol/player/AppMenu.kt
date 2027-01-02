@@ -85,12 +85,14 @@ object AppMenu {
 
     private const val BADGE_TAG = "menu_badge"
     private var openDialog: java.lang.ref.WeakReference<Dialog>? = null
+    private var owner: java.lang.ref.WeakReference<Activity>? = null
 
     /** Visual mudou e a tela foi recriada: volta para cá. */
     private var reopen = false
 
     fun reopenAfterRecreate() {
         reopen = openDialog?.get()?.isShowing == true
+        openDialog = null
     }
 
     fun takeReopen(): Boolean = reopen.also { reopen = false }
@@ -126,7 +128,11 @@ object AppMenu {
         onExtra: (() -> Unit)? = null,
         onAction: (MenuAction) -> Unit
     ) {
-        if (openDialog?.get()?.isShowing == true) return
+        // Aberto por uma tela que já morreu (girou, trocou a cor) não
+        // conta: a janela dele foi embora junto.
+        if (owner?.get() === activity &&
+            openDialog?.get()?.isShowing == true
+        ) return
         val dialog = MotionDialog(
             activity,
             android.R.style.Theme_Black_NoTitleBar_Fullscreen
@@ -329,6 +335,7 @@ object AppMenu {
         // saída pelo mesmo caminho ao voltar/escolher destino;
         // os cartões agrupados surgem em cascata só com fade.
         openDialog = java.lang.ref.WeakReference(dialog)
+        owner = java.lang.ref.WeakReference(activity)
         dialog.show()
         Anim.staggerChildren(content)
     }
