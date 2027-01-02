@@ -503,6 +503,11 @@ object SolTheme {
             maxOf(defaultRadiusDp, NeoSpec.COVER_RADIUS_DP)
         }
         clipRounded(view, radius)
+        // A primeira capa da grade nascia medida fora da tela e
+        // ficava com os cantos retos até ser redesenhada.
+        view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            v.invalidateOutline()
+        }
     }
 
     // ---------------------------------------------------------------- textos

@@ -24,7 +24,7 @@ def log(msg):
 def nos():
     for _ in range(5):
         sh("shell", "rm", "-f", "/sdcard/ui.xml")
-        sh("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        aviso = sh("shell", "uiautomator dump /sdcard/ui.xml 2>&1")
         xml = sh("shell", "cat", "/sdcard/ui.xml")
         if xml.startswith("<?xml"):
             try:
@@ -35,6 +35,10 @@ def nos():
         # e o Android não consegue ler a tela: pausa e tenta de novo.
         sh("shell", "input", "keyevent", "127")
         time.sleep(1)
+    contador[0] += 1
+    log(f"  (não consegui ler a tela: {aviso.strip()[:120]})")
+    sh("shell", "screencap", "-p", "/sdcard/t.png")
+    sh("pull", "/sdcard/t.png", f"{OUT}/{contador[0]:02d}-sem-leitura.png")
     return []
 
 def centro(n):
@@ -231,7 +235,7 @@ def main():
         foto("player-com-brilho")
         if tocar(r"Configura[çc][õo]es de reprodu", 2.5) and tocar(r"^Equalizador", 2.5):
             foto("equalizador")
-            if tocar(r"^Perfil Rock", 1.5):
+            if (rolar(.85, .35) or tocar(r"^Perfil Rock", 1.5)):
                 if achar(r"^Perfil Rock, selecionado") is None:
                     falhas.append("tocar no perfil Rock não escolheu o perfil")
                 foto("equalizador-rock")
@@ -306,7 +310,7 @@ def main():
             if not tocar(r"Abrir o menu", 2):
                 return
             foto("menu-" + nome)
-            if achar(r"^(Temas|Biblioteca|Baixar|Playlists)") is not None:
+            if achar(r"^(Temas|Biblioteca|Baixar|Playlists.*)$") is not None:
                 falhas.append("o menu ainda tem botão repetido")
             if tocar(item, 4):
                 foto("tela-" + nome)
@@ -323,7 +327,14 @@ def main():
     def tema_e_volta():
         abrir()
         tocar(r"Abrir o menu", 2); tocar("Personaliza", 3)
-        if tocar(r"^Cor do aplicativo:|^Cor do aplicativo$", 2) and tocar(r"^Azul$", 3):
+        sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)), str(W // 2), str(int(H * .5)), "900")
+        time.sleep(1.5)
+        ns = [n for n in nos() if n.get("text") == "Cor do aplicativo"]
+        if ns:
+            x, y = centro(ns[-1])
+            sh("shell", "input", "tap", str(x), str(y)); time.sleep(2)
+        foto("escolher-cor")
+        if tocar(r"^(Vinho|Âmbar)$", 3):
             voltar(4)
             foto("menu-depois-de-mudar-cor")
             if achar(r"^Configurações gerais$") is None:

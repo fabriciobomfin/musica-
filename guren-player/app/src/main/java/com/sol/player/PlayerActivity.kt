@@ -437,6 +437,16 @@ class PlayerActivity : Activity() {
         val glow = SolTheme.appearance.beatStyle == Appearance.BEAT_GLOW
         beatView?.visibility = if (on && !glow) View.VISIBLE else View.GONE
         haloView?.visibility = if (on && glow) View.VISIBLE else View.GONE
+        // A luz em volta da capa precisa de respiro em cima.
+        (coverView.parent as? View)?.let { frame ->
+            val params = frame.layoutParams as LinearLayout.LayoutParams
+            val top = if (on && glow) SolTheme.dp(this, 18) else 0
+            if (params.topMargin != top) {
+                params.topMargin = top
+                params.bottomMargin = top / 2
+                frame.layoutParams = params
+            }
+        }
         // O anel precisa de mais altura para aparecer bem.
         beatView?.let { view ->
             val wanted = SolTheme.dp(

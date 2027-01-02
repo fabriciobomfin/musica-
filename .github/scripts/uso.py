@@ -117,6 +117,17 @@ def main():
             falhas.append("reabriu tocando sozinho depois de fechar no meio da música")
     passo("Nada toca sozinho ao abrir", sozinho)
 
+    def parado():
+        """Com a tela parada o app não pode ficar redesenhando (bateria)."""
+        sh("shell", "am", "force-stop", PKG); abrir(); time.sleep(5)
+        sh("shell", "dumpsys", "gfxinfo", PKG, "reset"); time.sleep(6)
+        m = re.search(r"Total frames rendered: (\d+)", sh("shell", "dumpsys", "gfxinfo", PKG))
+        n = int(m.group(1)) if m else -1
+        log(f"    quadros desenhados em 6s parado: {n}")
+        if n > 60:
+            falhas.append(f"tela parada redesenhando sem parar ({n} quadros em 6s)")
+    passo("Tela parada", parado)
+
     def fone():
         abrir(); tocar(r"Capa Larga", 4)
         ordem = [sessao()[1]]
