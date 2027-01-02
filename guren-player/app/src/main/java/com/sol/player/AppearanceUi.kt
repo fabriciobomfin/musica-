@@ -724,39 +724,7 @@ object AppearanceUi {
         wrap.addView(labelRow)
         wrap.addView(body)
 
-        if (spec.grid) {
-            val rowView = LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(0, SolTheme.dp(activity, 8), 0, 0)
-            }
-            samples.forEachIndexed { index, sample ->
-                rowView.addView(
-                    previewGridCard(activity, sample, spec, index == 0),
-                    LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-                    ).apply {
-                        if (index > 0) {
-                            marginStart = SolTheme.dp(activity, spec.gapDp)
-                        }
-                    }
-                )
-            }
-            body.addView(rowView)
-        } else {
-            samples.forEachIndexed { index, sample ->
-                body.addView(
-                    previewListCard(activity, sample, spec, index == 0),
-                    LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        topMargin = SolTheme.dp(
-                            activity, if (index == 0) 8 else spec.gapDp
-                        )
-                    }
-                )
-            }
-        }
+        addHomeMock(activity, body, spec)
         // 2.8.0: prévia do player embaixo — trocar Imersivo/
         // Clássico muda aqui na hora, sem abrir o player.
         body.addView(
@@ -767,6 +735,195 @@ object AppearanceUi {
             ).apply { topMargin = SolTheme.dp(activity, 10) }
         )
         return wrap
+    }
+
+    // Músicas reais do aparelho para a prévia (lidas uma vez).
+    private var librarySongs: List<Song>? = null
+
+    private fun previewSongs(): List<Song> {
+        val current = PlayerManager.currentSong
+        val others = (librarySongs ?: PlayerManager.queue)
+            .filter { it.id != current?.id }
+        return (listOfNotNull(current) + others).take(2)
+    }
+
+    /** Miniatura da tela inicial: marca, abas, atalhos e as músicas. */
+    private fun addHomeMock(
+        activity: Activity, body: LinearLayout, spec: AppearancePreviewSpec
+    ) {
+        fun dp(v: Int) = SolTheme.dp(activity, v)
+        val header = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
+        }
+        header.addView(ImageView(activity).apply {
+            setImageDrawable(
+                activity.packageManager.getApplicationIcon(activity.packageName)
+            )
+        }, LinearLayout.LayoutParams(dp(30), dp(30)))
+        header.addView(
+            SolTheme.body(activity, "Multi Music", 16f, bold = true).apply {
+                maxLines = 1
+                setPadding(dp(8), 0, 0, 0)
+                NeoUi.brandText(this)
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        listOf(R.drawable.ic_search, R.drawable.ic_equalizer,
+            R.drawable.ic_settings).forEach { icon ->
+            header.addView(ImageView(activity).apply {
+                setImageResource(icon)
+                setColorFilter(SolTheme.textPrimary)
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+            }, LinearLayout.LayoutParams(dp(30), dp(30)))
+        }
+        body.addView(header)
+
+        val tabs = LinearLayout(activity).apply {
+            background = SolTheme.rounded(activity, SolTheme.surface2, 999)
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+        }
+        listOf(
+            "Músicas" to R.drawable.ic_music_note,
+            "Baixar" to R.drawable.ic_download,
+            "Playlists" to R.drawable.ic_playlist,
+            "Artistas" to R.drawable.ic_artist
+        ).forEachIndexed { index, (name, icon) ->
+            val color = if (index == 0) SolTheme.onAccent else SolTheme.textSecondary
+            tabs.addView(LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                if (index == 0) background = SolTheme.pillWith(
+                    SolTheme.accentSoft, SolTheme.accent, SolTheme.accentDeep
+                )
+                addView(ImageView(activity).apply {
+                    setImageResource(icon)
+                    setColorFilter(color)
+                }, LinearLayout.LayoutParams(dp(15), dp(15)))
+                addView(SolTheme.caption(activity, name, 10f).apply {
+                    maxLines = 1
+                    setTextColor(color)
+                })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        body.addView(tabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+
+        val chips = LinearLayout(activity)
+        listOf("▶ Mix", "Favoritas", "Ouvidas").forEachIndexed { index, name ->
+            chips.addView(SolTheme.caption(activity, name, 11f).apply {
+                maxLines = 1
+                setPadding(dp(13), dp(6), dp(13), dp(6))
+                setTextColor(if (index == 0) SolTheme.onAccent else SolTheme.textSecondary)
+                background = if (index == 0) SolTheme.pillWith(
+                    SolTheme.accentSoft, SolTheme.accent, SolTheme.accentDeep
+                ) else SolTheme.rounded(activity, SolTheme.surface2, 999)
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        }
+        body.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+
+        val holder = LinearLayout(activity).apply {
+            orientation = if (spec.grid) LinearLayout.HORIZONTAL
+                else LinearLayout.VERTICAL
+        }
+        body.addView(holder, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        fun fill() {
+            holder.removeAllViews()
+            val songs = previewSongs()
+            repeat(2) { index ->
+                val song = songs.getOrNull(index)
+                val sample = samples[index]
+                val title = song?.title ?: sample.title
+                val artist = song?.artist ?: sample.artist
+                val time = song?.let { MusicRepository.formatDuration(it.duration) } ?: "3:45"
+                val card = homeCard(activity, spec, song, sample.variant,
+                    title, artist, time, index == 0)
+                holder.addView(card, if (spec.grid) {
+                    LinearLayout.LayoutParams(0, -2, 1f).apply {
+                        if (index > 0) marginStart = dp(spec.gapDp)
+                    }
+                } else {
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        if (index > 0) topMargin = dp(spec.gapDp)
+                    }
+                })
+            }
+        }
+        fill()
+        if (librarySongs == null) {
+            val app = activity.applicationContext
+            Thread {
+                val found = try {
+                    MusicRepository.loadSongs(app)
+                } catch (ignored: Throwable) {
+                    emptyList()
+                }
+                activity.runOnUiThread {
+                    librarySongs = found
+                    fill()
+                }
+            }.start()
+        }
+    }
+
+    private fun homeCard(
+        activity: Activity, spec: AppearancePreviewSpec, song: Song?,
+        variant: Int, title: String, artist: String, time: String,
+        playing: Boolean
+    ): View {
+        fun dp(v: Int) = SolTheme.dp(activity, v)
+        val square = spec.grid
+        // Na grade a capa acompanha a largura da coluna.
+        val cover = object : ImageView(activity) {
+            override fun onMeasure(w: Int, h: Int) =
+                super.onMeasure(w, if (square) w else h)
+        }.apply {
+            contentDescription = "Capa de $title"
+            scaleType = ImageView.ScaleType.CENTER_CROP
+        }
+        SolTheme.applyCoverBitmap(
+            cover, previewCoverBitmap(variant, SolTheme.appearance.coverFill)
+        )
+        SolTheme.clipCover(cover)
+        if (song != null) {
+            AlbumArtLoader.loadAsync(activity, song, 480) { bmp ->
+                if (bmp != null) cover.setImageBitmap(bmp)
+            }
+        }
+        val name = SolTheme.body(activity, title, spec.titleSp, bold = true).apply {
+            maxLines = if (square) 2 else 1
+            if (square) minLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            if (playing) setTextColor(SolTheme.accent)
+        }
+        val meta = LinearLayout(activity).apply {
+            addView(SolTheme.caption(activity, artist, spec.artistSp).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(SolTheme.caption(activity, time, spec.artistSp))
+        }
+        return LinearLayout(activity).apply {
+            if (square) {
+                orientation = LinearLayout.VERTICAL
+                if (SolTheme.appearance.outlines) background = SolTheme.card(activity)
+                addView(cover, LinearLayout.LayoutParams(-1, -2))
+                name.setPadding(0, dp(6), 0, 0)
+                addView(name)
+                addView(meta)
+            } else {
+                gravity = Gravity.CENTER_VERTICAL
+                background = SolTheme.card(activity)
+                val pad = dp(spec.cardPaddingDp)
+                setPadding(pad, pad, pad, pad)
+                addView(cover, LinearLayout.LayoutParams(dp(spec.coverDp), dp(spec.coverDp)))
+                addView(LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(11), 0, 0, 0)
+                    addView(name)
+                    addView(meta)
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+        }
     }
 
     /**
@@ -841,40 +998,38 @@ object AppearanceUi {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
             )
         }
+        val song = previewSongs().firstOrNull()
         texts.addView(
-            SolTheme.caption(activity, "PRÉVIA DO PLAYER", 10.5f).apply {
-                setTextColor(previewAccent)
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.DEFAULT,
-                    android.graphics.Typeface.BOLD
-                )
-                letterSpacing = 0.08f
-            }
-        )
-        texts.addView(
-            SolTheme.body(
-                activity,
-                if (immersive) "Imersivo (cores da capa)" else "Clássico",
-                14f, bold = true
-            ).apply {
+            SolTheme.body(activity, song?.title ?: samples[0].title, 14f, bold = true).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
         )
+        texts.addView(
+            SolTheme.caption(activity, song?.artist ?: samples[0].artist, 11.5f).apply {
+                maxLines = 1
+                setTextColor(previewAccent)
+            }
+        )
         box.addView(texts)
-        val play = Button(activity).apply {
-            text = "▶"
-            textSize = 13f
-            isAllCaps = false
-            setTextColor(0xFFFFFFFF.toInt())
-            background = NeoUi.circle(activity, true, previewAccent)
-            contentDescription = "Play (prévia)"
+        if (song != null) {
+            AlbumArtLoader.loadAsync(activity, song, 200) { bmp ->
+                if (bmp != null) cover.setImageBitmap(bmp)
+            }
+        }
+        fun button(icon: Int, size: Int, main: Boolean) = ImageView(activity).apply {
+            setImageResource(icon)
+            setColorFilter(if (main) SolTheme.onAccent else SolTheme.textPrimary)
+            if (main) background = NeoUi.circle(activity, true, previewAccent)
+            val pad = SolTheme.dp(activity, if (main) 11 else 8)
+            setPadding(pad, pad, pad, pad)
             layoutParams = LinearLayout.LayoutParams(
-                SolTheme.dp(activity, 44), SolTheme.dp(activity, 44)
+                SolTheme.dp(activity, size), SolTheme.dp(activity, size)
             )
         }
-        SolTheme.noBreak(play)
-        box.addView(play)
+        box.addView(button(R.drawable.ic_shuffle, 34, false))
+        box.addView(button(R.drawable.ic_play, 44, true))
+        box.addView(button(R.drawable.ic_next, 34, false))
         return box
     }
 
@@ -1460,122 +1615,6 @@ object AppearanceUi {
             }
         }
         return wrap
-    }
-
-    private fun previewCover(
-        activity: Activity,
-        sample: Sample,
-        sizeDp: Int
-    ): ImageView {
-        val size = SolTheme.dp(activity, sizeDp)
-        val cover = ImageView(activity).apply {
-            contentDescription = "Capa de ${sample.title}"
-            layoutParams = LinearLayout.LayoutParams(size, size)
-        }
-        SolTheme.applyCoverBitmap(
-            cover,
-            previewCoverBitmap(sample.variant, SolTheme.appearance.coverFill)
-        )
-        SolTheme.clipCover(cover)
-        return cover
-    }
-
-    private fun previewListCard(
-        activity: Activity,
-        sample: Sample,
-        spec: AppearancePreviewSpec,
-        playing: Boolean
-    ): View {
-        val card = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = SolTheme.card(activity)
-            val pad = SolTheme.dp(activity, spec.cardPaddingDp)
-            setPadding(pad, pad, pad, pad)
-        }
-        card.addView(previewCover(activity, sample, spec.coverDp))
-        val texts = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(SolTheme.dp(activity, 11), 0, 0, 0)
-            layoutParams = LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-            )
-        }
-        texts.addView(
-            SolTheme.body(activity, sample.title, spec.titleSp, bold = true)
-                .apply {
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                    if (playing) setTextColor(SolTheme.accent)
-                }
-        )
-        texts.addView(
-            SolTheme.caption(activity, sample.artist, spec.artistSp).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }
-        )
-        card.addView(texts)
-        if (playing) {
-            val play = Button(activity).apply {
-                text = "▶"
-                textSize = 13f
-                isAllCaps = false
-                setTextColor(SolTheme.onAccent)
-                background = SolTheme.accentCircle()
-                contentDescription = "Tocando agora (prévia)"
-                layoutParams = LinearLayout.LayoutParams(
-                    SolTheme.dp(activity, 40), SolTheme.dp(activity, 40)
-                )
-            }
-            SolTheme.noBreak(play)
-            card.addView(play)
-        }
-        return card
-    }
-
-    private fun previewGridCard(
-        activity: Activity,
-        sample: Sample,
-        spec: AppearancePreviewSpec,
-        playing: Boolean
-    ): View {
-        val card = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            background = SolTheme.card(activity)
-            val pad = SolTheme.dp(activity, spec.cardPaddingDp)
-            setPadding(pad, pad, pad, pad)
-        }
-        // Capa quadrada ocupando a largura da coluna.
-        val cover = ImageView(activity).apply {
-            contentDescription = "Capa de ${sample.title}"
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                SolTheme.dp(activity, spec.coverDp)
-            )
-        }
-        SolTheme.applyCoverBitmap(
-            cover,
-            previewCoverBitmap(sample.variant, SolTheme.appearance.coverFill)
-        )
-        SolTheme.clipCover(cover)
-        card.addView(cover)
-        card.addView(
-            SolTheme.body(activity, sample.title, spec.titleSp, bold = true)
-                .apply {
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPadding(0, SolTheme.dp(activity, 6), 0, 0)
-                    if (playing) setTextColor(SolTheme.accent)
-                }
-        )
-        card.addView(
-            SolTheme.caption(activity, sample.artist, spec.artistSp).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }
-        )
-        return card
     }
 
     private val coverCache = HashMap<String, Bitmap>()

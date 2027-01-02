@@ -990,7 +990,7 @@ class PreviewBeatSource(
  */
 object BeatEnvelopeStore {
 
-    private val executor = Executors.newSingleThreadExecutor { r ->
+    private val executor = Executors.newFixedThreadPool(2) { r ->
         Thread(r, "sol-beat-envelope").apply { isDaemon = true }
     }
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -1188,8 +1188,19 @@ object BeatEnvelopeStore {
             }
         }
         executor.execute {
+            // Trechos já medidos saem antes da música inteira.
+            val partial = { piece: FloatArray ->
+                val waiting = synchronized(inFlight) {
+                    waiters[key]?.toList() ?: emptyList()
+                }
+                mainHandler.post {
+                    onReady(piece)
+                    waiting.forEach { it(piece) }
+                }
+                Unit
+            }
             val data = try {
-                decode(configure)
+                decode(configure, partial)
             } catch (t: Throwable) {
                 logFailureOnce(key, t)
                 null
@@ -1253,7 +1264,8 @@ object BeatEnvelopeStore {
      * visual usa o pulso estimado — nunca trava a música.
      */
     private fun decode(
-        configure: (MediaExtractor) -> Unit
+        configure: (MediaExtractor) -> Unit,
+        onPartial: (FloatArray) -> Unit
     ): FloatArray? {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
@@ -1309,6 +1321,30 @@ object BeatEnvelopeStore {
                 )
             }
 
+            val durationUs = try {
+                format.getLong(MediaFormat.KEY_DURATION)
+            } catch (ignored: Exception) { 0L }
+            var nextPartial = 4_000
+            // Completa com silêncio o que falta, para a barra não esticar o trecho.
+            fun partialPack(): FloatArray {
+                val totalWindows =
+                    (durationUs / 1000 / BeatOps.WINDOW_MS).toInt()
+                val totalFrames =
+                    (durationUs / 1000 / BeatOps.DECODE_WINDOW_MS).toInt()
+                val envelope = BeatOps.normalizeEnvelope(windowRms)
+                    .copyOf(max(totalWindows, windowRms.size))
+                val spectrum = ArrayList(
+                    SpectrumMath.normalizeSpectrum(spectrumRaw)
+                )
+                val bands = spectrum.firstOrNull()?.size ?: 0
+                while (spectrum.size < totalFrames) {
+                    spectrum.add(FloatArray(bands))
+                }
+                return BeatData.pack(
+                    spectrum, envelope, BeatOps.DECODE_WINDOW_MS
+                )
+            }
+
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
@@ -1316,28 +1352,29 @@ object BeatEnvelopeStore {
             while (!outputDone &&
                 System.currentTimeMillis() < deadline
             ) {
-                if (!inputDone) {
-                    val inIndex = codec.dequeueInputBuffer(10_000)
-                    if (inIndex >= 0) {
-                        val buffer = codec.getInputBuffer(inIndex)
-                        val size = if (buffer != null) {
-                            extractor.readSampleData(buffer, 0)
-                        } else {
-                            -1
-                        }
-                        if (size < 0) {
-                            codec.queueInputBuffer(
-                                inIndex, 0, 0, 0,
-                                MediaCodec.BUFFER_FLAG_END_OF_STREAM
-                            )
-                            inputDone = true
-                        } else {
-                            codec.queueInputBuffer(
-                                inIndex, 0, size,
-                                extractor.sampleTime, 0
-                            )
-                            extractor.advance()
-                        }
+                // Enche todas as entradas livres: uma por volta
+                // deixava o decodificador parado esperando.
+                while (!inputDone) {
+                    val inIndex = codec.dequeueInputBuffer(0)
+                    if (inIndex < 0) break
+                    val buffer = codec.getInputBuffer(inIndex)
+                    val size = if (buffer != null) {
+                        extractor.readSampleData(buffer, 0)
+                    } else {
+                        -1
+                    }
+                    if (size < 0) {
+                        codec.queueInputBuffer(
+                            inIndex, 0, 0, 0,
+                            MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                        )
+                        inputDone = true
+                    } else {
+                        codec.queueInputBuffer(
+                            inIndex, 0, size,
+                            extractor.sampleTime, 0
+                        )
+                        extractor.advance()
                     }
                 }
                 val outIndex = codec.dequeueOutputBuffer(info, 10_000)
@@ -1379,6 +1416,14 @@ object BeatEnvelopeStore {
                         }
                     }
                     codec.releaseOutputBuffer(outIndex, false)
+                    if (durationUs > 0 && spectrumRaw.isNotEmpty() &&
+                        windowRms.size * BeatOps.WINDOW_MS >= nextPartial &&
+                        info.presentationTimeUs < durationUs - 3_000_000
+                    ) {
+                        onPartial(partialPack())
+                        nextPartial = if (nextPartial < 20_000) 30_000
+                            else nextPartial + 60_000
+                    }
                     if (info.flags and
                         MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     ) {

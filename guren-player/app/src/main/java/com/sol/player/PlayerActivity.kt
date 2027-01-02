@@ -538,6 +538,10 @@ class PlayerActivity : Activity() {
                 }
             }
         }
+        // A próxima da fila já fica medida antes de tocar.
+        PlayerManager.queue.getOrNull(PlayerManager.currentIndex + 1)?.let {
+            BeatEnvelopeStore.envelopeAsync(this, it) { }
+        }
     }
 
     /** Recolore os elementos XML âmbar com a cor do tema (1.6.0). */
@@ -579,6 +583,8 @@ class PlayerActivity : Activity() {
         playButton.elevation = SolTheme.dp(this, 16).toFloat()
         applyWaveform()
         seekBar.thumb = NeoUi.thumb(this, playerAccent)
+        // Sem isso o Android recorta a trilha num quadrado em volta da bolinha.
+        seekBar.splitTrack = false
     }
 
     /**
