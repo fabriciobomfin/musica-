@@ -16,10 +16,13 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.VideoStream
 
+private var falhas = 0
+
 fun check(name: String, actual: Any?, expected: Any?) {
     if (actual != expected) {
         println("FAIL $name: esperado=<$expected> obtido=<$actual>")
-        kotlin.system.exitProcess(1)
+        falhas++
+        return
     }
     println("OK   $name -> $actual")
 }
@@ -4455,6 +4458,10 @@ fun main() {
     testsBeatNovo()
     testsMotion()
     tests2152()
+    if (falhas > 0) {
+        println("TESTES COM FALHA: $falhas")
+        kotlin.system.exitProcess(1)
+    }
     println("TODOS OS TESTES PASSARAM")
 }
 
@@ -5779,7 +5786,7 @@ fun tests2152() {
 
 /** MainActivity foi separada por assunto: os testes leem todas as partes. */
 fun fonteDeMainActivity(): String = listOf(
-    "MainActivity", "MainSongActions", "MainSettings", "MainCleanup", "MainBackup", "MainPlaylists", "MainStorage", "StorageUi"
+    "MainActivity", "MainSongActions", "MainSettings", "MainCleanup", "MainBackup", "MainPlaylists", "MainStorage", "StorageUi", "AboutUi"
 ).joinToString("\n") {
     java.io.File("app/src/main/java/com/sol/player/$it.kt").readText()
 }
