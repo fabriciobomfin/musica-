@@ -1717,7 +1717,17 @@ class BeatBarsView(
             return
         }
         if (compact) {
-            drawCompactBars(canvas, w, h)
+            // Miniaturas (capa, mini player, fila) no estilo escolhido.
+            if (!MiniBeat.enabled(context)) drawCompactBars(canvas, w, h)
+            else when (effective) {
+                Appearance.BEAT_WAVE -> drawWave(canvas, w, h)
+                Appearance.BEAT_DOTS -> drawDots(canvas, w, h)
+                Appearance.BEAT_RING -> drawRing(canvas, w, h)
+                Appearance.BEAT_GLOW -> drawMiniGlow(canvas, w, h)
+                else -> drawCompactBars(canvas, w, h)
+            }
+            paint.shader = null
+            paint.alpha = 255
             return
         }
         when (effective) {
@@ -1732,6 +1742,24 @@ class BeatBarsView(
         }
         paint.shader = null
         paint.alpha = 255
+    }
+
+    /** Brilho pequeno: um ponto de luz que cresce com o grave. */
+    private fun drawMiniGlow(canvas: Canvas, w: Float, h: Float) {
+        val level = max(BeatOps.bandGroup(bands, 0f, 0.22f), dynamics.kick)
+        val radius = min(w, h) / 2f
+        val glow = radius * (0.55f + 0.45f * level)
+        paint.style = Paint.Style.FILL
+        paint.shader = RadialGradient(
+            w / 2f, h / 2f, glow.coerceAtLeast(1f),
+            intArrayOf(
+                0xFFFFFFFF.toInt(), tone(0.5f),
+                SolTheme.withAlpha(tone(0.5f), 0)
+            ),
+            floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+        )
+        paint.alpha = 255
+        canvas.drawCircle(w / 2f, h / 2f, glow, paint)
     }
 
     /** Mini player/fila: equalizador branco vivo, centrado. */
@@ -1851,7 +1879,7 @@ class BeatBarsView(
                 canvas.drawPath(path, paint)
                 paint.style = Paint.Style.STROKE
                 paint.strokeCap = Paint.Cap.ROUND
-                paint.strokeWidth = 7f * density
+                paint.strokeWidth = (if (compact) 3f else 7f) * density
                 paint.alpha = 0x30
                 canvas.drawPath(path, paint)
                 paint.strokeWidth = 1.8f * density
@@ -1868,11 +1896,12 @@ class BeatBarsView(
      * cima e o ponto mais alto fica branco, caindo devagar.
      */
     private fun drawDots(canvas: Canvas, w: Float, h: Float) {
-        val columns = (w / (15f * density)).toInt().coerceIn(12, 24)
+        val columns = if (compact) 5
+            else (w / (15f * density)).toInt().coerceIn(12, 24)
         val values = BeatOps.resampleBands(bands, columns, scratch)
         val tops = BeatOps.resampleBands(peaks, columns, scratchPeaks)
         val slot = w / columns
-        val rows = (h / slot).toInt().coerceIn(4, 7)
+        val rows = (h / slot).toInt().coerceIn(4, if (compact) 5 else 7)
         val rowH = h / rows
         val radius = min(slot, rowH) * 0.34f
         paint.style = Paint.Style.FILL
@@ -1928,13 +1957,13 @@ class BeatBarsView(
             rect.set(cx - rx, cy - ry, cx + rx, cy + ry)
             canvas.drawOval(rect, paint)
         }
-        val rays = 56
+        val rays = if (compact) 20 else 56
         val amps = BeatOps.ringAmplitudes(bands, rays, scratch)
-        paint.strokeWidth = 2.2f * density
+        paint.strokeWidth = (if (compact) 1.4f else 2.2f) * density
         for (i in 0 until rays) {
             val angle = Math.PI / 2 + i.toDouble() / rays * 2 * Math.PI +
                 wavePhase * 0.08
-            val inner = core + 3f * density
+            val inner = core + (if (compact) 1f else 3f) * density
             // Duas voltas do espectro: grave em cima e embaixo, agudo
             // dos lados — o anel fica inteiro, não pela metade.
             val amp = amps[i * 2 % rays]

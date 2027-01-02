@@ -467,6 +467,12 @@ object AppearanceUi {
                 )
                 dirty = true
             }
+            SettingsUi.switchRow(
+                activity, card ?: container,
+                "Capa e mini player no mesmo estilo",
+                value = "A animação da música atual segue o visual escolhido",
+                checked = MiniBeat.enabled(activity)
+            ) { checked -> MiniBeat.setEnabled(activity, checked) }
             // Estilo do visual: prévias animadas tocáveis que
             // aplicam na hora, sem reconstruir a tela (a
             // rolagem fica onde está).

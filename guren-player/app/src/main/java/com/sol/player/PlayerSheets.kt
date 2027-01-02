@@ -1553,6 +1553,13 @@ object PlayerSettingsUi {
                     )
                     callbacks.onBeatChanged(checked)
                 }
+                LarkSheet.switchRow(
+                    activity, playback, R.drawable.ic_beat,
+                    "Capa e mini player no mesmo estilo",
+                    "A música atual anima igual ao player",
+                    checked = MiniBeat.enabled(activity),
+                    accent = accent
+                ) { checked -> MiniBeat.setEnabled(activity, checked) }
                 // Estilo do visual: prévias animadas tocáveis,
                 // aplicam na hora no player atrás da folha, sem
                 // reconstruir a folha nem pular a rolagem.

@@ -1,5 +1,5 @@
 {
   "versionCode": 79,
   "versionName": "2.20.2",
-  "notes": "O app agora se chama Multi Music\nPrévia da biblioteca igual à tela inicial, com suas músicas\nBatida sincroniza bem mais rápido em música nova\nCorrigido o quadrado preto na bolinha do progresso\nCinco visuais da batida novos, ligados ao som da música\nFicha da música, equalizador e barra do player redesenhados"
+  "notes": "O app agora se chama Multi Music\nPrévia da biblioteca igual à tela inicial, com suas músicas\nBatida sincroniza bem mais rápido em música nova\nCorrigido o quadrado preto na bolinha do progresso\nCapa e mini player seguem o estilo da batida (dá para desligar)\nCinco visuais da batida novos, ligados ao som da música"
 }
