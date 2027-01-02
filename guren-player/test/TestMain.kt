@@ -4756,7 +4756,7 @@ fun tests2100() {
     // ---- 2.12.0 visual que reage a batida ----
     run {
         val d = BeatDynamics(32)
-        repeat(20) { d.process(FloatArray(32) { 0.2f }, 16L) }
+        repeat(60) { d.process(FloatArray(32) { 0.2f }, 16L) }
         val golpe = FloatArray(32) { if (it < 8) 0.9f else 0.2f }
         d.process(golpe, 16L)
         check("2.20 grave forte vira batida", d.struck && d.kick > 0.5f, true)
