@@ -114,8 +114,7 @@ object AppearanceUi {
             section("Temas")
             row(
                 "Temas do aplicativo",
-                AppThemeStore.currentLabel(activity) +
-                    " • biblioteca, player e Baixar",
+                "Salve sua personalização e volte a ela com um toque",
                 helpKey = "temas_app"
             ) {
                 ThemesUi.show(activity) {

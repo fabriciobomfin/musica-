@@ -482,65 +482,46 @@ internal fun DownloadActivity.showQueueDialog() {
  * canal e rolagem), a prévia atualiza e a rolagem desta tela
  * não sobe ao topo: a linha alterada é a âncora.
  */
-/** Menu em tela inteira (2.12.0) a partir da tela Baixar. */
+/** Configurações gerais a partir da tela Baixar. */
 internal fun DownloadActivity.showAppMenu() {
     AppMenu.show(
-        this, MenuAction.BAIXAR,
+        this,
         extraLabel = "Opções do Baixar",
         extraDescription =
             "Aparência, qualidade, fila e ferramentas desta tela",
         onExtra = { showDownloadOptions() }
     ) { action ->
         when (action) {
-            MenuAction.TEMAS -> ThemesUi.show(this) {
-                val newDl = AppearanceStore.load(this)
-                    .effectiveDownload()
-                applyDownloadAppearance(newDl, force = true)
-            }
             MenuAction.PERSONALIZACAO ->
                 AppearanceUi.show(this) { dirty ->
                     if (dirty) {
                         val newDl = AppearanceStore.load(this)
                             .effectiveDownload()
                         applyDownloadAppearance(newDl, force = true)
+                        AppMenu.reopenAfterRecreate()
                         recreate()
                     }
                 }
-            // 2.11.0: "Configuracoes" do menu abre as
-            // Configuracoes gerais (mesmo destino de Musicas);
-            // as opcoes do Baixar ficam no item extra do menu.
-            MenuAction.CONFIGURACOES -> {
-                val intent = Intent(this, MainActivity::class.java)
-                    .putExtra(
-                        MainActivity.EXTRA_MENU_ACTION,
-                        action.name
-                    )
-                    .addFlags(
-                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    )
-                Anim.startActivityNoTransition(this, intent)
-            }
             MenuAction.NOTIFICACOES -> Anim.startActivityFade(
-                this,
-                Intent(this, NotificationsActivity::class.java)
+                this, Intent(this, NotificationsActivity::class.java)
             )
-            MenuAction.BIBLIOTECA ->
-                TopNav.goLibrary(this, NavDest.MUSICAS)
-            MenuAction.BAIXAR -> Unit
-            MenuAction.PLAYLISTS ->
-                TopNav.goLibrary(this, NavDest.PLAYLISTS)
+            // Estas moram na tela principal, que reabre o menu
+            // por baixo delas.
+            MenuAction.CONFIGURACOES,
             MenuAction.ARMAZENAMENTO,
             MenuAction.SOBRE -> {
-                val intent = Intent(this, MainActivity::class.java)
-                    .putExtra(
-                        MainActivity.EXTRA_MENU_ACTION, action.name
-                    )
-                    .addFlags(
-                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    )
-                Anim.startActivityNoTransition(this, intent)
+                AppMenu.close()
+                Anim.startActivityNoTransition(
+                    this,
+                    Intent(this, MainActivity::class.java)
+                        .putExtra(
+                            MainActivity.EXTRA_MENU_ACTION, action.name
+                        )
+                        .addFlags(
+                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        )
+                )
             }
         }
     }

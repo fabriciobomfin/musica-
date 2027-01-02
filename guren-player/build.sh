@@ -108,6 +108,9 @@ DEX_EXTRACTOR_JARS="$BUILD/NewPipeExtractor-patched.jar:libs/nanojson.jar:libs/j
 echo "== 1. aapt2 compile (recursos) =="
 "$AAPT2" compile -o "$BUILD/compiled.zip" --dir app/src/main/res
 
+# A tela Sobre mostra as novidades da própria versão.
+cp version.json app/src/main/assets/version.json
+
 echo "== 2. aapt2 link (APK + R.java) =="
 "$AAPT2" link -o "$BUILD/app-unsigned.apk" \
   --manifest "$MANIFEST" \

@@ -120,7 +120,7 @@ class MainActivity : Activity() {
     /** Tela de Configurações aberta (1.11.1), para atualizar valores. */
     internal var settingsScreen: SettingsUi.Screen? = null
     internal var settingsRefresh: (() -> Unit)? = null
-    internal var settingsAppearanceDirty = false
+    internal var storageScreen: SettingsUi.Screen? = null
 
     internal lateinit var groupHeader: LinearLayout
     internal lateinit var groupTitle: TextView
@@ -398,6 +398,9 @@ class MainActivity : Activity() {
         handleLibrarySearchIntent(intent)
         handleNavIntent(intent)
         handleMenuIntent(intent)
+        if (AppMenu.takeReopen()) {
+            findViewById<View>(android.R.id.content).post { showAppMenu() }
+        }
         handleUpdateReadyIntent(intent)
         // 2.3.0/2.9.4: atualização automática no Wi-Fi (verifica,
         // baixa e instala sozinho). O onResume
@@ -475,6 +478,8 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent != null) {
+            // Veio de outra tela com destino: o menu sai da frente.
+            AppMenu.close()
             handleLibrarySearchIntent(intent)
             handleNavIntent(intent)
             handleMenuIntent(intent)

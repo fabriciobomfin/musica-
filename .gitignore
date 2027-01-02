@@ -12,3 +12,4 @@ local.properties
 
 # A pasta de atualização do app é a única com APK versionado
 !apk/*.apk
+guren-player/app/src/main/assets/version.json

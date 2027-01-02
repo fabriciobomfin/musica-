@@ -47,50 +47,26 @@ import com.sol.player.MainActivity.Tab
  * Parte de [MainActivity], separada por assunto.
  */
 
-/** Menu em tela inteira (2.12.0): Temas em destaque, sem conta. */
+/** Configurações gerais, pela engrenagem. */
 internal fun MainActivity.showAppMenu() {
-    val current = when (currentTab) {
-        Tab.PLAYLISTS -> MenuAction.PLAYLISTS
-        Tab.SONGS -> MenuAction.BIBLIOTECA
-        else -> null
-    }
-    AppMenu.show(this, current) { action ->
-        handleMenuAction(action)
-    }
+    AppMenu.show(this) { action -> handleMenuAction(action) }
 }
 
 internal fun MainActivity.handleMenuAction(action: MenuAction) {
     when (action) {
-        MenuAction.TEMAS -> {
-            var themeDirty = false
-            ThemesUi.show(
-                this,
-                onApplied = { themeDirty = true },
-                onClose = {
-                    if (themeDirty) {
-                        SolWidgetProvider.updateAll(this)
-                        recreate()
-                    }
-                }
-            )
-        }
-        MenuAction.PERSONALIZACAO -> {
-            AppearanceUi.show(this) { dirty ->
-                if (dirty) {
-                    SolWidgetProvider.updateAll(this)
-                    recreate()
-                }
+        MenuAction.PERSONALIZACAO -> AppearanceUi.show(this) { dirty ->
+            if (dirty) {
+                SolWidgetProvider.updateAll(this)
+                AppMenu.reopenAfterRecreate()
+                recreate()
             }
         }
         MenuAction.CONFIGURACOES -> showSettings()
         MenuAction.NOTIFICACOES -> Anim.startActivityFade(
             this, Intent(this, NotificationsActivity::class.java)
         )
-        MenuAction.BIBLIOTECA -> selectTab(Tab.SONGS)
-        MenuAction.BAIXAR -> TopNav.goDownload(this, currentDest())
-        MenuAction.PLAYLISTS -> selectTab(Tab.PLAYLISTS)
         MenuAction.ARMAZENAMENTO -> showStorage()
-        MenuAction.SOBRE -> showAboutDialog()
+        MenuAction.SOBRE -> AboutUi.show(this)
     }
 }
 
@@ -103,36 +79,14 @@ internal fun MainActivity.handleMenuIntent(openIntent: Intent?) {
         .firstOrNull { it.name == action } ?: return
     // Espera a tela montar antes de abrir painel/diálogo.
     findViewById<View>(android.R.id.content).post {
+        // O menu fica por baixo: voltar cai nele, como sempre.
+        showAppMenu()
         handleMenuAction(parsed)
     }
 }
 
-internal fun MainActivity.showAboutDialog() {
-    val versionName = try {
-        packageManager.getPackageInfo(packageName, 0).versionName
-    } catch (ignored: Exception) {
-        null
-    }
-    AlertDialog.Builder(this)
-        .setTitle("Multiplayer")
-        .setMessage(
-            "Versão " + (versionName ?: "2.1.0") + "\n\n" +
-                "Baixe e escute suas músicas, com opção de " +
-                "baixar vídeo. Tudo salvo neste celular."
-        )
-        .setPositiveButton("Verificar atualização") { _, _ ->
-            Toast.makeText(
-                this, R.string.update_checking, Toast.LENGTH_SHORT
-            ).show()
-            checkForUpdates(manual = true)
-        }
-        .setNegativeButton("Fechar", null)
-        .showMotion()
-}
-
 internal fun MainActivity.showSettings() {
     if (settingsScreen?.dialog?.isShowing == true) return
-    settingsAppearanceDirty = false
     lateinit var screen: SettingsUi.Screen
 
     fun build() {
@@ -140,32 +94,6 @@ internal fun MainActivity.showSettings() {
         val content = screen.content
         content.removeAllViews()
         fun refresh() = build()
-
-        val appearance = SettingsUi.section(this, content, "Aparência")
-        SettingsUi.row(
-            this, appearance, "Temas do aplicativo",
-            AppThemeStore.currentLabel(this) +
-                " • abrir a área de temas",
-            helpKey = "temas_app"
-        ) {
-            ThemesUi.show(this) {
-                settingsAppearanceDirty = true
-                refresh()
-            }
-        }
-        SettingsUi.row(
-            this, appearance, "Personalização geral",
-            AppColors.labelOf(SolTheme.appearance.colorMode) +
-                " • cor, cartões, capas e Baixar",
-            helpKey = "aparencia"
-        ) {
-            AppearanceUi.show(this) { dirty ->
-                if (dirty) {
-                    settingsAppearanceDirty = true
-                    refresh()
-                }
-            }
-        }
 
         val playback = SettingsUi.section(this, content, "Reprodução")
         SettingsUi.row(
@@ -288,97 +216,15 @@ internal fun MainActivity.showSettings() {
             helpKey = "backup_automatico"
         ) { showAutoBackupDialog { refresh() } }
 
-        val about = SettingsUi.section(this, content, "Sobre")
-        val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName
-        } catch (ignored: Exception) {
-            null
-        }
-        SettingsUi.row(
-            this, about, "Versão do Multiplayer",
-            versionName ?: "—"
-        ) {
-            Toast.makeText(this, "Multiplayer " +
-                (versionName ?: ""), Toast.LENGTH_SHORT).show()
-        }
-        SettingsUi.switchRow(
-            this, about, UpdateTexts.AUTO_TITLE,
-            value = "Verifica, baixa e instala sozinho no " +
-                "Wi-Fi, sem você tocar em nada",
-            checked = SolSettings.autoUpdateWifi(this),
-            helpKey = "atualizacao_automatica"
-        ) { enabled ->
-            SolSettings.setAutoUpdateWifi(this, enabled)
-            if (enabled) {
-                UpdateChecker.ensureScheduled(this)
-                UpdateChecker.autoCheckAsync(this, force = true)
-                Toast.makeText(
-                    this,
-                    "Atualização automática no Wi-Fi ligada ✓",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                // 2.9.2: o job continua para avisar de
-                // versão nova; só o download sozinho desliga.
-                UpdateChecker.ensureScheduled(this)
-                Toast.makeText(
-                    this,
-                    "Download automático desligado — o app " +
-                        "ainda avisa quando sair versão nova.",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-        SettingsUi.row(this, about, "Verificar atualização") {
-            Toast.makeText(
-                this, R.string.update_checking, Toast.LENGTH_SHORT
-            ).show()
-            checkForUpdates(manual = true)
-        }
-        if (!SolNotify.canPost(this)) {
-            SettingsUi.row(
-                this, about,
-                "Notificações desligadas neste celular",
-                "Sem elas, o aviso de atualização só aparece " +
-                    "dentro do app. Toque para ativar."
-            ) {
-                try {
-                    startActivity(
-                        android.content.Intent(
-                            android.provider.Settings
-                                .ACTION_APP_NOTIFICATION_SETTINGS
-                        ).putExtra(
-                            android.provider.Settings
-                                .EXTRA_APP_PACKAGE,
-                            packageName
-                        )
-                    )
-                } catch (ignored: Exception) {
-                    Toast.makeText(
-                        this,
-                        UpdateTexts.NOTIFICATION_OFF_HINT,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-
         SettingsUi.restoreScroll(screen, scrollY)
     }
 
     screen = SettingsUi.fullScreen(
-        this, "Configurações",
+        this, "Configurações avançadas",
         "Toque no ? para entender cada opção"
     ) {
         settingsScreen = null
         settingsRefresh = null
-        // Aparência mudou: recria a biblioteca já com o visual novo
-        // (antes isso acontecia ao fechar o painel de aparência).
-        if (settingsAppearanceDirty) {
-            settingsAppearanceDirty = false
-            SolWidgetProvider.updateAll(this)
-            recreate()
-        }
     }
     settingsScreen = screen
     settingsRefresh = { build() }

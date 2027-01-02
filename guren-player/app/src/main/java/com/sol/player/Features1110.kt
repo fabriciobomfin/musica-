@@ -1431,6 +1431,11 @@ data class StorageGroup(
 }
 
 object StorageOps {
+    /** Parte de [part] em [whole], 0..1. */
+    fun share(part: Long, whole: Long): Float =
+        if (whole <= 0L) 0f
+        else (part.toDouble() / whole).toFloat().coerceIn(0f, 1f)
+
     fun groups(entries: List<StorageEntry>): List<StorageGroup> =
         entries.groupBy { it.folderName }.map { (folder, items) ->
             StorageGroup(

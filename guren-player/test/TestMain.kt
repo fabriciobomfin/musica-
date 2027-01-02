@@ -3414,31 +3414,17 @@ fun main() {
 
 
     // ---- 2.1.0: barra lateral pelo ícone do app ----
-    check("menu tela inteira temas primeiro e destaque",
-        AppMenuLogic.ENTRIES.first().let {
-            it.action to it.highlighted
-        }, MenuAction.TEMAS to true)
-    check("menu tela inteira ordem pedida no topo",
-        AppMenuLogic.ENTRIES.map { it.action },
+    check("2.20 configuracoes gerais sem botao repetido",
+        AppMenuLogic.ENTRIES.map { it.label },
         listOf(
-            MenuAction.TEMAS, MenuAction.PERSONALIZACAO,
-            MenuAction.CONFIGURACOES, MenuAction.NOTIFICACOES,
-            MenuAction.BIBLIOTECA, MenuAction.BAIXAR,
-            MenuAction.PLAYLISTS, MenuAction.ARMAZENAMENTO,
-            MenuAction.SOBRE
-        ))
-    check("menu tela inteira rotulos ordem pedida",
-        AppMenuLogic.ENTRIES.take(4).map { it.label },
-        listOf(
-            "Temas", "Personalização geral", "Configurações",
-            "Notificações"
+            "Personalização geral", "Configurações avançadas",
+            "Notificações", "Armazenamento", "Sobre e atualização"
         ))
     check("menu tela inteira sem conta nem login",
         (AppMenuLogic.ENTRIES.flatMap {
             listOf(it.label, it.description)
         } + listOf(
             AppMenuLogic.HEADER_TITLE,
-            AppMenuLogic.HEADER_SUBTITLE,
             AppMenuLogic.HEADER_NOTE
         )).none {
             val t = it.lowercase()
@@ -3447,7 +3433,7 @@ fun main() {
         }, true)
     check("menu tela inteira cabecalho multi play local",
         AppMenuLogic.HEADER_TITLE to AppMenuLogic.HEADER_NOTE,
-        "Multiplayer" to "Tudo salvo neste celular")
+        "Configurações gerais" to "Tudo salvo neste celular")
     check("ajuda temas aponta menu engrenagem",
         HelpCatalog.get("temas_app")!!.body
             .contains("engrenagem"), true)
@@ -4069,9 +4055,7 @@ fun main() {
                 download251.contains("dlPill()") &&
                 download251.contains("rebuildChannelChips()"), true)
         check("2.5.1 barra lateral e sem prontos preservados",
-            drawer25.contains("MenuAction.TEMAS") &&
-                drawer25.indexOf("MenuAction.TEMAS") <
-                    drawer25.indexOf("MenuAction.PERSONALIZACAO") &&
+            !drawer25.contains("MenuAction.TEMAS") &&
                 drawer25.indexOf("MenuAction.PERSONALIZACAO") <
                     drawer25.indexOf("MenuAction.CONFIGURACOES") &&
                 drawer25.indexOf("MenuAction.CONFIGURACOES") <
@@ -4192,8 +4176,6 @@ fun main() {
         check("2.5.2 barra inferior e lateral preservadas",
             TopNavLogic.ORDER.map { it.label } ==
                 listOf("Músicas", "Baixar", "Playlists", "Artistas") &&
-                drawer25.indexOf("MenuAction.TEMAS") <
-                    drawer25.indexOf("MenuAction.PERSONALIZACAO") &&
                 !themes251.contains("Temas prontos"),
             true)
     }
@@ -4889,10 +4871,17 @@ fun tests2100() {
     check("2.12 menu grupos ordem logica sem duplicar",
         AppMenuLogic.GROUPS.flatMap { it.second } ==
             AppMenuLogic.ENTRIES.map { it.action } &&
-            AppMenuLogic.GROUPS.first().second == listOf(
-                MenuAction.TEMAS, MenuAction.PERSONALIZACAO,
-                MenuAction.CONFIGURACOES, MenuAction.NOTIFICACOES
-            ), true)
+            MenuAction.values().size == AppMenuLogic.ENTRIES.size, true)
+    check("2.20 novidades em no maximo 6 linhas curtas",
+        org.json.JSONObject(java.io.File("version.json").readText())
+            .getString("notes").lines().let { notas ->
+                notas.size <= 6 && notas.all { it.length in 1..80 }
+            }, true)
+    check("2.20 parte do espaco",
+        listOf(
+            StorageOps.share(0, 0), StorageOps.share(5, 10),
+            StorageOps.share(20, 10)
+        ), listOf(0f, 0.5f, 1f))
     val main212 = fonteDeMainActivity()
     val layout212 = listOf(
         java.io.File("app/src/main/res/layout/activity_main.xml"),
@@ -5770,7 +5759,7 @@ fun tests2152() {
 
 /** MainActivity foi separada por assunto: os testes leem todas as partes. */
 fun fonteDeMainActivity(): String = listOf(
-    "MainActivity", "MainSongActions", "MainSettings", "MainCleanup", "MainBackup", "MainPlaylists", "MainStorage"
+    "MainActivity", "MainSongActions", "MainSettings", "MainCleanup", "MainBackup", "MainPlaylists", "MainStorage", "StorageUi"
 ).joinToString("\n") {
     java.io.File("app/src/main/java/com/sol/player/$it.kt").readText()
 }

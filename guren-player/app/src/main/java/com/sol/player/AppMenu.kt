@@ -16,55 +16,37 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * Menu em tela inteira (2.12.0), aberto pelo ícone do Multiplayer
- * no canto superior esquerdo — substitui a barra lateral antiga
- * a pedido do Fabricio, no desenho da tela de configurações do
- * Lark Player: cabeçalho com ícone/nome e itens em cartões
- * agrupados e limpos, na identidade do Multiplayer (tema, foto
- * de fundo/opacidade/holofote e Cor musical valendo).
+ * Configurações gerais: a tela aberta pela engrenagem do topo.
  *
- * Conteúdo preservado, na ordem lógica de sempre: Temas,
- * Personalização geral, Configurações e Notificações primeiro,
- * com o selo de não lidas no item Notificações. Voltar retorna
- * exatamente para a tela/aba onde ele estava (é um diálogo em
- * tela cheia sobre a Activity atual: rolagem, busca, estado do
- * Baixar, música e downloads não são tocados; abrir nunca faz
- * tocar sozinho).
+ * 2.20.0, pedido do Fabricio: nome claro, sem botões repetidos
+ * (Temas mora dentro da Personalização geral; Músicas, Baixar e
+ * Playlists já estão nas abas) e o voltar de cada tela retorna
+ * para cá, não para o início. Por isso esta tela continua aberta
+ * por baixo do destino escolhido.
  */
 enum class MenuAction {
-    TEMAS, PERSONALIZACAO, CONFIGURACOES, NOTIFICACOES,
-    BIBLIOTECA, BAIXAR, PLAYLISTS, ARMAZENAMENTO, SOBRE
+    PERSONALIZACAO, CONFIGURACOES, NOTIFICACOES,
+    ARMAZENAMENTO, SOBRE
 }
 
 data class MenuEntry(
     val action: MenuAction,
     val label: String,
     val description: String,
-    val iconRes: Int,
-    val highlighted: Boolean = false
+    val iconRes: Int
 )
 
 /** Estrutura pura do menu em tela inteira (testável na JVM). */
 object AppMenuLogic {
 
-    /**
-     * Ordem pedida pelo Fabricio: Temas, Personalização geral,
-     * Configurações e Notificações primeiro. Abaixo, os acessos
-     * úteis de sempre, sem duplicar destino.
-     */
     val ENTRIES: List<MenuEntry> = listOf(
         MenuEntry(
-            MenuAction.TEMAS, "Temas",
-            "Salve sua personalização e volte a ela com um toque",
-            R.drawable.ic_sparkles, highlighted = true
-        ),
-        MenuEntry(
             MenuAction.PERSONALIZACAO, "Personalização geral",
-            "Cor, foto de fundo, cartões, capas e área Baixar",
+            "Temas, cor, foto de fundo, cartões e capas",
             R.drawable.ic_palette
         ),
         MenuEntry(
-            MenuAction.CONFIGURACOES, "Configurações",
+            MenuAction.CONFIGURACOES, "Configurações avançadas",
             "Reprodução, downloads, biblioteca e backup",
             R.drawable.ic_settings
         ),
@@ -74,71 +56,77 @@ object AppMenuLogic {
             R.drawable.ic_bell
         ),
         MenuEntry(
-            MenuAction.BIBLIOTECA, "Biblioteca",
-            "Suas músicas baixadas",
-            R.drawable.ic_music_note
-        ),
-        MenuEntry(
-            MenuAction.BAIXAR, "Baixar",
-            "Canais, busca no YouTube e downloads",
-            R.drawable.ic_download
-        ),
-        MenuEntry(
-            MenuAction.PLAYLISTS, "Playlists e coleções",
-            "Suas listas e coleções por tema",
-            R.drawable.ic_playlist
-        ),
-        MenuEntry(
             MenuAction.ARMAZENAMENTO, "Armazenamento",
-            "Espaço ocupado e arquivos grandes",
+            "Espaço ocupado e o que dá para liberar",
             R.drawable.ic_folder
         ),
         MenuEntry(
-            MenuAction.SOBRE, "Sobre",
-            "Versão do Multiplayer e atualização",
-            R.drawable.ic_history
+            MenuAction.SOBRE, "Sobre e atualização",
+            "Versão instalada, novidades e atualização automática",
+            R.drawable.ic_update
         )
     )
 
-    /** Agrupamento em cartões, como nas configurações do Lark. */
     val GROUPS: List<Pair<String, List<MenuAction>>> = listOf(
         "Seu Multiplayer" to listOf(
-            MenuAction.TEMAS, MenuAction.PERSONALIZACAO,
-            MenuAction.CONFIGURACOES, MenuAction.NOTIFICACOES
-        ),
-        "Sua música" to listOf(
-            MenuAction.BIBLIOTECA, MenuAction.BAIXAR,
-            MenuAction.PLAYLISTS
+            MenuAction.PERSONALIZACAO, MenuAction.CONFIGURACOES,
+            MenuAction.NOTIFICACOES
         ),
         "Aplicativo" to listOf(
             MenuAction.ARMAZENAMENTO, MenuAction.SOBRE
         )
     )
 
-    val HEADER_TITLE = "Multiplayer"
-    val HEADER_SUBTITLE = "Suas músicas, do seu jeito"
+    val HEADER_TITLE = "Configurações gerais"
     val HEADER_NOTE = "Tudo salvo neste celular"
 }
 
 object AppMenu {
 
+    private const val BADGE_TAG = "menu_badge"
+    private var openDialog: java.lang.ref.WeakReference<Dialog>? = null
+
+    /** Visual mudou e a tela foi recriada: volta para cá. */
+    private var reopen = false
+
+    fun reopenAfterRecreate() {
+        reopen = openDialog?.get()?.isShowing == true
+    }
+
+    fun takeReopen(): Boolean = reopen.also { reopen = false }
+
+    /** Fecha se estiver aberta (destino em outra tela). */
+    fun close() {
+        try { openDialog?.get()?.dismiss() } catch (ignored: Exception) { }
+        openDialog = null
+    }
+
+    /** Avisos lidos: o número some daqui também. */
+    fun refreshBadge(unread: Int) {
+        openDialog?.get()?.window?.decorView
+            ?.findViewWithTag<TextView>(BADGE_TAG)?.let { badge ->
+                badge.text = AppIconSpec.badgeText(unread)
+                badge.visibility =
+                    if (unread > 0) View.VISIBLE else View.GONE
+            }
+    }
+
     /**
-     * Abre o menu em tela inteira. [current] destaca onde ele já
-     * está; [onAction] decide o destino de cada acesso na tela
-     * atual. Voltar fecha e devolve ele exatamente onde estava.
+     * Abre as configurações gerais. [onAction] abre o destino por
+     * cima; voltar de lá cai aqui, e voltar daqui devolve ele
+     * exatamente onde estava.
      */
     fun show(
         activity: Activity,
-        current: MenuAction? = null,
         unreadNotifications: Int =
             NotificationCenterStore(activity).unreadCount(),
-        // Entrada extra da tela atual (ex.: Opções do Baixar),
-        // sem duplicar destino do menu.
+        // Entrada extra da tela atual (ex.: Opções do Baixar).
         extraLabel: String? = null,
         extraDescription: String = "",
         onExtra: (() -> Unit)? = null,
         onAction: (MenuAction) -> Unit
     ) {
+        if (openDialog?.get()?.isShowing == true) return
         val dialog = MotionDialog(
             activity,
             android.R.style.Theme_Black_NoTitleBar_Fullscreen
@@ -198,16 +186,8 @@ object AppMenu {
             setPadding(SolTheme.dp(activity, 12), 0, 0, 0)
             addView(
                 SolTheme.title(
-                    activity, AppMenuLogic.HEADER_TITLE, 23f
-                ).apply { maxLines = 1 }
-            )
-            addView(
-                SolTheme.caption(
-                    activity, AppMenuLogic.HEADER_SUBTITLE, 13f
-                ).apply {
-                    setPadding(0, SolTheme.dp(activity, 2), 0, 0)
-                    setLineSpacing(0f, 1.25f)
-                }
+                    activity, AppMenuLogic.HEADER_TITLE, 21f
+                ).apply { maxLines = 2 }
             )
             addView(
                 SolTheme.caption(
@@ -274,14 +254,11 @@ object AppMenu {
                 }
                 card.addView(
                     entryView(
-                        activity, entry, entry.action == current,
+                        activity, entry,
                         badgeCount = if (
                             entry.action == MenuAction.NOTIFICACOES
                         ) unreadNotifications else 0
-                    ) {
-                        dialog.dismiss()
-                        onAction(entry.action)
-                    }
+                    ) { onAction(entry.action) }
                 )
             }
             if (groupTitle == AppMenuLogic.GROUPS.last().first &&
@@ -306,12 +283,8 @@ object AppMenu {
                             MenuAction.CONFIGURACOES, extraLabel,
                             extraDescription,
                             R.drawable.ic_download
-                        ),
-                        isCurrent = false
-                    ) {
-                        dialog.dismiss()
-                        onExtra()
-                    }
+                        )
+                    ) { onExtra() }
                 )
             }
             content.addView(card)
@@ -355,6 +328,7 @@ object AppMenu {
         // Entrada na linguagem única (surge com cascata) e
         // saída pelo mesmo caminho ao voltar/escolher destino;
         // os cartões agrupados surgem em cascata só com fade.
+        openDialog = java.lang.ref.WeakReference(dialog)
         dialog.show()
         Anim.staggerChildren(content)
     }
@@ -362,11 +336,9 @@ object AppMenu {
     private fun entryView(
         activity: Activity,
         entry: MenuEntry,
-        isCurrent: Boolean,
         badgeCount: Int = 0,
         onClick: () -> Unit
     ): View {
-        val highlighted = entry.highlighted
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -374,27 +346,12 @@ object AppMenu {
             isClickable = true
             isFocusable = true
             contentDescription = entry.label +
-                (if (badgeCount > 0) {
-                    ", $badgeCount não lidas"
-                } else "") +
-                if (isCurrent) ", tela atual" else ""
-            background = when {
-                highlighted -> SolTheme.ripple(
-                    accentSoftCard(activity)
+                if (badgeCount > 0) ", $badgeCount não lidas" else ""
+            background = SolTheme.ripple(
+                SolTheme.rounded(
+                    activity, android.graphics.Color.TRANSPARENT, 16
                 )
-                isCurrent -> SolTheme.ripple(
-                    SolTheme.rounded(
-                        activity,
-                        SolTheme.withAlpha(SolTheme.accent, 0x2E), 16
-                    )
-                )
-                else -> SolTheme.ripple(
-                    SolTheme.rounded(
-                        activity,
-                        android.graphics.Color.TRANSPARENT, 16
-                    )
-                )
-            }
+            )
             setPadding(
                 SolTheme.dp(activity, 12), SolTheme.dp(activity, 10),
                 SolTheme.dp(activity, 10), SolTheme.dp(activity, 10)
@@ -409,10 +366,7 @@ object AppMenu {
         val iconWrap = android.widget.FrameLayout(activity).apply {
             background = SolTheme.rounded(
                 activity,
-                SolTheme.withAlpha(
-                    SolTheme.accent,
-                    if (highlighted || isCurrent) 0x38 else 0x22
-                ),
+                SolTheme.withAlpha(SolTheme.accent, 0x2C),
                 999
             )
             layoutParams = LinearLayout.LayoutParams(
@@ -421,13 +375,7 @@ object AppMenu {
             addView(
                 ImageView(activity).apply {
                     setImageResource(entry.iconRes)
-                    setColorFilter(
-                        if (highlighted || isCurrent) {
-                            SolTheme.accent
-                        } else {
-                            SolTheme.textSecondary
-                        }
-                    )
+                    setColorFilter(SolTheme.accent)
                     contentDescription = null
                 },
                 android.widget.FrameLayout.LayoutParams(
@@ -446,7 +394,6 @@ object AppMenu {
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
                     setLineSpacing(0f, 1.15f)
-                    if (highlighted) setTextColor(SolTheme.accent)
                 }
             )
             addView(
@@ -463,12 +410,14 @@ object AppMenu {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
             )
         )
-        if (badgeCount > 0) {
+        if (entry.action == MenuAction.NOTIFICACOES) {
             // Mesmo número do selo sobre o ícone no topo.
             row.addView(
                 TextView(activity).apply {
-                    text = if (badgeCount > 99) "99+"
-                        else badgeCount.toString()
+                    tag = BADGE_TAG
+                    text = AppIconSpec.badgeText(badgeCount)
+                    visibility =
+                        if (badgeCount > 0) View.VISIBLE else View.GONE
                     textSize = 12f
                     gravity = Gravity.CENTER
                     includeFontPadding = false
@@ -490,55 +439,21 @@ object AppMenu {
                 )
             )
         }
-        if (isCurrent) {
-            row.addView(
-                TextView(activity).apply {
-                    text = "✓"
-                    textSize = 16f
-                    gravity = Gravity.CENTER
-                    includeFontPadding = false
-                    typeface = Typeface.create(
-                        Typeface.DEFAULT, Typeface.BOLD
-                    )
-                    setTextColor(SolTheme.accent)
-                },
-                LinearLayout.LayoutParams(
-                    SolTheme.dp(activity, 28),
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
+        row.addView(
+            TextView(activity).apply {
+                text = "›"
+                textSize = 20f
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                setTextColor(SolTheme.textHint)
+            },
+            LinearLayout.LayoutParams(
+                SolTheme.dp(activity, 24),
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
-        } else {
-            row.addView(
-                TextView(activity).apply {
-                    text = "›"
-                    textSize = 20f
-                    gravity = Gravity.CENTER
-                    includeFontPadding = false
-                    setTextColor(SolTheme.textHint)
-                },
-                LinearLayout.LayoutParams(
-                    SolTheme.dp(activity, 24),
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
+        )
         return row
     }
-
-    /** Fundo suave de destaque para a linha de Temas. */
-    private fun accentSoftCard(
-        activity: Activity
-    ): android.graphics.drawable.GradientDrawable =
-        android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable
-                .Orientation.TL_BR,
-            intArrayOf(
-                SolTheme.withAlpha(SolTheme.accent, 0x38),
-                SolTheme.withAlpha(SolTheme.accent, 0x1A)
-            )
-        ).apply {
-            cornerRadius = SolTheme.dp(activity, 16).toFloat()
-        }
 }
 
 /**
@@ -614,6 +529,7 @@ object GearButton {
     fun refresh(activity: Activity, wrap: View?) {
         if (wrap == null) return
         val unread = NotificationCenterStore(activity).unreadCount()
+        AppMenu.refreshBadge(unread)
         wrap.findViewWithTag<TextView>(BADGE_TAG)?.let { badge ->
             badge.text = AppIconSpec.badgeText(unread)
             badge.visibility =
@@ -624,9 +540,9 @@ object GearButton {
 
     private fun description(unread: Int): String =
         if (unread > 0) {
-            "Abrir o menu do Multiplayer. " +
+            "Abrir o menu, configurações gerais. " +
                 "$unread notificações não lidas"
         } else {
-            "Abrir o menu do Multiplayer"
+            "Abrir o menu, configurações gerais"
         }
 }

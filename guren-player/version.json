@@ -1,5 +1,5 @@
 {
   "versionCode": 77,
   "versionName": "2.20.0",
-  "notes": "Cinco visuais da batida novos, reagindo ao som\nTrocar o visual agora funciona na hora\nFicha da música e equalizador redesenhados\nBarra do player mostra o desenho da música\nCor do app direto nas configurações do player"
+  "notes": "Cinco visuais da batida novos, ligados ao som da música\nFicha da música, equalizador e barra do player redesenhados\nConfigurações gerais sem botões repetidos, e o voltar volta para elas\nArmazenamento novo: quem ocupa espaço e o que dá para liberar\nSobre com versão, novidades e atualização no mesmo lugar"
 }

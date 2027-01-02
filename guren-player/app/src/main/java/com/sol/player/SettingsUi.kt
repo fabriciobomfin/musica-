@@ -43,8 +43,7 @@ object HelpCatalog {
         ),
         HelpEntry(
             "temas_app", "Temas do aplicativo",
-            "No menu em tela inteira (engrenagem no canto " +
-                "superior direito), Temas é uma área própria. " +
+            "Fica na engrenagem do topo, em Personalização geral. " +
                 "Um tema muda o aplicativo inteiro de uma vez: " +
                 "biblioteca, player e área Baixar. Na galeria, cada " +
                 "tema mostra uma prévia de como fica antes de " +

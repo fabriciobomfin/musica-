@@ -326,7 +326,7 @@ internal fun MainActivity.runAutoBackup(manual: Boolean) {
                 !ok && manual -> Toast.makeText(
                     this,
                     "Não consegui fazer o backup. Confira a pasta " +
-                        "escolhida em Configurações → Backup automático.",
+                        "escolhida em Configurações avançadas → Backup automático.",
                     Toast.LENGTH_LONG
                 ).show()
                 !ok && store.shouldWarnFailure() -> {
@@ -334,7 +334,7 @@ internal fun MainActivity.runAutoBackup(manual: Boolean) {
                     Toast.makeText(
                         this,
                         "O backup automático falhou. Confira a pasta " +
-                            "em Configurações → Backup automático.",
+                            "em Configurações avançadas → Backup automático.",
                         Toast.LENGTH_LONG
                     ).show()
                 }

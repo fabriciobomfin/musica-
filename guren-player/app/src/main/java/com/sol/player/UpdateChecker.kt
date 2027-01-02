@@ -603,7 +603,7 @@ object UpdateChecker {
 
     // ------------------------------------------- 2.7.1: sempre a última
 
-    private fun lastCheckMs(app: Context): Long {
+    internal fun lastCheckMs(app: Context): Long {
         val p = prefs(app)
         return maxOf(
             p.getLong(KEY_LAST_CHECK, 0L),
@@ -1139,7 +1139,7 @@ object UpdateChecker {
                 log(app, "autoatualização: versão " +
                     "${info.versionName} sem tamanho/hash " +
                     "publicados; não baixei sozinho " +
-                    "(verifique em Configurações → Sobre)")
+                    "(verifique em Engrenagem → Sobre)")
                 return
             }
             if (mediaDownloading(app)) {
@@ -1550,7 +1550,7 @@ object UpdateChecker {
                 activity,
                 "Não consegui instalar a versão $name agora. " +
                     "A atualização continua guardada; tente de " +
-                    "novo em Configurações → Sobre.",
+                    "novo em Engrenagem → Sobre.",
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -2341,7 +2341,7 @@ object UpdateChecker {
             Toast.makeText(
                 activity,
                 "O arquivo da atualização não está mais aqui. " +
-                    "Verifique de novo em Configurações → Sobre.",
+                    "Verifique de novo em Engrenagem → Sobre.",
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -2380,7 +2380,7 @@ object UpdateChecker {
                         "O arquivo da atualização não confere " +
                             "com a versão ${target.versionName}; " +
                             "não instalei nada. Verifique de novo " +
-                            "em Configurações → Sobre.",
+                            "em Engrenagem → Sobre.",
                         Toast.LENGTH_LONG
                     ).show()
                     return
@@ -2481,7 +2481,7 @@ object UpdateChecker {
                     activity,
                     "Não consegui começar a instalação agora. " +
                         "A atualização continua guardada; tente " +
-                        "de novo em Configurações → Sobre.",
+                        "de novo em Engrenagem → Sobre.",
                     Toast.LENGTH_LONG
                 ).show()
             }
