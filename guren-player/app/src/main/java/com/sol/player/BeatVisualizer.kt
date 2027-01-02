@@ -1546,7 +1546,8 @@ class BeatBarsView(
             tick(dt)
             onPulse?.invoke(dynamics.kick)
             invalidate()
-            schedule(16)
+            // Prévias pequenas não precisam de 60 quadros (bateria).
+            schedule(if (previewMode) 33 else 16)
             return
         }
         if (!animations && previewMode) {

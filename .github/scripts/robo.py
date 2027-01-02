@@ -212,16 +212,23 @@ def main():
             falhas.append(f"não encontrei nos ajustes: {padrao}")
             voltar()
             return False
+        def animacoes(v):
+            # Prévias se mexendo impedem o Android de ler a tela.
+            sh("shell", "settings", "put", "global", "animator_duration_scale", v)
+            time.sleep(0.8)
         for estilo in ("Onda", "Pontos", "Anel", "Brilho", "Barras"):
+            animacoes("0")
             if abrir_ajuste(rf"^Estilo {estilo}"):
                 foto("escolhido-" + estilo.lower())
                 voltar()
+                animacoes("1")
                 sh("shell", "input", "keyevent", "126")
                 time.sleep(3)
                 for i in range(2):
                     sh("shell", "screencap", "-p", "/sdcard/v.png")
                     sh("pull", "/sdcard/v.png", f"{OUT}/visual-{estilo.lower()}-{i}.png")
                     time.sleep(0.7)
+        animacoes("1")
         if abrir_ajuste(r"^Equalizador"):
             sh("shell", "input", "keyevent", "126")
             time.sleep(2)
