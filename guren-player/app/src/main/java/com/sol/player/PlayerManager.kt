@@ -574,6 +574,9 @@ object PlayerManager {
                 }
                 attachEqualizer(it)
                 notifyProgress(positionMs, try { it.duration } catch (ignored: Exception) { 0 })
+                // Deu play (app, widget, fone) antes de ficar pronta:
+                // o toque vale agora. Sem toque, continua pausada.
+                if (focusState.explicitPlay) resume()
             }
             isPreparing = true
             mp.prepareAsync()

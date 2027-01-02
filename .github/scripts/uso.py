@@ -224,11 +224,29 @@ def main():
         mandar("PLAY_PAUSE")
         sh("shell", "input", "keyevent", "3"); time.sleep(2)
         sh("shell", f"kill -9 $(pidof {PKG})"); time.sleep(3)
-        mandar("PLAY_PAUSE", 6)
-        log(f"    com o app morto, tocar pelo widget: {sessao()}")
-        if not sessao()[0]:
+        sh("logcat", "-c")
+        mandar("PLAY_PAUSE", 1)
+        tocou = False
+        for _ in range(40):
+            tocou = tocou or sessao()[0]
+            time.sleep(.3)
+        log(f"    com o app morto, tocar pelo widget: {tocou} {sessao()}")
+        if not tocou:
             falhas.append("tocar pelo widget com o app fechado não funcionou")
+            open(f"{OUT}/widget.log", "w").write(sh("logcat", "-d")[-60000:])
         mandar("PLAY_PAUSE")
+        # Play dado logo na abertura, antes de a música ficar pronta.
+        sh("shell", "am", "force-stop", PKG)
+        sh("shell", "am", "start", "-W", "-n", f"{PKG}/com.sol.player.MainActivity")
+        certo = False
+        for _ in range(12):
+            tecla("play", .4)
+            if sessao()[0]:
+                certo = True; break
+        log(f"    play logo ao abrir: {certo}")
+        if not certo:
+            falhas.append("play logo ao abrir foi ignorado")
+        tecla("pause", 2)
     passo("Comandos do widget e da notificação", botoes_de_fora)
 
     def notificacao():
