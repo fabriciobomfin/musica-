@@ -1,0 +1,48 @@
+- Versão antiga cheia de dados
+    Performing Streamed Install
+Success
+    versão instalada: 2.19.0
+    toque em 'Abrir o menu': 980,212
+    toque em '^Temas': 540,565
+    toque em 'Salvar meu tema|Novo tema': 287,864
+    toque em '^Salvar$': 921,1012
+    toque em '^Playlists': 662,375
+    guardado: {'sol_baixador': 8, 'sol_player_favorites': 1, 'sol_player_playlists': 3, 'sol_player_settings': 14, 'sol_update': 3}
+- Instalar por cima e conferir
+    Performing Streamed Install
+Success | agora: 2.20.1
+    depois-de-atualizar: 6 capas, 4 inteiras na tela, [(480, 480)]
+      títulos: ['Capa Larga', 'Capa Moldura', 'Capa Tarja', 'Robo Dois']
+    toque em '^Playlists': 662,375
+    toque em '^Baixar': 416,375
+    toque em 'Abrir o menu': 980,212
+    toque em 'Personaliza': 540,510
+    toque em '^Temas do aplicativo': 540,1323
+    mudou sol_baixador/download_log_last: Multiplayer — tentativa
+02/01/2027 15:29:05
+Biblioteca: 7 arquivos de áudio, 7 n -> Multi Music — tentativa
+02/01/2027 15:29:25
+Biblioteca: 7 arquivos de áudio, 7 n
+- Tocar, anterior e pausa na versão nova
+    toque em 'Capa Larga': 282,1136
+    ida ['Capa Larga', 'Capa Moldura', 'Capa Tarja', 'Robo Dois'] | volta ['Capa Tarja', 'Capa Moldura', 'Capa Larga']
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (0.9s) -> Capa Larga (2.6s)
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (1.2s) -> Capa Larga (2.1s)
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (2.2s) -> Capa Larga (2.1s)
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (2.0s) -> Capa Larga (1.2s)
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (1.5s) -> Capa Larga (2.7s)
+    toque em '^Pr[óo]xima': 750,1999
+    toque em '^Anterior': 330,1999
+    Capa Larga -> Capa Moldura (2.3s) -> Capa Larga (0.9s)
+
+FALHAS: 0
