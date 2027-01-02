@@ -72,6 +72,9 @@ object BeatOps {
     /** Janela de cada quadro de espectro guardado no cache. */
     const val SPECTRUM_WINDOW_MS = 100
 
+    /** Janela usada ao analisar hoje: 20 quadros por segundo. */
+    const val DECODE_WINDOW_MS = 50
+
     /** Bandas internas do desenho (reamostradas por estilo). */
     const val CANONICAL_BANDS = 32
 
@@ -484,6 +487,58 @@ object BeatOps {
         }
         val rms = sqrt(sum / waveform.size).toFloat()
         return sqrt((rms / 0.45f).coerceIn(0f, 1f))
+    }
+}
+
+/**
+ * O que faz o visual "sentir" a música: cada banda é comparada
+ * com o próprio piso e teto recentes (o movimento fica grande em
+ * música alta ou baixa) e as subidas bruscas do grave viram a
+ * batida (1 no instante do golpe, caindo em ~0,25s).
+ */
+class BeatDynamics(bandCount: Int) {
+    private val floor = FloatArray(bandCount) { 1f }
+    private val ceil = FloatArray(bandCount)
+    private var bassAverage = 0f
+    private var sinceKickMs = 1000L
+
+    /** Batida atual, 0..1. */
+    var kick = 0f
+        private set
+
+    /** True só no quadro em que um golpe novo começa. */
+    var struck = false
+        private set
+
+    fun process(raw: FloatArray, dtMs: Long) {
+        val dt = dtMs.coerceIn(1L, 120L)
+        val drift = dt / 1500f
+        var bass = 0f
+        val bassBands = (raw.size / 5).coerceAtLeast(1)
+        for (i in 0 until bassBands) bass += raw[i]
+        bass /= bassBands
+
+        struck = false
+        sinceKickMs += dt
+        if (bass > bassAverage * 1.12f + 0.04f && sinceKickMs > 170L) {
+            struck = true
+            sinceKickMs = 0L
+            kick = (0.55f + (bass - bassAverage) * 2f).coerceIn(0f, 1f)
+        } else {
+            kick *= exp(-dt / 140.0).toFloat()
+        }
+        bassAverage += (bass - bassAverage) * (dt / 220f).coerceAtMost(1f)
+
+        for (i in 0 until min(raw.size, floor.size)) {
+            val v = raw[i].coerceIn(0f, 1f)
+            floor[i] = min(v, floor[i] + (v - floor[i]) * drift)
+            ceil[i] = max(v, ceil[i] + (v - ceil[i]) * drift)
+            val span = max(ceil[i] - floor[i], 0.18f)
+            val moved = ((v - floor[i]) / span).coerceIn(0f, 1f)
+            // Silêncio continua baixo: o contraste não inventa som.
+            raw[i] = (v * 0.30f + moved * 0.70f * min(1f, v * 3f))
+                .coerceIn(0f, 1f)
+        }
     }
 }
 
@@ -951,7 +1006,7 @@ object BeatEnvelopeStore {
         File(context.applicationContext.filesDir, "beat")
 
     private fun keyForSong(song: Song): String =
-        "s_${song.id}_${song.sizeBytes}_${song.dateModified}"
+        "s2_${song.id}_${song.sizeBytes}_${song.dateModified}"
 
     private fun keyForStream(videoId: String): String =
         "v_" + videoId.filter {
@@ -1234,7 +1289,7 @@ object BeatEnvelopeStore {
             val windowSamples = (sampleRate * channels *
                 BeatOps.WINDOW_MS / 1000).coerceAtLeast(1)
             val spectrumSamples = (sampleRate *
-                BeatOps.SPECTRUM_WINDOW_MS / 1000)
+                BeatOps.DECODE_WINDOW_MS / 1000)
                 .coerceAtLeast(256)
             val windowRms = ArrayList<Float>()
             var windowSumSq = 0.0
@@ -1341,7 +1396,9 @@ object BeatEnvelopeStore {
             val envelope = BeatOps.normalizeEnvelope(windowRms)
             if (spectrumRaw.isEmpty()) return envelope
             val spectrum = SpectrumMath.normalizeSpectrum(spectrumRaw)
-            return BeatData.pack(spectrum, envelope)
+            return BeatData.pack(
+                spectrum, envelope, BeatOps.DECODE_WINDOW_MS
+            )
         } finally {
             try { codec?.stop() } catch (ignored: Exception) { }
             try { codec?.release() } catch (ignored: Exception) { }
@@ -1377,6 +1434,8 @@ class BeatBarsView(
 
     /** Prévia de estilo: estilo fixo + fonte própria animada. */
     var previewStyle: String? = null
+    /** Estilo imposto (fundo do equalizador). */
+    var fixedStyle: String? = null
     var previewPhaseMs: Int = 0
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -1392,6 +1451,17 @@ class BeatBarsView(
     }
     private val scratch = FloatArray(72)
     private val scratchPeaks = FloatArray(72)
+
+    private val dynamics = BeatDynamics(BeatOps.CANONICAL_BANDS)
+    private var wavePhase = 0f
+    private val waveRings = FloatArray(4) { -1f }
+    private var ringNext = 0
+
+    /** Avisa o golpe da batida (a capa pulsa junto). */
+    var onPulse: ((Float) -> Unit)? = null
+
+    /** Modo halo: desenha o brilho em volta desta capa. */
+    var haloTarget: View? = null
 
     private var wantRunning = false
     private var scheduled = false
@@ -1466,7 +1536,7 @@ class BeatBarsView(
         lastFrameMs = now
         if (!previewMode) style = SolTheme.appearance.beatStyle
         val animations = Anim.enabled(context)
-        val option = previewMode ||
+        val option = previewMode || fixedStyle != null ||
             SolTheme.appearance.beatVisualizer
         val playing = previewMode || playingProvider()
         val visible = isShown
@@ -1474,8 +1544,9 @@ class BeatBarsView(
         if (option && animations && playing && visible) {
             staticPreviewSet = false
             tick(dt)
+            onPulse?.invoke(dynamics.kick)
             invalidate()
-            schedule(33)
+            schedule(16)
             return
         }
         if (!animations && previewMode) {
@@ -1500,6 +1571,7 @@ class BeatBarsView(
             restSettled = bands.indices.all { i ->
                 abs(bands[i] - target[i]) < 0.012f
             }
+            onPulse?.invoke(0f)
             invalidate()
             schedule(if (restSettled) 450 else 33)
             return
@@ -1528,6 +1600,18 @@ class BeatBarsView(
             }
         } else {
             lastEnergy = BeatOps.bandGroup(target, 0f, 0.4f)
+        }
+        dynamics.process(target, dt)
+        wavePhase += dt / 1000f * (1.6f + 5f * dynamics.kick)
+        for (i in waveRings.indices) {
+            if (waveRings[i] >= 0f) {
+                waveRings[i] += dt / 700f
+                if (waveRings[i] > 1f) waveRings[i] = -1f
+            }
+        }
+        if (dynamics.struck) {
+            waveRings[ringNext] = 0f
+            ringNext = (ringNext + 1) % waveRings.size
         }
         // Piso orgânico: trecho silencioso repousa num arco
         // baixo e variado, nunca numa fileira igual de
@@ -1580,7 +1664,12 @@ class BeatBarsView(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val effective = previewStyle ?: SolTheme.appearance.beatStyle
+        val effective = fixedStyle ?: previewStyle ?: SolTheme.appearance.beatStyle
+        if (haloTarget != null) {
+            drawGlow(canvas, w, h)
+            paint.shader = null
+            return
+        }
         if (compact) {
             drawCompactBars(canvas, w, h)
             return
@@ -1589,7 +1678,10 @@ class BeatBarsView(
             Appearance.BEAT_WAVE -> drawWave(canvas, w, h)
             Appearance.BEAT_DOTS -> drawDots(canvas, w, h)
             Appearance.BEAT_RING -> drawRing(canvas, w, h)
-            Appearance.BEAT_GLOW -> drawGlow(canvas, w, h)
+            // Fora do player não há capa para contornar: Barras.
+            Appearance.BEAT_GLOW ->
+                if (previewMode) drawGlow(canvas, w, h)
+                else drawBars(canvas, w, h)
             else -> drawBars(canvas, w, h)
         }
         paint.shader = null
@@ -1626,55 +1718,50 @@ class BeatBarsView(
         paint.alpha = 255
     }
 
+    /** Cores do tema ao longo da largura (ou tons de uma cor só). */
+    private fun spread(w: Float): LinearGradient = LinearGradient(
+        0f, 0f, w, 0f, NeoUi.gradientColors(accent), null,
+        Shader.TileMode.CLAMP
+    )
+
+    private fun tone(x: Float): Int {
+        val colors = NeoUi.gradientColors(accent)
+        val pos = x.coerceIn(0f, 1f) * (colors.size - 1)
+        val low = pos.toInt().coerceIn(0, colors.size - 2)
+        return ColorMath.blend(colors[low], colors[low + 1], pos - low)
+    }
+
     /**
-     * Barras: espectro arredondado em degradê, pico que flutua
-     * e cai, reflexo discreto embaixo. Alturas banda a banda —
-     * nunca fileira uniforme.
+     * Barras: cápsulas finas que crescem do meio para cima e para
+     * baixo, grave no centro, com halo nos golpes.
      */
     private fun drawBars(canvas: Canvas, w: Float, h: Float) {
-        val count = (w / (12f * density)).toInt().coerceIn(18, 30)
-        val values = BeatOps.resampleBands(bands, count, scratch)
-        val peakValues = BeatOps.resampleBands(
-            peaks, count, scratchPeaks
-        )
-        val slot = w / count
-        val barW = max(3f * density, slot * 0.58f)
-        val radius = barW / 2f
-        val baseY = h * 0.86f
-        val maxH = h * 0.82f
-        // Linha de base sussurrada.
+        val half = (w / (14f * density)).toInt().coerceIn(12, 24)
+        val values = BeatOps.resampleBands(bands, half, scratch)
+        val slot = w / (half * 2)
+        val barW = slot * 0.56f
+        val mid = h / 2f
         paint.style = Paint.Style.FILL
-        paint.shader = null
-        paint.color = accent
-        paint.alpha = 0x2A
-        rect.set(0f, baseY, w, baseY + max(1.5f, h * 0.025f))
-        canvas.drawRoundRect(rect, radius, radius, paint)
-        paint.shader = verticalGradient(h)
-        for (i in 0 until count) {
-            val value = values[i]
-            val barH = max(barW * 0.95f, maxH * (0.06f + 0.94f * value))
-            val left = slot * i + (slot - barW) / 2f
-            // Reflexo curto e apagado abaixo da base.
-            paint.alpha = (26 + 30 * value).toInt().coerceIn(0, 255)
-            rect.set(
-                left, baseY + h * 0.03f,
-                left + barW, baseY + h * 0.03f + barH * 0.16f
-            )
-            canvas.drawRoundRect(rect, radius, radius, paint)
-            // Barra.
-            paint.alpha = (205 + 50 * value).toInt().coerceIn(0, 255)
-            rect.set(left, baseY - barH, left + barW, baseY)
-            canvas.drawRoundRect(rect, radius, radius, paint)
-            // Pico flutuante.
-            val peak = peakValues[i]
-            if (peak > value + 0.05f) {
-                val peakY = baseY - maxH * (0.06f + 0.94f * peak)
-                paint.alpha = 215
+        paint.shader = spread(w)
+        for (side in 0..1) {
+            for (i in 0 until half) {
+                val v = values[i]
+                val left = if (side == 0) {
+                    w / 2f - slot * (i + 1)
+                } else {
+                    w / 2f + slot * i
+                } + (slot - barW) / 2f
+                val reach = max(barW / 2f, v * h * 0.46f)
+                // Halo largo e fraco atrás da cápsula.
+                paint.alpha = (60 * v).toInt().coerceIn(0, 255)
                 rect.set(
-                    left, peakY - max(2f, h * 0.035f),
-                    left + barW, peakY
+                    left - barW * 0.45f, mid - reach * 1.12f,
+                    left + barW * 1.45f, mid + reach * 1.12f
                 )
-                canvas.drawRoundRect(rect, radius, radius, paint)
+                canvas.drawRoundRect(rect, barW, barW, paint)
+                paint.alpha = (150 + 105 * v).toInt().coerceIn(0, 255)
+                rect.set(left, mid - reach, left + barW, mid + reach)
+                canvas.drawRoundRect(rect, barW / 2f, barW / 2f, paint)
             }
         }
         paint.shader = null
@@ -1682,251 +1769,189 @@ class BeatBarsView(
     }
 
     /**
-     * Onda espelhada suave e preenchida, no espírito da onda
-     * do Lark na área do progresso: curva macia, degradê e
-     * contorno vivo em cima e embaixo.
+     * Onda: três fitas de luz que correm; cada uma segue uma
+     * faixa do som (grave, voz, agudo) e acelera na batida.
      */
     private fun drawWave(canvas: Canvas, w: Float, h: Float) {
-        val count = 56
-        val amps = BeatOps.waveAmplitudes(bands, count, scratch)
         val mid = h / 2f
-        val maxAmp = h * 0.46f
-        fun yAt(i: Int, sign: Float): Float {
-            // Contraste: banda fraca assenta, forte abre a onda.
-            val shaped = Math.pow(amps[i].toDouble(), 1.55).toFloat()
-            val amp = (0.05f + 0.95f * shaped) * maxAmp
-            return mid + sign * amp
-        }
-        fun xAt(i: Int): Float = w * i / (count - 1)
-        // Preenchimento espelhado.
-        path.reset()
-        path.moveTo(0f, yAt(0, -1f))
-        for (i in 1 until count) {
-            val x0 = xAt(i - 1)
-            val y0 = yAt(i - 1, -1f)
-            val x1 = xAt(i)
-            val y1 = yAt(i, -1f)
-            path.quadTo(x0, y0, (x0 + x1) / 2f, (y0 + y1) / 2f)
-        }
-        path.lineTo(w, yAt(count - 1, -1f))
-        path.lineTo(w, yAt(count - 1, 1f))
-        for (i in count - 2 downTo 0) {
-            val x0 = xAt(i + 1)
-            val y0 = yAt(i + 1, 1f)
-            val x1 = xAt(i)
-            val y1 = yAt(i, 1f)
-            path.quadTo(x0, y0, (x0 + x1) / 2f, (y0 + y1) / 2f)
-        }
-        path.close()
-        paint.style = Paint.Style.FILL
-        paint.shader = LinearGradient(
-            0f, 0f, 0f, h,
-            intArrayOf(
-                SolTheme.withAlpha(brightColor(), 0xC8),
-                SolTheme.withAlpha(accent, 0x59),
-                SolTheme.withAlpha(deepColor(), 0xB3)
-            ),
-            floatArrayOf(0f, 0.5f, 1f),
-            Shader.TileMode.CLAMP
+        val levels = floatArrayOf(
+            BeatOps.bandGroup(bands, 0f, 0.22f),
+            BeatOps.bandGroup(bands, 0.25f, 0.6f),
+            BeatOps.bandGroup(bands, 0.6f, 1f)
         )
-        paint.alpha = 255
-        canvas.drawPath(path, paint)
-        // Contornos vivos.
-        paint.shader = null
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = max(2f, h * 0.045f)
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeJoin = Paint.Join.ROUND
-        for (sign in floatArrayOf(-1f, 1f)) {
-            path.reset()
-            path.moveTo(0f, yAt(0, sign))
-            for (i in 1 until count) {
-                val x0 = xAt(i - 1)
-                val y0 = yAt(i - 1, sign)
-                val x1 = xAt(i)
-                val y1 = yAt(i, sign)
-                path.quadTo(x0, y0, (x0 + x1) / 2f, (y0 + y1) / 2f)
+        val waves = floatArrayOf(1.3f, 2.2f, 3.4f)
+        val speed = floatArrayOf(1f, -1.45f, 2.1f)
+        val colorAt = floatArrayOf(0.1f, 0.5f, 0.95f)
+        val steps = 60
+        for (layer in 2 downTo 0) {
+            val amp = h * (0.05f + 0.43f * levels[layer])
+            fun y(i: Int, sign: Float): Float {
+                val x = i.toFloat() / steps
+                val envelope = sin(x * Math.PI).toFloat()
+                val wave = sin(
+                    x * Math.PI * 2 * waves[layer] +
+                        wavePhase * speed[layer] + layer * 2.1
+                ).toFloat()
+                return mid + sign * wave * amp * envelope
             }
-            path.lineTo(w, yAt(count - 1, sign))
-            paint.color = if (sign < 0f) brightColor() else accentSoft
-            paint.alpha = if (sign < 0f) 255 else 170
-            canvas.drawPath(path, paint)
+            val color = tone(colorAt[layer])
+            for (sign in floatArrayOf(1f, -0.55f)) {
+                path.reset()
+                path.moveTo(0f, mid)
+                for (i in 1..steps) path.lineTo(w * i / steps, y(i, sign))
+                paint.style = Paint.Style.FILL
+                paint.color = color
+                paint.alpha = 0x2E
+                canvas.drawPath(path, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeWidth = 7f * density
+                paint.alpha = 0x30
+                canvas.drawPath(path, paint)
+                paint.strokeWidth = 1.8f * density
+                paint.alpha = if (sign > 0f) 0xFF else 0x90
+                canvas.drawPath(path, paint)
+            }
         }
-        // Linha central sussurrada.
-        paint.strokeWidth = max(1f, h * 0.018f)
-        paint.color = accentSoft
-        paint.alpha = 0x40
-        canvas.drawLine(0f, mid, w, mid, paint)
         paint.style = Paint.Style.FILL
         paint.alpha = 255
     }
 
     /**
-     * Pontos que pulsam de verdade: tamanho, altura e brilho
-     * variam banda a banda (o defeito antigo era pontinho
-     * igual e parado — aqui nenhum ponto é igual ao vizinho).
+     * Pontos: painel de luzes. Cada coluna acende de baixo para
+     * cima e o ponto mais alto fica branco, caindo devagar.
      */
     private fun drawDots(canvas: Canvas, w: Float, h: Float) {
-        val count = (w / (22f * density)).toInt().coerceIn(10, 20)
-        val values = BeatOps.resampleBands(bands, count, scratch)
-        val slot = w / count
+        val columns = (w / (15f * density)).toInt().coerceIn(12, 24)
+        val values = BeatOps.resampleBands(bands, columns, scratch)
+        val tops = BeatOps.resampleBands(peaks, columns, scratchPeaks)
+        val slot = w / columns
+        val rows = (h / slot).toInt().coerceIn(4, 7)
+        val rowH = h / rows
+        val radius = min(slot, rowH) * 0.34f
         paint.style = Paint.Style.FILL
         paint.shader = null
-        for (i in 0 until count) {
-            val value = values[i]
-            val x = if (count <= 1) 0f else i.toFloat() / (count - 1)
-            val cx = slot * (i + 0.5f)
-            val cy = h * (0.62f - 0.30f * value)
-            val radius = (slot * (0.16f + 0.30f * value))
-                .coerceAtMost(h * 0.42f)
-            // Halo atrás dos pontos fortes.
-            if (value > 0.35f) {
-                paint.color = bandColor(x, value)
-                paint.alpha = (70 * value).toInt().coerceIn(0, 255)
-                canvas.drawCircle(cx, cy, radius * 1.9f, paint)
+        for (c in 0 until columns) {
+            val color = tone(c.toFloat() / (columns - 1))
+            val lit = values[c] * rows
+            val top = (tops[c] * rows).toInt().coerceIn(0, rows - 1)
+            val cx = slot * (c + 0.5f)
+            for (r in 0 until rows) {
+                val cy = h - rowH * (r + 0.5f)
+                val on = (lit - r).coerceIn(0f, 1f)
+                if (on > 0f) {
+                    paint.color = color
+                    paint.alpha = (45 * on).toInt()
+                    canvas.drawCircle(cx, cy, radius * 1.9f, paint)
+                }
+                paint.color = if (r == top && r > 0) {
+                    ColorMath.lighten(color, 0.7f)
+                } else {
+                    color
+                }
+                paint.alpha = if (r == top && r > 0) {
+                    0xFF
+                } else {
+                    (34 + 221 * on).toInt().coerceIn(0, 255)
+                }
+                canvas.drawCircle(cx, cy, radius * (0.8f + 0.2f * on), paint)
             }
-            paint.color = bandColor(x, value)
-            paint.alpha = (165 + 90 * value).toInt().coerceIn(0, 255)
-            canvas.drawCircle(cx, cy, radius, paint)
-            // Brilho interno deslocado, dá volume.
-            paint.color = brightColor()
-            paint.alpha = (90 + 110 * value).toInt().coerceIn(0, 255)
-            canvas.drawCircle(
-                cx - radius * 0.28f, cy - radius * 0.30f,
-                radius * 0.38f, paint
-            )
         }
         paint.alpha = 255
     }
 
     /**
-     * Anel: círculo central respirando com os graves, raios do
-     * espectro ao redor (graves embaixo, agudos no topo) e
-     * ecos elípticos se abrindo pela faixa.
+     * Anel: núcleo que bate junto com o grave, raios do som ao
+     * redor e ondas de choque saindo a cada golpe.
      */
     private fun drawRing(canvas: Canvas, w: Float, h: Float) {
         val cx = w / 2f
         val cy = h / 2f
         val bass = BeatOps.bandGroup(bands, 0f, 0.22f)
-        val baseR = h * (0.30f + 0.07f * bass)
+        val core = h * (0.17f + 0.07f * dynamics.kick + 0.03f * bass)
         paint.shader = null
-        // Ecos elípticos.
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
-        for (echo in 1..2) {
-            val rx = w * (0.16f + 0.15f * echo) *
-                (0.82f + 0.30f * bass)
-            val ry = h * (0.34f + 0.10f * echo)
-            paint.strokeWidth = max(1.5f, h * 0.03f)
-            paint.color = accentSoft
-            paint.alpha = ((0.30f - 0.09f * echo) *
-                (0.35f + 0.65f * bass) * 255).toInt()
-                .coerceIn(0, 255)
+        for (age in waveRings) {
+            if (age < 0f) continue
+            val rx = core + (w * 0.5f - core) * age
+            val ry = core + (h * 0.5f - core) * age
+            paint.strokeWidth = (3.5f - 2.5f * age) * density
+            paint.color = tone(age)
+            paint.alpha = (200 * (1f - age)).toInt().coerceIn(0, 255)
             rect.set(cx - rx, cy - ry, cx + rx, cy + ry)
             canvas.drawOval(rect, paint)
         }
-        // Raios do espectro.
-        val rays = 44
+        val rays = 56
         val amps = BeatOps.ringAmplitudes(bands, rays, scratch)
-        paint.strokeWidth = max(2.2f * density, h * 0.05f)
+        paint.strokeWidth = 2.2f * density
         for (i in 0 until rays) {
-            val angle = Math.PI / 2 + i.toDouble() / rays * 2 * Math.PI
-            val value = amps[i]
-            val inner = baseR + h * 0.05f
-            val outer = inner + h * (0.05f + 0.24f * value)
+            val angle = Math.PI / 2 + i.toDouble() / rays * 2 * Math.PI +
+                wavePhase * 0.08
+            val inner = core + 3f * density
+            val outer = inner + h * (0.03f + 0.28f * amps[i])
             val cosA = cos(angle).toFloat()
             val sinA = sin(angle).toFloat()
-            paint.color = bandColor(
-                (i.toFloat() / rays * 2f).let {
-                    if (it > 1f) 2f - it else it
-                },
-                value
-            )
-            paint.alpha = (150 + 105 * value).toInt()
-                .coerceIn(0, 255)
+            val t = i.toFloat() / rays * 2f
+            paint.color = tone(if (t > 1f) 2f - t else t)
+            paint.alpha = (140 + 115 * amps[i]).toInt().coerceIn(0, 255)
             canvas.drawLine(
                 cx + cosA * inner, cy + sinA * inner,
-                cx + cosA * outer, cy + sinA * outer,
-                paint
+                cx + cosA * outer, cy + sinA * outer, paint
             )
         }
-        // Anel central em degradê + núcleo pulsante.
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = max(2.5f * density, h * 0.06f)
-        paint.shader = verticalGradient(h)
-        paint.alpha = 255
-        canvas.drawCircle(cx, cy, baseR, paint)
-        paint.shader = null
         paint.style = Paint.Style.FILL
-        paint.color = brightColor()
-        paint.alpha = (170 + 85 * bass).toInt().coerceIn(0, 255)
-        canvas.drawCircle(
-            cx, cy, h * (0.07f + 0.07f * bass), paint
+        paint.shader = RadialGradient(
+            cx, cy, core.coerceAtLeast(1f),
+            intArrayOf(0xFFFFFFFF.toInt(), tone(0.5f), tone(0f)),
+            floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
         )
         paint.alpha = 255
+        canvas.drawCircle(cx, cy, core, paint)
+        paint.shader = null
     }
 
     /**
-     * Brilho atrás da capa: aurora de três halos (graves,
-     * médios, agudos) respirando nas cores da paleta, sem
-     * forma dura — o mais discreto dos cinco.
+     * Brilho: no player, uma aura em volta da capa que cresce e
+     * troca de intensidade com a música. Na prévia, uma amostra.
      */
     private fun drawGlow(canvas: Canvas, w: Float, h: Float) {
         val bass = BeatOps.bandGroup(bands, 0f, 0.22f)
-        val mid = BeatOps.bandGroup(bands, 0.3f, 0.65f)
-        val treble = BeatOps.bandGroup(bands, 0.7f, 1f)
-        paint.style = Paint.Style.FILL
-        fun blob(
-            centerX: Float,
-            centerY: Float,
-            radius: Float,
-            color: Int,
-            strength: Float
-        ) {
-            if (radius <= 0f || strength <= 0.01f) return
-            paint.shader = RadialGradient(
-                centerX, centerY, radius,
-                intArrayOf(
-                    SolTheme.withAlpha(
-                        color,
-                        (215 * strength).toInt().coerceIn(0, 255)
-                    ),
-                    SolTheme.withAlpha(
-                        color,
-                        (90 * strength).toInt().coerceIn(0, 255)
-                    ),
-                    SolTheme.withAlpha(color, 0)
-                ),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP
+        val cover = haloTarget
+        if (cover != null) {
+            rect.set(
+                cover.left.toFloat(), cover.top.toFloat(),
+                cover.right.toFloat(), cover.bottom.toFloat()
             )
-            paint.alpha = 255
-            canvas.drawCircle(centerX, centerY, radius, paint)
+        } else {
+            rect.set(w * 0.38f, h * 0.18f, w * 0.62f, h * 0.82f)
         }
-        val cy = h / 2f
-        blob(
-            w * 0.30f, cy, w * (0.20f + 0.16f * bass),
-            deepColor(), 0.35f + 0.65f * bass
+        val reach = (if (cover != null) 22f * density else h * 0.30f) *
+            (0.35f + 0.65f * max(bass, dynamics.kick))
+        val corner = 28f * density
+        val layers = 7
+        paint.style = Paint.Style.STROKE
+        paint.shader = LinearGradient(
+            rect.left, rect.top, rect.right, rect.bottom,
+            NeoUi.gradientColors(accent), null, Shader.TileMode.CLAMP
         )
-        blob(
-            w * 0.52f, cy - h * 0.06f, w * (0.22f + 0.15f * mid),
-            accent, 0.30f + 0.70f * mid
-        )
-        blob(
-            w * 0.74f, cy, w * (0.16f + 0.13f * treble),
-            accentSoft, 0.25f + 0.65f * treble
-        )
+        val base = RectF(rect)
+        for (i in layers downTo 1) {
+            val grow = reach * i / layers
+            paint.strokeWidth = reach / layers * 1.9f
+            paint.alpha = (170 * (1f - (i - 1f) / layers) *
+                (0.35f + 0.65f * bass)).toInt().coerceIn(0, 255)
+            rect.set(base)
+            rect.inset(-grow, -grow)
+            canvas.drawRoundRect(rect, corner + grow, corner + grow, paint)
+        }
         paint.shader = null
-        // Núcleo vivo discreto no centro, do tamanho da batida.
-        paint.color = accentSoft
-        paint.alpha = (90 + 120 * bass).toInt().coerceIn(0, 255)
-        val coreW = w * (0.045f + 0.085f * bass)
-        val coreH = h * (0.07f + 0.09f * bass)
-        rect.set(
-            w / 2f - coreW / 2f, cy - coreH / 2f,
-            w / 2f + coreW / 2f, cy + coreH / 2f
-        )
-        canvas.drawRoundRect(rect, coreH / 2f, coreH / 2f, paint)
+        paint.style = Paint.Style.FILL
+        if (cover == null) {
+            paint.color = tone(0.5f)
+            paint.alpha = 255
+            canvas.drawRoundRect(base, 10f * density, 10f * density, paint)
+        }
         paint.alpha = 255
     }
 }
@@ -2095,4 +2120,71 @@ object BeatStylePicker {
         Appearance.BEAT_LABELS.getOrElse(
             Appearance.BEAT_STYLES.indexOf(styleId)
         ) { "Barras" }
+}
+
+/**
+ * Barra de progresso desenhada com o som da própria música:
+ * dá para ver o refrão chegando. Recebe o avanço pelo nível
+ * (0..10000) que o SeekBar já entrega.
+ */
+class WaveformProgress(
+    private val accent: Int,
+    private val density: Float
+) : android.graphics.drawable.Drawable() {
+
+    /** Volume da música em janelas; null = ainda medindo. */
+    var envelope: FloatArray? = null
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+
+    override fun onLevelChange(level: Int): Boolean {
+        invalidateSelf()
+        return true
+    }
+
+    override fun draw(canvas: Canvas) {
+        val w = bounds.width().toFloat()
+        val h = bounds.height().toFloat()
+        val count = (w / (4.5f * density)).toInt()
+        if (count <= 0 || h <= 0f) return
+        val slot = w / count
+        val done = level / 10000f * w
+        val data = envelope
+        val colors = NeoUi.gradientColors(accent)
+        val played = LinearGradient(
+            bounds.left.toFloat(), 0f, bounds.right.toFloat(), 0f,
+            colors, null, Shader.TileMode.CLAMP
+        )
+        for (i in 0 until count) {
+            var value = 0.12f
+            if (data != null && data.isNotEmpty()) {
+                val from = i * data.size / count
+                val to = max(from + 1, (i + 1) * data.size / count)
+                var sum = 0f
+                for (j in from until min(to, data.size)) sum += data[j]
+                val mean = sum / (to - from)
+                value = max(0.08f, mean * mean)
+            }
+            val left = bounds.left + slot * i + slot * 0.2f
+            val half = max(density * 1.5f, value * h * 0.5f)
+            val cy = bounds.exactCenterY()
+            rect.set(left, cy - half, left + slot * 0.6f, cy + half)
+            val before = slot * i < done
+            paint.shader = if (before) played else null
+            paint.color = if (before) accent else SolTheme.textHint
+            paint.alpha = if (before) 255 else 0x70
+            canvas.drawRoundRect(rect, slot * 0.3f, slot * 0.3f, paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(filter: android.graphics.ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
 }

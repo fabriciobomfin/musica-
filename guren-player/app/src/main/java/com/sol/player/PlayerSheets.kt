@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -18,6 +19,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.Window
 import android.view.WindowManager
+import android.widget.HorizontalScrollView
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -117,9 +119,6 @@ object LarkSheet {
         val header = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            // Cabeçalho opaco: conteúdo rolando não vaza por
-            // trás do título.
-            background = SolTheme.screenBackground()
         }
         val titles = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -164,18 +163,12 @@ object LarkSheet {
 
         val content = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            // 2.14.1: fundo opaco no conteúdo rolável — sem
-            // isso as linhas fantasmavam/duplicavam ao rolar
-            // sobre o player (vídeo dele), principalmente com
-            // foto de fundo translúcida atrás.
-            background = SolTheme.screenBackground()
             setPadding(0, SolTheme.dp(activity, 4), 0, SolTheme.dp(activity, 6))
         }
         val scroll = ScrollView(activity).apply {
             isVerticalScrollBarEnabled = false
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
-            background = SolTheme.screenBackground()
             addView(content)
         }
         root.addView(scroll)
@@ -817,27 +810,35 @@ object SongSheetUi {
             val content = sheet.content
             val dialog = sheet.dialog
 
-            // Cabeçalho: capa à esquerda, título/artista ao lado.
-            val header = LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(
-                    SolTheme.dp(activity, 2), SolTheme.dp(activity, 6),
-                    SolTheme.dp(activity, 2), SolTheme.dp(activity, 2)
+            // Capa grande no centro, com a luz do tema em volta.
+            val hero = FrameLayout(activity).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    SolTheme.dp(activity, 218)
                 )
+                background = GradientDrawable().apply {
+                    gradientType = GradientDrawable.RADIAL_GRADIENT
+                    gradientRadius = SolTheme.dp(activity, 170).toFloat()
+                    colors = intArrayOf(
+                        SolTheme.withAlpha(accent, 0x70),
+                        SolTheme.withAlpha(accent, 0x00)
+                    )
+                }
             }
             val cover = ImageView(activity).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    SolTheme.dp(activity, 84), SolTheme.dp(activity, 84)
-                )
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setBackgroundColor(SolTheme.surface2)
                 contentDescription = "Capa de ${song.title}"
+                elevation = SolTheme.dp(activity, 14).toFloat()
                 tag = song.id
             }
-            SolTheme.clipCover(cover, 16)
-            header.addView(cover)
-            AlbumArtLoader.loadAsync(activity, song, 320) { bmp ->
+            SolTheme.clipCover(cover, 24)
+            hero.addView(cover, FrameLayout.LayoutParams(
+                SolTheme.dp(activity, 184), SolTheme.dp(activity, 184),
+                Gravity.CENTER
+            ))
+            content.addView(hero)
+            AlbumArtLoader.loadAsync(activity, song, 520) { bmp ->
                 if (cover.tag != song.id) return@loadAsync
                 when (coverDisplayState(true, bmp != null)) {
                     CoverDisplayState.COVER ->
@@ -853,54 +854,68 @@ object SongSheetUi {
                     CoverDisplayState.LOADING -> Unit
                 }
             }
-            val headerTexts = LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(SolTheme.dp(activity, 14), 0, 0, 0)
-            }
-            headerTexts.addView(
-                SolTheme.title(activity, song.title, 19f).apply {
-                    maxLines = 2
+            content.addView(
+                SolTheme.title(activity, song.title, 21f).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 3
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 }
             )
             if (song.artist.isNotBlank()) {
-                headerTexts.addView(
-                    SolTheme.body(activity, song.artist, 15f, true)
-                        .apply {
-                            setTextColor(accent)
-                            maxLines = 1
-                            ellipsize =
-                                android.text.TextUtils.TruncateAt.END
-                            setPadding(
-                                0, SolTheme.dp(activity, 3), 0, 0
-                            )
-                        }
+                content.addView(
+                    SolTheme.body(activity, song.artist, 15f, true).apply {
+                        gravity = Gravity.CENTER
+                        setTextColor(accent)
+                        setPadding(0, SolTheme.dp(activity, 4), 0, 0)
+                    }
                 )
             }
-            val meta = songMetaLine(song.artist, song.album)
-                .removePrefix(song.artist).trim()
-                .removePrefix("•").trim()
-            val metaLine = listOf(
-                meta,
-                MusicRepository.formatDuration(song.duration)
-            ).filter { it.isNotBlank() }.joinToString(" • ")
-            headerTexts.addView(
-                SolTheme.caption(activity, metaLine, 13f).apply {
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    setPadding(0, SolTheme.dp(activity, 3), 0, 0)
-                }
-            )
-            header.addView(
-                headerTexts,
-                LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-                )
-            )
-            content.addView(header)
 
-            // Tocar agora em destaque (na biblioteca); no player
-            // a música já é a atual e o botão não aparece.
+            // Três números que resumem a música.
+            val stats = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = SolTheme.dp(activity, 14) }
+            }
+            val timesPlayed = PlayCountStore.counts(activity)[song.id] ?: 0
+            listOf(
+                MusicRepository.formatDuration(song.duration) to "duração",
+                timesPlayed.toString() to
+                    if (timesPlayed == 1) "vez ouvida" else "vezes ouvida",
+                song.path.substringAfterLast('.', "?").uppercase() to
+                    "formato"
+            ).forEachIndexed { index, (value, label) ->
+                val cell = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    background = SolTheme.cardElevated(activity, 18)
+                    setPadding(
+                        SolTheme.dp(activity, 4), SolTheme.dp(activity, 10),
+                        SolTheme.dp(activity, 4), SolTheme.dp(activity, 10)
+                    )
+                }
+                cell.addView(
+                    SolTheme.title(activity, value, 18f).apply {
+                        gravity = Gravity.CENTER
+                        maxLines = 1
+                    }
+                )
+                cell.addView(
+                    SolTheme.caption(activity, label, 11.5f).apply {
+                        gravity = Gravity.CENTER
+                        maxLines = 1
+                    }
+                )
+                stats.addView(cell, LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                ).apply {
+                    if (index > 0) marginStart = SolTheme.dp(activity, 8)
+                })
+            }
+            content.addView(stats)
+
             if (actions.onPlayNow != null) {
                 content.addView(
                     SolTheme.primaryButton(activity, "▶  Tocar agora") {
@@ -917,10 +932,80 @@ object SongSheetUi {
                 )
             }
 
-            val actionsCard = LarkSheet.section(activity, content, "Ações")
             fun dismissThen(action: () -> Unit) {
                 dialog.dismiss()
                 action()
+            }
+
+            // Ações em blocos: três por linha, tudo à vista.
+            val columns =
+                if (activity.resources.configuration.fontScale > 1.25f) 2
+                else 3
+            var tileRow: LinearLayout? = null
+            fun tile(
+                iconRes: Int, label: String, action: () -> Unit
+            ): Pair<ImageView, TextView> {
+                var row = tileRow
+                if (row == null || row.childCount >= columns) {
+                    row = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        weightSum = columns.toFloat()
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = SolTheme.dp(activity, 8) }
+                    }
+                    content.addView(row)
+                    tileRow = row
+                }
+                val box = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    minimumHeight = SolTheme.dp(activity, 88)
+                    background = SolTheme.ripple(
+                        SolTheme.cardElevated(activity, 20)
+                    )
+                    setPadding(
+                        SolTheme.dp(activity, 6), SolTheme.dp(activity, 12),
+                        SolTheme.dp(activity, 6), SolTheme.dp(activity, 10)
+                    )
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = label
+                    setOnClickListener {
+                        performHapticFeedback(
+                            android.view.HapticFeedbackConstants.CLOCK_TICK
+                        )
+                        action()
+                    }
+                }
+                val icon = ImageView(activity).apply {
+                    setImageResource(iconRes)
+                    setColorFilter(accent)
+                }
+                box.addView(icon, LinearLayout.LayoutParams(
+                    SolTheme.dp(activity, 26), SolTheme.dp(activity, 26)
+                ))
+                val text = SolTheme.body(activity, label, 12.5f, true).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 2
+                    setPadding(0, SolTheme.dp(activity, 8), 0, 0)
+                }
+                box.addView(text)
+                row.addView(box, LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
+                ).apply {
+                    if (row.childCount > 0) {
+                        marginStart = SolTheme.dp(activity, 8)
+                    }
+                })
+                return icon to text
+            }
+
+            fun heart() = if (favorite) {
+                R.drawable.ic_heart_filled
+            } else {
+                R.drawable.ic_heart
             }
             for (key in SongSheetOps.actionKeys(
                 hasVideo = videoUrl != null,
@@ -930,126 +1015,62 @@ object SongSheetUi {
                 hasShare = actions.onShare != null
             )) {
                 when (key) {
-                    "play_next" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_next,
-                        "Tocar a seguir",
-                        "Entra logo depois da música atual",
-                        accent = accent, showChevron = false
-                    ) { dismissThen(actions.onPlayNext) }
-                    "add_queue" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_queue,
-                        "Adicionar à fila",
-                        "Vai para o fim da fila de reprodução",
-                        accent = accent, showChevron = false
-                    ) { dismissThen(actions.onAddToQueue) }
+                    "play_next" -> tile(R.drawable.ic_next, "Tocar a seguir") {
+                        dismissThen(actions.onPlayNext)
+                    }
+                    "add_queue" -> tile(R.drawable.ic_queue, "Pôr na fila") {
+                        dismissThen(actions.onAddToQueue)
+                    }
                     "favorite" -> {
-                        lateinit var row: View
-                        fun paintFavorite() {
-                            val icon = (row as? ViewGroup)
-                                ?.getChildAt(0) as? ViewGroup
-                            (icon?.getChildAt(0) as? ImageView)
-                                ?.setImageResource(
-                                    if (favorite) {
-                                        R.drawable.ic_heart_filled
-                                    } else {
-                                        R.drawable.ic_heart
-                                    }
-                                )
-                            val texts = (row as? ViewGroup)
-                                ?.getChildAt(1) as? ViewGroup
-                            (texts?.getChildAt(0) as? TextView)?.text =
-                                if (favorite) {
-                                    "Favoritada"
-                                } else {
-                                    "Favoritar"
-                                }
-                            (texts?.getChildAt(1) as? TextView)?.text =
-                                if (favorite) {
-                                    "Toque para tirar das favoritas"
-                                } else {
-                                    "Guarda nas favoritas"
-                                }
-                        }
-                        row = LarkSheet.actionRow(
-                            activity, actionsCard,
-                            if (favorite) {
-                                R.drawable.ic_heart_filled
-                            } else {
-                                R.drawable.ic_heart
-                            },
-                            if (favorite) "Favoritada" else "Favoritar",
-                            if (favorite) {
-                                "Toque para tirar das favoritas"
-                            } else {
-                                "Guarda nas favoritas"
-                            },
-                            accent = accent, showChevron = false
+                        lateinit var views: Pair<ImageView, TextView>
+                        views = tile(
+                            heart(),
+                            if (favorite) "Favoritada" else "Favoritar"
                         ) {
                             favorite = actions.onToggleFavorite()
-                            paintFavorite()
+                            views.first.setImageResource(heart())
+                            views.second.text =
+                                if (favorite) "Favoritada" else "Favoritar"
+                            views.first.animate().scaleX(1.35f).scaleY(1.35f)
+                                .setDuration(110).withEndAction {
+                                    views.first.animate().scaleX(1f)
+                                        .scaleY(1f).setDuration(160)
+                                }
                         }
                     }
-                    "add_playlist" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_playlist,
-                        "Adicionar à playlist", null,
-                        accent = accent
-                    ) { dismissThen(actions.onAddToPlaylist) }
-                    "add_collection" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_folder,
-                        "Adicionar à coleção",
-                        "Coleção por tema, montada por você",
-                        accent = accent
-                    ) { dismissThen(actions.onAddToCollection) }
-                    "remove_collection" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_close,
-                        "Remover desta coleção",
-                        "Sai da coleção, a música continua na biblioteca",
-                        accent = accent, showChevron = false
+                    "add_playlist" -> tile(R.drawable.ic_playlist, "Playlist") {
+                        dismissThen(actions.onAddToPlaylist)
+                    }
+                    "add_collection" -> tile(R.drawable.ic_folder, "Coleção") {
+                        dismissThen(actions.onAddToCollection)
+                    }
+                    "remove_collection" -> tile(
+                        R.drawable.ic_close, "Tirar da coleção"
                     ) {
                         dismissThen {
                             actions.onRemoveFromCollection?.invoke()
                         }
                     }
-                    "remove_playlist" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_close,
-                        "Remover desta playlist",
-                        "Sai da playlist, a música continua na biblioteca",
-                        accent = accent, showChevron = false
+                    "remove_playlist" -> tile(
+                        R.drawable.ic_close, "Tirar da playlist"
                     ) {
                         dismissThen {
                             actions.onRemoveFromPlaylist?.invoke()
                         }
                     }
-                    "lyrics" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_lyrics,
-                        "Letra",
-                        "Sincronizada com a música, quando tiver",
-                        accent = accent
-                    ) { dismissThen { actions.onLyrics?.invoke() } }
-                    "edit" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_edit,
-                        "Editar",
-                        "Título, artista e álbum",
-                        accent = accent
-                    ) { dismissThen(actions.onEdit) }
-                    "share" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_share,
-                        "Compartilhar",
-                        "Manda o arquivo da música",
-                        accent = accent, showChevron = false
-                    ) { dismissThen { actions.onShare?.invoke() } }
-                    "ringtone" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_bell,
-                        "Definir como toque",
-                        "Vira o toque de ligação do celular",
-                        accent = accent, showChevron = false
-                    ) { dismissThen { Ringtone.use(activity, song) } }
-                    "open_video" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_youtube,
-                        "Abrir vídeo original",
-                        record?.channelName?.takeIf { it.isNotBlank() },
-                        accent = accent, showChevron = false
-                    ) {
+                    "lyrics" -> tile(R.drawable.ic_lyrics, "Letra") {
+                        dismissThen { actions.onLyrics?.invoke() }
+                    }
+                    "edit" -> tile(R.drawable.ic_edit, "Editar") {
+                        dismissThen(actions.onEdit)
+                    }
+                    "share" -> tile(R.drawable.ic_share, "Compartilhar") {
+                        dismissThen { actions.onShare?.invoke() }
+                    }
+                    "ringtone" -> tile(R.drawable.ic_bell, "Definir como toque") {
+                        dismissThen { Ringtone.use(activity, song) }
+                    }
+                    "open_video" -> tile(R.drawable.ic_youtube, "Ver o vídeo") {
                         dismissThen {
                             try {
                                 activity.startActivity(
@@ -1067,11 +1088,7 @@ object SongSheetUi {
                             }
                         }
                     }
-                    "copy_link" -> LarkSheet.actionRow(
-                        activity, actionsCard, R.drawable.ic_link,
-                        "Copiar link do vídeo", null,
-                        accent = accent, showChevron = false
-                    ) {
+                    "copy_link" -> tile(R.drawable.ic_link, "Copiar link") {
                         val clipboard = activity.getSystemService(
                             Context.CLIPBOARD_SERVICE
                         ) as ClipboardManager
@@ -1084,7 +1101,7 @@ object SongSheetUi {
                             activity, "Link copiado", Toast.LENGTH_SHORT
                         ).show()
                     }
-                    "delete" -> Unit // cartão próprio, abaixo
+                    "delete" -> Unit // botão próprio, no fim
                 }
             }
 
@@ -1576,6 +1593,11 @@ object PlayerSettingsUi {
                                 beatStyle = styleId
                             )
                         )
+                        // Sem isto o estilo só valia depois de
+                        // reabrir o app (ficava sempre nas Barras).
+                        SolTheme.applyAppearance(
+                            AppearanceStore.load(activity)
+                        )
                         callbacks.onBeatChanged(
                             SolTheme.appearance.beatVisualizer
                         )
@@ -1587,6 +1609,68 @@ object PlayerSettingsUi {
                         )
                     }
                 )
+                playback.addView(
+                    SolTheme.body(activity, "Cor do aplicativo", 15.5f, true)
+                        .apply {
+                            setPadding(
+                                SolTheme.dp(activity, 14),
+                                SolTheme.dp(activity, 6),
+                                SolTheme.dp(activity, 14),
+                                SolTheme.dp(activity, 8)
+                            )
+                        }
+                )
+                val dots = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(
+                        SolTheme.dp(activity, 10), 0,
+                        SolTheme.dp(activity, 10), SolTheme.dp(activity, 12)
+                    )
+                }
+                for (option in AppColors.OPTIONS) {
+                    if (option.id == Appearance.COLOR_MUSICAL) continue
+                    val chosen = SolTheme.appearance.colorMode == option.id
+                    dots.addView(View(activity).apply {
+                        background = GradientDrawable(
+                            GradientDrawable.Orientation.TL_BR,
+                            if (option.multicolor) {
+                                intArrayOf(option.accent, option.accentDeep)
+                            } else {
+                                intArrayOf(option.accent, option.accent)
+                            }
+                        ).apply {
+                            shape = GradientDrawable.OVAL
+                            if (chosen) {
+                                setStroke(
+                                    SolTheme.dp(activity, 3),
+                                    SolTheme.textPrimary
+                                )
+                            }
+                        }
+                        contentDescription = "Cor " + option.label +
+                            if (chosen) ", em uso" else ""
+                        setOnClickListener {
+                            AppearanceStore.save(
+                                activity,
+                                SolTheme.appearance.copy(colorMode = option.id)
+                            )
+                            SolTheme.applyAppearance(
+                                AppearanceStore.load(activity)
+                            )
+                            sheet.dialog.dismiss()
+                            activity.recreate()
+                        }
+                    }, LinearLayout.LayoutParams(
+                        SolTheme.dp(activity, 36), SolTheme.dp(activity, 36)
+                    ).apply {
+                        marginStart = SolTheme.dp(activity, 4)
+                        marginEnd = SolTheme.dp(activity, 4)
+                    })
+                }
+                playback.addView(HorizontalScrollView(activity).apply {
+                    isHorizontalScrollBarEnabled = false
+                    addView(dots)
+                })
                 LarkSheet.actionRow(
                     activity, playback, R.drawable.ic_lyrics,
                     "Letra",

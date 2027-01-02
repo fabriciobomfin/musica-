@@ -4754,6 +4754,18 @@ fun tests2100() {
         ), listOf(null, null, null, true))
 
     // ---- 2.12.0 visual que reage a batida ----
+    run {
+        val d = BeatDynamics(32)
+        repeat(20) { d.process(FloatArray(32) { 0.2f }, 16L) }
+        val golpe = FloatArray(32) { if (it < 8) 0.9f else 0.2f }
+        d.process(golpe, 16L)
+        check("2.20 grave forte vira batida", d.struck && d.kick > 0.5f, true)
+        repeat(30) { d.process(FloatArray(32) { 0.2f }, 16L) }
+        check("2.20 batida apaga depois do golpe", d.kick < 0.1f, true)
+        val mudo = FloatArray(32)
+        d.process(mudo, 16L)
+        check("2.20 silencio continua baixo", mudo.all { it < 0.05f }, true)
+    }
     val envelope = BeatOps.normalizeEnvelope(
         listOf(0.01f, 0.5f, 0.02f, 0.45f, 0.01f)
     )

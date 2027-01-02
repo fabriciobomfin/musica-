@@ -199,6 +199,36 @@ def main():
                 voltar()
         passo(f"Player: {nome}", folha)
 
+    def visuais():
+        def abrir_ajuste(padrao):
+            if not tocar(r"Configura[çc][õo]es de reprodu", 2.5):
+                return False
+            for _ in range(5):
+                if achar(padrao) is not None:
+                    return tocar(padrao, 2)
+                sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)),
+                   str(W // 2), str(int(H * .45)), "300")
+                time.sleep(1)
+            falhas.append(f"não encontrei nos ajustes: {padrao}")
+            voltar()
+            return False
+        for estilo in ("Onda", "Pontos", "Anel", "Brilho", "Barras"):
+            if abrir_ajuste(rf"^Estilo {estilo}"):
+                voltar()
+                sh("shell", "input", "keyevent", "126")
+                time.sleep(3)
+                for i in range(2):
+                    sh("shell", "screencap", "-p", "/sdcard/v.png")
+                    sh("pull", "/sdcard/v.png", f"{OUT}/visual-{estilo.lower()}-{i}.png")
+                    time.sleep(0.7)
+        if abrir_ajuste(r"^Equalizador"):
+            sh("shell", "input", "keyevent", "126")
+            time.sleep(2)
+            sh("shell", "screencap", "-p", "/sdcard/v.png")
+            sh("pull", "/sdcard/v.png", f"{OUT}/equalizador.png")
+            voltar()
+    passo("Cinco visuais e equalizador", visuais)
+
     def fechar():
         gravar("anim-fechar-player", lambda: voltar(0.2), 3)
         foto("depois-de-fechar-player")

@@ -504,6 +504,7 @@ object AppearanceUi {
                         activity,
                         SolTheme.appearance.copy(beatStyle = styleId)
                     )
+                    SolTheme.applyAppearance(AppearanceStore.load(activity))
                     dirty = true
                 }.apply {
                     setPadding(

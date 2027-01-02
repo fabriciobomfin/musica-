@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -96,13 +95,53 @@ object EqualizerUi {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = SolTheme.dp(activity, 12) }
         }
-        val curve = EqCurveView(activity).apply {
+        val curve = EqCurveView(activity)
+        // Por trás da curva, o som da música subindo e descendo.
+        val stage = FrameLayout(activity).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                SolTheme.dp(activity, 74)
+                SolTheme.dp(activity, 120)
             )
         }
-        card.addView(curve)
+        PlayerManager.currentSong?.let { song ->
+            val file = EnvelopeBeatSource(
+                BeatEnvelopeStore.cached(activity, song)
+            ) { PlayerManager.currentPosition() }
+            val live = LiveBeatSource(
+                { PlayerManager.audioSessionId() }, file
+            )
+            val spectrum = BeatBarsView(activity, 24).apply {
+                fixedStyle = Appearance.BEAT_BARS
+                source = live
+                playingProvider = { PlayerManager.isPlaying }
+                alpha = 0.34f
+                importantForAccessibility =
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                addOnAttachStateChangeListener(
+                    object : View.OnAttachStateChangeListener {
+                        override fun onViewAttachedToWindow(v: View) {
+                            setRunning(true)
+                        }
+
+                        override fun onViewDetachedFromWindow(v: View) {
+                            live.release()
+                        }
+                    }
+                )
+            }
+            stage.addView(spectrum)
+            if (!BeatData.isPacked(file.envelope)) {
+                BeatEnvelopeStore.envelopeAsync(activity, song) {
+                    if (it != null) file.envelope = it
+                }
+            }
+        }
+        curve.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        stage.addView(curve)
+        card.addView(stage)
 
         val bandsRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -130,7 +169,7 @@ object EqualizerUi {
             val slider = EqBandSlider(activity).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     SolTheme.dp(activity, 44),
-                    SolTheme.dp(activity, 168)
+                    SolTheme.dp(activity, 190)
                 )
                 contentDescription =
                     "Banda de ${EqPresets.freqLabel(freqs[band])} hertz"
@@ -152,19 +191,15 @@ object EqualizerUi {
         card.addView(bandsRow)
         root.addView(card)
 
-        // Presets em chips roláveis.
-        val chipsScroll = HorizontalScrollView(activity).apply {
-            isHorizontalScrollBarEnabled = false
+        // Perfis em cartões, cada um com o desenho da sua curva.
+        val presets = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = SolTheme.dp(activity, 14) }
+            ).apply { topMargin = SolTheme.dp(activity, 6) }
         }
-        val chipsRow = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
-        chipsScroll.addView(chipsRow)
-        root.addView(chipsScroll)
+        root.addView(presets)
 
         fun refresh() {
             val enabled = PlayerManager.eqEnabled
@@ -185,37 +220,95 @@ object EqualizerUi {
                     gains[index], PlayerManager.eqMaxDb
                 )
             }
-            chipsRow.removeAllViews()
+            presets.removeAllViews()
             val names = EqPresets.NAMES +
                 if (PlayerManager.eqPreset == EqPresets.CUSTOM) {
                     listOf(EqPresets.CUSTOM)
                 } else {
                     emptyList()
                 }
-            names.forEach { name ->
-                val selected = enabled &&
-                    PlayerManager.eqPreset == name
-                val chip = SolTheme.chip(activity, name, selected) {
-                    if (name == EqPresets.CUSTOM) {
-                        PlayerManager.setEqCustomGains(
-                            activity, gains
+            names.chunked(3).forEach { group ->
+                val row = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 3f
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = SolTheme.dp(activity, 8) }
+                }
+                group.forEachIndexed { column, name ->
+                    val selected = enabled && PlayerManager.eqPreset == name
+                    val box = LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                        background = SolTheme.ripple(
+                            SolTheme.rounded(
+                                activity,
+                                if (selected) {
+                                    SolTheme.withAlpha(SolTheme.accent, 0x33)
+                                } else {
+                                    SolTheme.surface2
+                                },
+                                18,
+                                if (selected) SolTheme.accent
+                                else SolTheme.borderSoft,
+                                if (selected) 2 else 1
+                            )
                         )
-                    } else {
-                        PlayerManager.setEqPreset(activity, name)
-                        gains = PlayerManager.eqGains(bandCount)
-                            .toMutableList()
+                        setPadding(
+                            SolTheme.dp(activity, 8),
+                            SolTheme.dp(activity, 10),
+                            SolTheme.dp(activity, 8),
+                            SolTheme.dp(activity, 9)
+                        )
+                        isClickable = true
+                        isFocusable = true
+                        contentDescription = "Perfil $name" +
+                            if (selected) ", selecionado" else ""
+                        setOnClickListener {
+                            performHapticFeedback(
+                                android.view.HapticFeedbackConstants
+                                    .CLOCK_TICK
+                            )
+                            if (name == EqPresets.CUSTOM) {
+                                PlayerManager.setEqCustomGains(
+                                    activity, gains
+                                )
+                            } else {
+                                PlayerManager.setEqPreset(activity, name)
+                                gains = PlayerManager.eqGains(bandCount)
+                                    .toMutableList()
+                            }
+                            powerSwitch.isChecked = true
+                            refresh()
+                            onChanged()
+                        }
                     }
-                    powerSwitch.isChecked = true
-                    refresh()
-                    onChanged()
+                    box.addView(EqCurveView(activity).apply {
+                        this.gains = if (name == EqPresets.CUSTOM) {
+                            gains.toList()
+                        } else {
+                            EqPresets.gainsFor(name, 5)
+                        }
+                        mini = true
+                    }, LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        SolTheme.dp(activity, 28)
+                    ))
+                    box.addView(
+                        SolTheme.body(activity, name, 12.5f, true).apply {
+                            gravity = Gravity.CENTER
+                            maxLines = 1
+                            ellipsize = android.text.TextUtils.TruncateAt.END
+                        }
+                    )
+                    row.addView(box, LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                    ).apply {
+                        if (column > 0) marginStart = SolTheme.dp(activity, 8)
+                    })
                 }
-                chip.layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    marginEnd = SolTheme.dp(activity, 8)
-                }
-                chipsRow.addView(chip)
+                presets.addView(row)
             }
         }
 
@@ -263,6 +356,8 @@ class EqCurveView(context: Context) : View(context) {
 
     var gains: List<Float> = emptyList()
     var dimmed: Boolean = false
+    /** Versão pequena, dentro dos cartões de perfil. */
+    var mini: Boolean = false
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -293,7 +388,13 @@ class EqCurveView(context: Context) : View(context) {
         val amp = h * 0.42f
 
         gridPaint.color = SolTheme.withAlpha(SolTheme.textHint, 0x40)
-        canvas.drawLine(padX, midY, w - padX, midY, gridPaint)
+        if (!mini) canvas.drawLine(padX, midY, w - padX, midY, gridPaint)
+        linePaint.strokeWidth = (if (mini) 2f else 3.5f) *
+            resources.displayMetrics.density
+        linePaint.shader = android.graphics.LinearGradient(
+            0f, 0f, w, 0f, NeoUi.gradientColors(SolTheme.accent), null,
+            android.graphics.Shader.TileMode.CLAMP
+        )
 
         val points = gains.mapIndexed { index, gain ->
             val x = if (gains.size == 1) {
@@ -330,7 +431,7 @@ class EqCurveView(context: Context) : View(context) {
         canvas.drawPath(path, linePaint)
         dotPaint.color = SolTheme.withAlpha(SolTheme.accentSoft, alpha)
         val dotR = 4f * resources.displayMetrics.density
-        points.forEach { (x, y) ->
+        if (!mini) points.forEach { (x, y) ->
             canvas.drawCircle(x, y, dotR, dotPaint)
         }
     }
@@ -407,7 +508,7 @@ class EqBandSlider(context: Context) : View(context) {
         val pad = h * 0.06f
         val usable = h - pad * 2
         val centerX = w / 2f
-        val trackW = 5f * resources.displayMetrics.density
+        val trackW = 10f * resources.displayMetrics.density
         val fraction = (1f - gain.coerceIn(-1f, 1f)) / 2f
         val thumbY = pad + usable * fraction
         val midY = pad + usable / 2f
@@ -427,15 +528,20 @@ class EqBandSlider(context: Context) : View(context) {
             centerX - trackW / 2, minOf(thumbY, midY),
             centerX + trackW / 2, maxOf(thumbY, midY)
         )
+        fillPaint.shader = android.graphics.LinearGradient(
+            0f, pad, 0f, pad + usable,
+            NeoUi.gradientColors(SolTheme.accent), null,
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        fillPaint.alpha = alpha
         canvas.drawRoundRect(rect, trackW / 2, trackW / 2, fillPaint)
 
+        val dp = resources.displayMetrics.density
+        thumbPaint.color = SolTheme.withAlpha(SolTheme.accent, 0x40)
+        canvas.drawCircle(centerX, thumbY, 17f * dp, thumbPaint)
+        thumbPaint.color = SolTheme.withAlpha(0xFFFFFFFF.toInt(), alpha)
+        canvas.drawCircle(centerX, thumbY, 11f * dp, thumbPaint)
         thumbPaint.color = SolTheme.withAlpha(SolTheme.accent, alpha)
-        val thumbR = 11f * resources.displayMetrics.density
-        canvas.drawCircle(centerX, thumbY, thumbR, thumbPaint)
-        thumbPaint.color = SolTheme.onAccent
-        canvas.drawCircle(
-            centerX, thumbY,
-            4.5f * resources.displayMetrics.density, thumbPaint
-        )
+        canvas.drawCircle(centerX, thumbY, 5f * dp, thumbPaint)
     }
 }

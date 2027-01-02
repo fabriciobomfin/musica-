@@ -84,6 +84,7 @@ class PlayerActivity : Activity() {
     // Visual que reage à batida, abaixo da capa: FFT ao vivo
     // da sessão com espectro do arquivo de reserva.
     private var beatView: BeatBarsView? = null
+    private var haloView: BeatBarsView? = null
     private var beatSource: EnvelopeBeatSource? = null
     private var beatLiveSource: LiveBeatSource? = null
     private var beatSongId: Long = -1L
@@ -396,7 +397,7 @@ class PlayerActivity : Activity() {
         val view = BeatBarsView(this, barCount = 24).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                SolTheme.dp(this@PlayerActivity, 54)
+                SolTheme.dp(this@PlayerActivity, 66)
             ).apply {
                 topMargin = SolTheme.dp(this@PlayerActivity, 6)
                 marginStart = SolTheme.dp(this@PlayerActivity, 4)
@@ -404,15 +405,70 @@ class PlayerActivity : Activity() {
             }
             contentDescription = "Visual que reage à batida da música"
             playingProvider = { PlayerManager.isPlaying }
-            visibility = if (SolTheme.appearance.beatVisualizer) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+            onPulse = ::pulseCover
         }
+        // Brilho atrás da capa: mora na moldura, por baixo dela.
+        val frame = findViewById<FrameLayout>(R.id.coverFrame)
+        frame.clipChildren = false
+        content.clipChildren = false
+        val halo = BeatBarsView(this, barCount = 24).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            haloTarget = coverView
+            playingProvider = { PlayerManager.isPlaying }
+            onPulse = ::pulseCover
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        frame.addView(halo, 0)
+        haloView = halo
         // Depois da moldura da capa (índice 0), antes do título.
         content.addView(view, 1)
         beatView = view
+        showBeatViews()
+    }
+
+    /** Brilho usa o halo; os outros estilos usam a faixa. */
+    private fun showBeatViews() {
+        val on = SolTheme.appearance.beatVisualizer
+        val glow = SolTheme.appearance.beatStyle == Appearance.BEAT_GLOW
+        beatView?.visibility = if (on && !glow) View.VISIBLE else View.GONE
+        haloView?.visibility = if (on && glow) View.VISIBLE else View.GONE
+        pulseCover(0f)
+    }
+
+    private var waveEnvelope: FloatArray? = null
+
+    private fun waveform() = WaveformProgress(
+        playerAccent, resources.displayMetrics.density
+    ).also { it.envelope = waveEnvelope }
+
+    private fun applyWaveform() {
+        val level = seekBar.progressDrawable?.level ?: 0
+        seekBar.progressDrawable = waveform()
+        seekBar.progressDrawable.level = level
+    }
+
+    private fun setWaveform(data: FloatArray?) {
+        waveEnvelope = data?.let { BeatData.envelopeOf(it) }
+        (seekBar.progressDrawable as? WaveformProgress)?.envelope =
+            waveEnvelope
+    }
+
+    /** A capa dá um leve salto junto com o grave. */
+    private fun pulseCover(kick: Float) {
+        val frame = coverView.parent as? View ?: return
+        frame.scaleX = 1f + 0.025f * kick
+        frame.scaleY = frame.scaleX
+        playButton.scaleX = 1f + 0.07f * kick
+        playButton.scaleY = playButton.scaleX
+    }
+
+    private fun setBeatRunning(run: Boolean) {
+        beatView?.setRunning(run)
+        haloView?.setRunning(run)
+        if (!run) pulseCover(0f)
     }
 
     private fun updateBeatSource(song: Song?) {
@@ -423,13 +479,18 @@ class PlayerActivity : Activity() {
             beatLiveSource?.release()
             beatLiveSource = null
             view.source = null
+            haloView?.source = null
             return
         }
         if (beatSongId == song.id && beatSource != null) return
         beatSongId = song.id
         val source = EnvelopeBeatSource(
             BeatEnvelopeStore.cached(this, song)
-        ) { PlayerManager.currentPosition() }
+        ) {
+            // Um tiquinho adiantado compensa o desenho na tela.
+            PlayerManager.currentPosition() +
+                if (PlayerManager.isPlaying) 40 else 0
+        }
         beatSource = source
         // FFT ao vivo da sessão do próprio player (acompanha a
         // troca de sessão a cada faixa); se o aparelho recusar,
@@ -440,12 +501,13 @@ class PlayerActivity : Activity() {
         )
         beatLiveSource = live
         view.source = live
-        if (!BeatData.isPacked(source.envelope) &&
-            SolTheme.appearance.beatVisualizer
-        ) {
+        haloView?.source = live
+        setWaveform(source.envelope)
+        if (!BeatData.isPacked(source.envelope)) {
             BeatEnvelopeStore.envelopeAsync(this, song) { envelope ->
                 if (beatSongId == song.id && envelope != null) {
                     source.envelope = envelope
+                    setWaveform(envelope)
                 }
             }
         }
@@ -488,7 +550,7 @@ class PlayerActivity : Activity() {
         playButton.background = NeoUi.circle(this, true, playerAccent)
         playButton.setColorFilter(0xFFFFFFFF.toInt())
         playButton.elevation = SolTheme.dp(this, 16).toFloat()
-        seekBar.progressDrawable = NeoUi.progress(this, playerAccent)
+        applyWaveform()
         seekBar.thumb = NeoUi.thumb(this, playerAccent)
     }
 
@@ -912,7 +974,7 @@ class PlayerActivity : Activity() {
         UpdateChecker.presentReady(this, force = false)
         PlayerManager.addListener(listener)
         showSong(PlayerManager.currentSong)
-        beatView?.setRunning(true)
+        setBeatRunning(true)
         updateFavoriteButton()
         // 2.14.0: estado mudado fora da tela (notificação,
         // widget, fila) aparece ao voltar.
@@ -972,7 +1034,7 @@ class PlayerActivity : Activity() {
 
     override fun onPause() {
         UpdateChecker.clearForeground(this)
-        beatView?.setRunning(false)
+        setBeatRunning(false)
         super.onPause()
         PlayerManager.removeListener(listener)
     }
@@ -986,7 +1048,7 @@ class PlayerActivity : Activity() {
             lyricsDialog?.dismiss()
         } catch (ignored: Exception) {
         }
-        beatView?.setRunning(false)
+        setBeatRunning(false)
         beatLiveSource?.release()
         beatLiveSource = null
         super.onDestroy()
@@ -1213,15 +1275,10 @@ class PlayerActivity : Activity() {
         beatView?.let { view ->
             view.accent = playerAccent
             view.accentSoft = pal?.accent ?: SolTheme.accentSoft
-            view.visibility = if (
-                SolTheme.appearance.beatVisualizer
-            ) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
             view.invalidate()
         }
+        haloView?.accent = playerAccent
+        showBeatViews()
         updateRepeatButton()
         updateFavoriteButton()
     }
@@ -1867,21 +1924,15 @@ class PlayerActivity : Activity() {
                 onSpeedChanged = { },
                 onSleepChanged = { },
                 onBeatChanged = { checked ->
-                    val wasVisible =
-                        beatView?.visibility == View.VISIBLE
-                    beatView?.visibility = if (checked) {
-                        View.VISIBLE
-                    } else {
-                        View.GONE
-                    }
-                    if (checked && !wasVisible) {
-                        // Ligou agora: garante fonte/análise e
-                        // religa o laço sem esperar o resume.
+                    // Liga/desliga ou troca de estilo, na hora.
+                    showBeatViews()
+                    if (checked) {
                         beatSongId = -1L
                         updateBeatSource(PlayerManager.currentSong)
-                        beatView?.setRunning(true)
+                        setBeatRunning(true)
                     }
                     beatView?.invalidate()
+                    haloView?.invalidate()
                 }
             )
         )

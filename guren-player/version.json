@@ -1,5 +1,5 @@
 {
-  "versionCode": 76,
-  "versionName": "2.19.0",
-  "notes": "O app agora se chama Multiplayer e instala como app novo\nPlayer sobe da barrinha e fecha puxando com o dedo\nCartões afundam ao toque e barrinhas na música atual\nDeslize a lista de lado para trocar de aba\nDefinir música como toque do celular"
+  "versionCode": 77,
+  "versionName": "2.20.0",
+  "notes": "Cinco visuais da batida novos, reagindo ao som\nTrocar o visual agora funciona na hora\nFicha da música e equalizador redesenhados\nBarra do player mostra o desenho da música\nCor do app direto nas configurações do player"
 }
