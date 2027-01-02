@@ -101,6 +101,24 @@ def conferir_anterior():
     if len(set(ordem)) < 4 or volta != ordem[::-1][1:]:
         falhas.append(f"anterior pelo fone não voltou na ordem: {ordem} / {volta}")
 
+def conferir_anterior_no_app(vezes):
+    """Botões Próxima e Anterior da tela do player, já aberta."""
+    def apertar(botao):
+        antes = sessao()[1]
+        tocar(botao, 0)
+        t = time.time()
+        while time.time() - t < 12 and sessao()[1] == antes:
+            time.sleep(.3)
+        return sessao()[1], round(time.time() - t, 1)
+    for i in range(vezes):
+        antes = sessao()[1]
+        meio, t1 = apertar(r"^Pr[óo]xima")
+        time.sleep(5)
+        depois, t2 = apertar(r"^Anterior")
+        log(f"    {antes} -> {meio} ({t1}s) -> {depois} ({t2}s)")
+        if not antes or antes != depois or meio == antes:
+            falhas.append(f"anterior no app: {antes} -> {meio} -> {depois}")
+
 def main():
     sh("root"); time.sleep(4); sh("wait-for-device"); time.sleep(20)
     sh("shell", "settings", "put", "global", "hide_error_dialogs", "1")
@@ -205,14 +223,7 @@ def main():
         sh("shell", "input", "keyevent", "127"); time.sleep(1)
         if achar(r"^Tocando agora") is None:
             sh("shell", "input", "tap", str(int(W * .35)), str(int(H * .93))); time.sleep(3)
-        antes = sessao()[1]
-        tocar(r"^Pr[óo]xima", 9)
-        meio = sessao()[1]
-        tocar(r"^Anterior", 3)
-        depois = sessao()[1]
-        log(f"    {antes} -> {meio} -> {depois}")
-        if not antes or antes != depois or meio == antes:
-            falhas.append(f"anterior no app: {antes} -> {meio} -> {depois}")
+        conferir_anterior_no_app(3)
         sh("shell", "input", "keyevent", "127")
     passo("Anterior no player do app", anterior_no_app)
 

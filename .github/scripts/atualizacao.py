@@ -5,8 +5,8 @@ Uso: atualizacao.py antigo.apk novo.apk"""
 import json, re, sys, time
 import xml.etree.ElementTree as ET
 import robo
-from robo import OUT, PKG, achar, abrir, falhas, foto, log, passo, sh, tocar, voltar
-from uso import conferir_anterior, conferir_grade, sessao
+from robo import OUT, PKG, achar, abrir, falhas, foto, log, passo, sh, tamanho, tocar, voltar
+from uso import conferir_anterior, conferir_anterior_no_app, conferir_grade, sessao
 
 PASTA = f"/data/data/{PKG}/shared_prefs"
 
@@ -128,6 +128,10 @@ def main():
         if not sessao()[0]:
             falhas.append("depois de atualizar não tocou"); return
         conferir_anterior()
+        W, H = tamanho()
+        if achar(r"^Tocando agora") is None:
+            sh("shell", "input", "tap", str(int(W * .35)), str(int(H * .93))); time.sleep(3)
+        conferir_anterior_no_app(6)
         sh("shell", "cmd", "media_session", "dispatch", "pause"); time.sleep(4)
         if sessao()[0]:
             falhas.append("depois de atualizar a pausa foi ignorada")
