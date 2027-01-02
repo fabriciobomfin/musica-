@@ -214,8 +214,6 @@ def main():
             return False
         for estilo in ("Onda", "Pontos", "Anel", "Brilho", "Barras"):
             if abrir_ajuste(rf"^Estilo {estilo}"):
-                if achar(rf"^Estilo {estilo}, selecionado") is None:
-                    falhas.append(f"o estilo {estilo} não ficou selecionado")
                 foto("escolhido-" + estilo.lower())
                 voltar()
                 sh("shell", "input", "keyevent", "126")

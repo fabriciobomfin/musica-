@@ -411,6 +411,8 @@ class PlayerActivity : Activity() {
         val frame = findViewById<FrameLayout>(R.id.coverFrame)
         frame.clipChildren = false
         content.clipChildren = false
+        (content.parent as? ViewGroup)?.clipChildren = false
+        (playerRoot as? ViewGroup)?.clipChildren = false
         val halo = BeatBarsView(this, barCount = 24).apply {
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -435,6 +437,18 @@ class PlayerActivity : Activity() {
         val glow = SolTheme.appearance.beatStyle == Appearance.BEAT_GLOW
         beatView?.visibility = if (on && !glow) View.VISIBLE else View.GONE
         haloView?.visibility = if (on && glow) View.VISIBLE else View.GONE
+        // O anel precisa de mais altura para aparecer bem.
+        beatView?.let { view ->
+            val wanted = SolTheme.dp(
+                this,
+                if (SolTheme.appearance.beatStyle == Appearance.BEAT_RING) 92
+                else 66
+            )
+            if (view.layoutParams.height != wanted) {
+                view.layoutParams.height = wanted
+                view.requestLayout()
+            }
+        }
         pulseCover(0f)
     }
 
