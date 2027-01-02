@@ -1,0 +1,52 @@
+name: Atualização por cima da versão publicada
+
+# O ramo candidata recebe a versão publicada (antigo.apk) e a nova já
+# assinada com a chave oficial (novo.apk). A chave nunca vem para cá.
+on:
+  push:
+    branches: [candidata]
+
+permissions:
+  contents: write
+
+jobs:
+  atualizacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg python3-pil
+          yes | "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager" "build-tools;34.0.0" > /dev/null || true
+
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Robô atualização
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: |
+            bash .github/scripts/preparar-musicas.sh
+            /usr/bin/python3 .github/scripts/atualizacao.py antigo.apk novo.apk
+
+      - name: Entregar as fotos
+        if: always()
+        run: bash .github/scripts/quadros.sh
+      - name: Guardar no ramo capturas-atualizacao
+        if: always()
+        run: |
+          cd resultado && git init -q -b capturas-atualizacao && git add -A
+          git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm "Resultados de $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" capturas-atualizacao
