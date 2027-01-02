@@ -1854,7 +1854,7 @@ class PlayerActivity : Activity() {
     // ---------- 59) Ficha da música (player, folha Lark 2.13.0) ----------
     private fun showSongInfo(song: Song) {
         SongSheetUi.show(
-            this, song, playerAccent,
+            this, song, SolTheme.accent,
             SongSheetActions(
                 isFavorite = FavoritesStore.isFavorite(this, song.id),
                 onPlayNext = {
@@ -1917,7 +1917,7 @@ class PlayerActivity : Activity() {
      */
     private fun showPlayerSettings() {
         PlayerSettingsUi.show(
-            this, playerAccent,
+            this, SolTheme.accent,
             PlayerSettingsCallbacks(
                 onEqualizer = { showEqualizerDialog() },
                 onLyrics = { showLyricsDialog() },

@@ -207,13 +207,16 @@ def main():
                 if achar(padrao) is not None:
                     return tocar(padrao, 2)
                 sh("shell", "input", "swipe", str(W // 2), str(int(H * .8)),
-                   str(W // 2), str(int(H * .45)), "300")
-                time.sleep(1)
+                   str(W // 2), str(int(H * .45)), "1200")
+                time.sleep(2)
             falhas.append(f"não encontrei nos ajustes: {padrao}")
             voltar()
             return False
         for estilo in ("Onda", "Pontos", "Anel", "Brilho", "Barras"):
             if abrir_ajuste(rf"^Estilo {estilo}"):
+                if achar(rf"^Estilo {estilo}, selecionado") is None:
+                    falhas.append(f"o estilo {estilo} não ficou selecionado")
+                foto("escolhido-" + estilo.lower())
                 voltar()
                 sh("shell", "input", "keyevent", "126")
                 time.sleep(3)

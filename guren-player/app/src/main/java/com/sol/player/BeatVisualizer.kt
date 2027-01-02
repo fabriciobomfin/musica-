@@ -1926,21 +1926,23 @@ class BeatBarsView(
         } else {
             rect.set(w * 0.38f, h * 0.18f, w * 0.62f, h * 0.82f)
         }
-        val reach = (if (cover != null) 22f * density else h * 0.30f) *
+        val reach = (if (cover != null) 30f * density else h * 0.30f) *
             (0.35f + 0.65f * max(bass, dynamics.kick))
         val corner = 28f * density
         val layers = 7
         paint.style = Paint.Style.STROKE
         paint.shader = LinearGradient(
             rect.left, rect.top, rect.right, rect.bottom,
-            NeoUi.gradientColors(accent), null, Shader.TileMode.CLAMP
+            // Mais claro que o fundo, senão a aura some nele.
+            NeoUi.gradientColors(ColorMath.lighten(accent, 0.45f)),
+            null, Shader.TileMode.CLAMP
         )
         val base = RectF(rect)
         for (i in layers downTo 1) {
             val grow = reach * i / layers
             paint.strokeWidth = reach / layers * 1.9f
-            paint.alpha = (170 * (1f - (i - 1f) / layers) *
-                (0.35f + 0.65f * bass)).toInt().coerceIn(0, 255)
+            paint.alpha = (235 * (1f - (i - 1f) / layers) *
+                (0.5f + 0.5f * max(bass, dynamics.kick))).toInt().coerceIn(0, 255)
             rect.set(base)
             rect.inset(-grow, -grow)
             canvas.drawRoundRect(rect, corner + grow, corner + grow, paint)
