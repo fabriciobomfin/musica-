@@ -5,40 +5,43 @@ Pacote de código-fonte da versão **2.16.3 (versionCode 72)**, montado em
 projeto sem contexto. Leia este arquivo inteiro antes de mexer no código.
 O histórico detalhado versão a versão está em `README-HISTORICO.md`.
 
-## Estado em 01/01/2027 (2.19.0) — leia primeiro
+## Estado em 02/01/2027 (2.20.0) — leia primeiro
 
-- **Agora é Multiplayer**, `applicationId` `com.multiplayer.app` (o código segue
-  no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto). Ele
-  desinstalou o antigo e o celular continuava pedindo "atualizar"; o app novo
-  instala sem conflito e os dados entram pelo backup.
-- **Causa do "App não instalado" (reproduzida em `.github/scripts/instalacao.sh`):**
-  resto do `com.sol.player` no aparelho com a chave antiga
-  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). A 2.19.0 está publicada em `apk/`.
-- **Pendência:** registrar `com.multiplayer.app` + a chave nova no Android
-  Developer Console dele (verificação de desenvolvedor do Google).
-- **Atualização pela pasta `apk/`** do repositório (mesmo molde do emulador
-  dele): ver `../ATUALIZACAO.md`. Versão mora só em `version.json`.
-- **Chave oficial nova**, criada em 01/01/2027 e entregue a ele
-  (`guren.keystore` + senha). Não está no repositório. Quem tinha a versão
-  assinada com a chave antiga precisa desinstalar uma vez.
-- **Player em gaveta** (`PlayerSheetMotion.kt`): sobe do mini player, fecha
-  puxando com o dedo. A capa que se move é uma cópia por cima de tudo (a
-  original seria cortada pela rolagem). Não há mais "capa voando".
-- Inspirado no vídeo do Lark Player que ele mandou: barrinhas na música
-  atual (`EqBarsView.kt`), cartão que afunda, deslizar entre abas e
-  "Definir como toque" (`Ringtone.kt`).
-- `MainActivity` ouve o player de `onStart` a `onStop`: ela aparece atrás
-  da gaveta e precisa continuar atualizada.
-- **Testes automáticos** (`.github/workflows/app.yml`): compila, roda os
-  testes JVM e o robô `.github/scripts/robo.py` no emulador. Fotos, quadros
-  das animações, logs e APKs vão para o ramo `capturas`. O emulador precisa
-  de `-gpu swangle_indirect`. Passou com 0 falhas na 2.18.0.
-- Ele usa a biblioteca em **grade**; o robô só testa em lista.
-- **Não testado:** aparelho real, uma atualização de ponta a ponta,
-  download do YouTube, notificação/Bluetooth, widget, grade.
-- **Ideias ainda não feitas (vistas no Lark):** timer/velocidade direto na
-  ficha, esconder música, excluídos recentes, estatísticas de tempo ouvido,
-  player encolhendo atrás das folhas.
+- **Identidade:** Multiplayer, `applicationId` `com.multiplayer.app` (o código
+  segue no pacote Java `com.sol.player`; o `build.sh` renomeia o manifesto).
+  Nunca trocar o id nem a chave de assinatura: a atualização por cima quebra.
+- **Atualização** pela pasta `apk/` do repositório: ver `ATUALIZACAO.md`.
+  Versão e novidades moram só em `version.json` (a tela Sobre lê o mesmo texto).
+- **Chave oficial** (01/01/2027) fica com o Fabricio; nunca no repositório.
+- **Menu:** a engrenagem abre "Configurações gerais" (`AppMenu.kt`), que fica
+  aberta por baixo do destino; o voltar de cada tela cai nela. Sem botões
+  repetidos: Temas mora em Personalização geral. `AboutUi.kt` e `StorageUi.kt`
+  são as telas de Sobre e Armazenamento.
+- **Visual da batida** (`BeatVisualizer.kt`): o som vem do próprio arquivo,
+  medido uma vez (quadros de 50 ms) e lido na posição tocada. `BeatDynamics`
+  compara cada faixa com o piso/teto recentes e acha os golpes do grave. Ao
+  salvar aparência, chamar `SolTheme.applyAppearance`, senão nada muda na hora.
+- **Barra do player** desenha o volume da música (`WaveformProgress`).
+- **Grade** (`SongAdapter.kt`): capa = largura real da coluna; 2 colunas em pé,
+  mais com ele deitado. No `getView`, mudar a altura no MESMO LayoutParams:
+  trocar o objeto deixa a primeira célula solta da janela.
+- **Play durante a restauração** (`preparePaused`) vale assim que a música
+  fica pronta; sem toque, continua pausada.
+
+### Testes automáticos
+- `app.yml`: compila, testes JVM e dois robôs em paralelo — `robo.py` (telas,
+  em lista) e `uso.py` (grade, batida com música de verdade, nada toca sozinho,
+  fone, comandos do widget, silêncio). Resultados no ramo `capturas`.
+- `atualizacao.yml`: ramo `candidata`, instala a versão nova por cima da
+  publicada, as duas com a chave oficial, e confere todos os dados.
+- O YouTube bloqueia os servidores do GitHub ("Faça login"): download real só
+  dá para testar num celular.
+
+### Só o celular dele confirma
+Download de canal, botões de fone Bluetooth de verdade, widget na tela inicial,
+fluidez das animações e a atualização baixada pelo próprio app.
+Pendência: registrar `com.multiplayer.app` no Android Developer Console
+(verificação de desenvolvedor do Google).
 
 ## O que é
 

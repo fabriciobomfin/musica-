@@ -84,6 +84,23 @@ def conferir_grade(nome):
     if fora:
         falhas.append(f"grade {nome}: capa saindo da tela")
 
+def conferir_anterior():
+    """Três próximas e três anteriores pelo fone, com uma música tocando.
+    Espera o título mudar: o emulador demora a publicar a troca."""
+    def trocar(nome):
+        antes = sessao()[1]
+        tecla(nome, 0)
+        fim = time.time() + 10
+        while time.time() < fim and sessao()[1] == antes:
+            time.sleep(.3)
+        return sessao()[1]
+    ordem = [sessao()[1]] + [trocar("next") for _ in range(3)]
+    time.sleep(7)  # passados 7s, anterior ainda tem que voltar de música
+    volta = [trocar("previous") for _ in range(3)]
+    log(f"    ida {ordem} | volta {volta}")
+    if len(set(ordem)) < 4 or volta != ordem[::-1][1:]:
+        falhas.append(f"anterior pelo fone não voltou na ordem: {ordem} / {volta}")
+
 def main():
     sh("root"); time.sleep(4); sh("wait-for-device"); time.sleep(20)
     sh("shell", "settings", "put", "global", "hide_error_dialogs", "1")
@@ -143,16 +160,7 @@ def main():
 
     def fone():
         abrir(); tocar(r"Capa Larga", 4)
-        ordem = [sessao()[1]]
-        for _ in range(3):
-            tecla("next"); ordem.append(sessao()[1])
-        time.sleep(7)  # passados 7s, anterior ainda tem que voltar de música
-        volta = []
-        for _ in range(3):
-            tecla("previous"); volta.append(sessao()[1])
-        log(f"    ida {ordem} | volta {volta}")
-        if len(set(ordem)) < 4 or volta != ordem[::-1][1:]:
-            falhas.append(f"anterior pelo fone não voltou na ordem: {ordem} / {volta}")
+        conferir_anterior()
         def esperar(tocando, limite=6):
             """Segundos até o estado pedido valer; None se não veio."""
             t = time.time()

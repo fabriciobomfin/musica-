@@ -6,7 +6,7 @@ import json, re, sys, time
 import xml.etree.ElementTree as ET
 import robo
 from robo import OUT, PKG, achar, abrir, falhas, foto, log, passo, sh, tocar, voltar
-from uso import conferir_grade, sessao
+from uso import conferir_anterior, conferir_grade, sessao
 
 PASTA = f"/data/data/{PKG}/shared_prefs"
 
@@ -120,6 +120,16 @@ def main():
                     if not marca:
                         falhas.append(f"mudou depois de atualizar: {arq}/{k}")
     passo("Instalar por cima e conferir", atualizar)
+
+    def tocar_depois():
+        abrir(); tocar(r"Capa Larga", 4)
+        if not sessao()[0]:
+            falhas.append("depois de atualizar não tocou"); return
+        conferir_anterior()
+        sh("shell", "cmd", "media_session", "dispatch", "pause"); time.sleep(4)
+        if sessao()[0]:
+            falhas.append("depois de atualizar a pausa foi ignorada")
+    passo("Tocar, anterior e pausa na versão nova", tocar_depois)
 
     log("")
     log(f"FALHAS: {len(falhas)}")
