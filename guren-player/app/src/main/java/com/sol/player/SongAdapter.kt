@@ -78,6 +78,23 @@ class SongAdapter(
         songs.getOrNull(position)?.id ?: -1L
     override fun hasStableIds(): Boolean = true
 
+    /**
+     * Muda só a altura, no mesmo objeto. Trocar o LayoutParams apaga
+     * a marca com que o GridView sabe que a primeira célula ainda
+     * não entrou na janela: ela aparecia, mas solta (cantos retos,
+     * sem atualizar e invisível para a acessibilidade).
+     */
+    private fun setCellHeight(view: View, height: Int) {
+        val params = view.layoutParams
+        if (params == null) {
+            view.layoutParams = android.widget.AbsListView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, height
+            )
+        } else if (params.height != height) {
+            params.height = height
+        }
+    }
+
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val holder: Holder
         val view: View
@@ -184,10 +201,7 @@ class SongAdapter(
                 SolTheme.dp(context, 15),
                 titleLinePx, artistLinePx
             )
-            view.layoutParams = android.widget.AbsListView
-                .LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, cellPx
-                )
+            setCellHeight(view, cellPx)
         } else {
             val compact = SolTheme.appearance.compact
             val titleLines = if (compact) 1 else 2
@@ -206,16 +220,12 @@ class SongAdapter(
             val vPad = SolTheme.dp(context, if (compact) 5 else 9)
             val needed = titleLines * titleLinePx +
                 SolTheme.dp(context, 2) + artistLinePx + 2 * vPad
-            view.layoutParams = android.widget.AbsListView
-                .LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    maxOf(
-                        SolTheme.dp(
-                            context, if (compact) 58 else 72
-                        ),
-                        needed
-                    )
+            setCellHeight(
+                view,
+                maxOf(
+                    SolTheme.dp(context, if (compact) 58 else 72), needed
                 )
+            )
         }
         val isCurrent = song.id == currentSongId
         holder.title.text = song.title

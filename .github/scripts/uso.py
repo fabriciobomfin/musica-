@@ -61,6 +61,10 @@ def conferir_grade(nome):
         maior = max(d - b for a, b, c, d in cs)
         inteiras = [q for q in cs if q[3] - q[1] >= maior - 2]
     log(f"    {nome}: {len(cs)} capas, {len(inteiras)} inteiras na tela, {sorted({(c-a, d-b) for a,b,c,d in inteiras})}")
+    titulos = [n.get("text") for n in nos() if n.get("resource-id", "").endswith("id/itemTitle")]
+    log(f"      títulos: {titulos}")
+    if "Capa Larga" not in titulos:
+        falhas.append(f"grade {nome}: a primeira música não está ligada à tela")
     if not inteiras:
         falhas.append(f"grade {nome}: nenhuma capa inteira na tela"); return
     for a, b, c, d in inteiras:
@@ -191,7 +195,9 @@ def main():
         abrir(); tocar(r"Capa Larga", 4)
         sh("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(3)
         tela("notificacao-tocando")
-        sh("shell", "cmd", "statusbar", "collapse"); time.sleep(1)
+        sh("shell", "cmd", "statusbar", "collapse"); time.sleep(3)
+        if achar(r"^(Internet|Do Not Disturb|Silent)$") is not None:
+            voltar(3)
         tecla("pause")
         d = sh("shell", "dumpsys", "notification", "--noredact")
         canais = re.findall(r"NotificationChannel\{mId='(sol_[^']+)'.*?mImportance=(\d)", d)
