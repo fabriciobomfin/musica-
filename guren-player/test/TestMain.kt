@@ -3799,7 +3799,7 @@ fun main() {
                 !main24.contains("O que você quer ouvir hoje?"), true)
         check("2.4 player usa neo capa progresso play letra fila",
             player24.contains("NeoUi.background") &&
-                player24.contains("NeoUi.progress") &&
+                player24.contains("WaveformProgress") &&
                 player24.contains("NeoUi.circle") &&
                 player24.contains("Letra") &&
                 player24.contains("A seguir"), true)
